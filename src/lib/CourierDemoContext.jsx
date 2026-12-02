@@ -7,6 +7,7 @@ import {
   getCourierState,
   requestCourierAccess as requestCourierAccessSupabase,
   setCourierAvailability,
+  updateCourierProfile,
   updateCourierDelivery,
 } from "@/lib/supabaseCourier";
 import { isSupabaseMode, supabase } from "@/lib/supabase";
@@ -31,6 +32,11 @@ export function CourierDemoProvider({ children }) {
   const [availableDeliveries, setAvailableDeliveries] = useState([]);
   const [courierCode, setCourierCode] = useState(null);
   const [isOnline, setIsOnline] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [activeCount, setActiveCount] = useState(0);
+  const [categoryIds, setCategoryIds] = useState([]);
+  const [workSchedule, setWorkSchedule] = useState([]);
+  const [profileConfigured, setProfileConfigured] = useState(false);
   const [authorizationStatus, setAuthorizationStatus] = useState(isSupabaseMode ? "not_requested" : "demo");
   const [loading, setLoading] = useState(isSupabaseMode);
   const [error, setError] = useState("");
@@ -43,6 +49,11 @@ export function CourierDemoProvider({ children }) {
       setError("");
       setCourierCode(null);
       setIsOnline(false);
+      setBusy(false);
+      setActiveCount(0);
+      setCategoryIds([]);
+      setWorkSchedule([]);
+      setProfileConfigured(false);
       setAuthorizationStatus("not_requested");
       setAvailableDeliveries([]);
       setDeliveries([]);
@@ -57,6 +68,11 @@ export function CourierDemoProvider({ children }) {
       setAuthorizationStatus(state.authorizationStatus);
       setCourierCode(state.courierCode);
       setIsOnline(state.isOnline);
+      setBusy(state.busy);
+      setActiveCount(state.activeCount);
+      setCategoryIds(state.categoryIds);
+      setWorkSchedule(state.workSchedule);
+      setProfileConfigured(state.profileConfigured);
       setAvailableDeliveries(state.availableDeliveries);
       setDeliveries([...state.availableDeliveries, ...state.activeDeliveries, ...state.completedDeliveries]);
       return true;
@@ -80,6 +96,11 @@ export function CourierDemoProvider({ children }) {
         setAvailableDeliveries([]);
         setCourierCode(null);
         setIsOnline(false);
+        setBusy(false);
+        setActiveCount(0);
+        setCategoryIds([]);
+        setWorkSchedule([]);
+        setProfileConfigured(false);
         setAuthorizationStatus("not_requested");
       }
       return undefined;
@@ -222,11 +243,37 @@ export function CourierDemoProvider({ children }) {
     return true;
   }, [notifyDemo, notifyError, refresh, toast]);
 
+  const saveCourierProfile = useCallback(async (nextCategoryIds, nextWorkSchedule) => {
+    if (isSupabaseMode) {
+      try {
+        await updateCourierProfile(nextCategoryIds, nextWorkSchedule);
+        setCategoryIds(nextCategoryIds);
+        setWorkSchedule(nextWorkSchedule);
+        setProfileConfigured(true);
+        toast({ title: "Kuryer sozlamalari saqlandi" });
+        return true;
+      } catch (profileError) {
+        notifyError("Kuryer sozlamalarini saqlab bo‘lmadi.", profileError);
+        return false;
+      }
+    }
+    setCategoryIds(nextCategoryIds);
+    setWorkSchedule(nextWorkSchedule);
+    setProfileConfigured(true);
+    notifyDemo("Kuryer sozlamalari saqlandi", "kategoriya va ish vaqti faqat demo holatida saqlandi.");
+    return true;
+  }, [notifyDemo, notifyError, toast]);
+
   const value = useMemo(() => ({
     deliveries,
     availableDeliveries: isSupabaseMode ? availableDeliveries : deliveries.filter((delivery) => delivery.status === "available"),
     courierCode,
     isOnline,
+    busy,
+    activeCount,
+    categoryIds,
+    workSchedule,
+    profileConfigured,
     authorizationStatus,
     loading,
     error,
@@ -236,11 +283,17 @@ export function CourierDemoProvider({ children }) {
     acceptDelivery,
     advanceDelivery,
     updateAvailability,
+    saveCourierProfile,
   }), [
     deliveries,
     availableDeliveries,
     courierCode,
     isOnline,
+    busy,
+    activeCount,
+    categoryIds,
+    workSchedule,
+    profileConfigured,
     authorizationStatus,
     loading,
     error,
@@ -249,6 +302,7 @@ export function CourierDemoProvider({ children }) {
     acceptDelivery,
     advanceDelivery,
     updateAvailability,
+    saveCourierProfile,
   ]);
 
   return <CourierDemoContext.Provider value={value}>{children}</CourierDemoContext.Provider>;

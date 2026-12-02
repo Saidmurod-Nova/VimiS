@@ -7,6 +7,7 @@ import PageHeader from "@/components/vimi/PageHeader";
 import BusinessHeader from "@/components/vimi/business/BusinessHeader";
 import BranchesTab from "@/components/vimi/business/BranchesTab";
 import SettingsTab from "@/components/vimi/business/SettingsTab";
+import CouriersTab from "@/components/vimi/business/CouriersTab";
 import { SecondaryButton } from "@/components/vimi/VimiButton";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { LoadingState, EmptyState, ErrorState } from "@/components/vimi/States";
@@ -76,19 +77,21 @@ export default function BusinessProfile() {
       <PageHeader title="Business Settings" subtitle={business.name} backTo={`/business/${targetBusinessId}`} className="" action={<SecondaryButton className="h-10" onClick={() => navigate(`/business/${targetBusinessId}/branches/new`)}><Plus className="mr-1 h-4 w-4" />Filial</SecondaryButton>} />
       <BusinessHeader business={business} branchCount={branches.length} />
       <Tabs
-        value={searchParams.get("tab") === "branches" ? "branches" : "settings"}
+        value={searchParams.get("tab") === "branches" ? "branches" : searchParams.get("tab") === "couriers" ? "couriers" : "settings"}
         onValueChange={(tab) => {
           const next = new URLSearchParams(searchParams);
-          if (tab === "branches") next.set("tab", "branches");
-          else next.delete("tab");
+          if (tab === "settings") next.delete("tab");
+          else next.set("tab", tab);
           setSearchParams(next, { replace: true });
         }}
       >
         <TabsList className="w-fit">
           <TabsTrigger value="settings">Sozlamalar</TabsTrigger>
           <TabsTrigger value="branches">Filiallar</TabsTrigger>
+          <TabsTrigger value="couriers">Kuryerlar</TabsTrigger>
         </TabsList>
         <TabsContent value="branches"><BranchesTab businessId={targetBusinessId} branches={branches} /></TabsContent>
+        <TabsContent value="couriers"><CouriersTab businessId={targetBusinessId} /></TabsContent>
         <TabsContent value="settings"><SettingsTab business={business} onUpdated={setBusiness} /></TabsContent>
       </Tabs>
     </div>

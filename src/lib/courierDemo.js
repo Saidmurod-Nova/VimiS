@@ -158,6 +158,7 @@ export const statusLabels = {
   accepted: "Qabul qilindi",
   picked_up: "Olib ketildi",
   on_the_way: "Yo'lda",
+  delivering: "Yetkazilmoqda",
   completed: "Yetkazildi",
   cancelled: "Bekor qilindi",
 };

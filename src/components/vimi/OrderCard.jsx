@@ -19,6 +19,7 @@ const STATUS_ICON = {
   pending: Clock3,
   accepted: CheckCircle2,
   preparing: Package,
+  delivering: Package,
   completed: PackageCheck,
   cancelled: XCircle,
 };
@@ -27,6 +28,7 @@ const STATUS_STYLE = {
   pending: "bg-warning/10 text-warning",
   accepted: "bg-primary/10 text-primary",
   preparing: "bg-primary/10 text-primary",
+  delivering: "bg-indigo-100 text-indigo-700",
   completed: "bg-success/10 text-success",
   cancelled: "bg-destructive/10 text-destructive",
 };
@@ -109,7 +111,10 @@ export default function OrderCard({
 
         <span className="flex shrink-0 flex-col items-end gap-2 self-center">
           <span className="text-right font-display text-sm font-bold tabular-nums text-foreground sm:text-base">{total}</span>
-          <ChevronRight className="h-4 w-4 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
+          <span className="inline-flex h-9 items-center gap-1 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground">
+            Ko‘rish
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
         </span>
       </span>
     </button>

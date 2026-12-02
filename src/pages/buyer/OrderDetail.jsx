@@ -19,6 +19,7 @@ const STEPS = [
   { key: "pending", label: "Buyurtma yaratildi", icon: Clock },
   { key: "accepted", label: "Do'kon qabul qildi", icon: CheckCircle2 },
   { key: "preparing", label: "Tayyorlanmoqda", icon: Package },
+  { key: "delivering", label: "Yetkazilmoqda", icon: ExternalLink },
   { key: "completed", label: "Yakunlandi", icon: CheckCircle2 },
 ];
 

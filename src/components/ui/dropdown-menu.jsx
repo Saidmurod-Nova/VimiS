@@ -84,6 +84,8 @@ const DropdownMenuContent = React.forwardRef(({
     setActiveItem({
       top: itemBounds.top - contentBounds.top - content.clientTop + content.scrollTop,
       height: itemBounds.height,
+      left: itemBounds.left - contentBounds.left - content.clientLeft + content.scrollLeft,
+      width: itemBounds.width,
     })
   }, [])
 
@@ -114,6 +116,8 @@ const DropdownMenuContent = React.forwardRef(({
           style={activeItem ? {
             transform: `translateY(${activeItem.top}px)`,
             height: `${activeItem.height}px`,
+            left: `${activeItem.left}px`,
+            width: `${activeItem.width}px`,
           } : undefined}
         />
         {props.children}

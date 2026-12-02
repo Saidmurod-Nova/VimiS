@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeftRight, Bell, Bike, BriefcaseBusiness, LogIn, LogOut, Moon, PackageCheck, Plus, Settings, Sun, User, UserPlus } from "lucide-react";
+import { ArrowLeftRight, Bell, Bike, BriefcaseBusiness, Check, LogIn, LogOut, Moon, PackageCheck, Plus, Settings, Sun, User, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/AuthContext";
 import { useBusiness } from "@/lib/BusinessContext";
@@ -37,7 +37,13 @@ export default function PlatformAccountMenu({ experience }) {
           aria-label="Hisob menyusini ochish"
           className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full focus-visible:outline-none"
         >
-          <Avatar src={user?.avatar} name={displayName} size={38} />
+          {user?.avatar ? (
+            <Avatar src={user.avatar} name={displayName} size={38} />
+          ) : (
+            <span className="flex h-[38px] w-[38px] items-center justify-center rounded-full border border-border bg-secondary text-foreground">
+              <User className="h-5 w-5" aria-hidden="true" />
+            </span>
+          )}
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={10} className="liquid-surface w-72 rounded-2xl p-2">
@@ -62,12 +68,43 @@ export default function PlatformAccountMenu({ experience }) {
             </DropdownMenuItem>
           </>
         ) : isBusiness ? (
-          <DropdownMenuItem asChild>
-            <Link to="/">
-              <BriefcaseBusiness aria-hidden="true" />
-              Marketplace’ga o‘tish
-            </Link>
-          </DropdownMenuItem>
+          <>
+            <div className="px-1 pb-2">
+              <p className="px-2 pb-2 pt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Rejimlar</p>
+              <div className="grid grid-cols-2 gap-2">
+                <DropdownMenuItem asChild>
+                  <Link
+                    to="/courier"
+                    className="flex min-h-[72px] flex-col items-start justify-between rounded-xl border border-border px-3 py-2.5"
+                  >
+                    <span className="flex w-full items-center justify-between">
+                      <Bike className="h-5 w-5 text-primary" aria-hidden="true" />
+                    </span>
+                    <span className="text-xs font-semibold">Kuryer</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link
+                    to="/business"
+                    className="flex min-h-[72px] flex-col items-start justify-between rounded-xl border border-primary/30 bg-primary/10 px-3 py-2.5"
+                  >
+                    <span className="flex w-full items-center justify-between">
+                      <BriefcaseBusiness className="h-5 w-5 text-primary" aria-hidden="true" />
+                      <Check className="h-4 w-4 text-primary" aria-hidden="true" />
+                    </span>
+                    <span className="text-xs font-semibold text-primary">Biznes</span>
+                  </Link>
+                </DropdownMenuItem>
+              </div>
+            </div>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link to="/">
+                <ArrowLeftRight aria-hidden="true" />
+                Oddiy Marketplace
+              </Link>
+            </DropdownMenuItem>
+          </>
         ) : (
           <>
             <DropdownMenuItem asChild>
@@ -94,12 +131,29 @@ export default function PlatformAccountMenu({ experience }) {
                 Sozlamalar
               </Link>
             </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link to="/courier">
-                <Bike aria-hidden="true" />
-                Kuryerlik rejimi
-              </Link>
-            </DropdownMenuItem>
+            <div className="px-1 pb-2">
+              <p className="px-2 pb-2 pt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Rejimlar</p>
+              <div className="grid grid-cols-2 gap-2">
+                <DropdownMenuItem asChild>
+                  <Link
+                    to="/courier"
+                    className="flex min-h-[72px] flex-col items-start justify-between rounded-xl border border-border px-3 py-2.5"
+                  >
+                    <Bike className="h-5 w-5 text-primary" aria-hidden="true" />
+                    <span className="text-xs font-semibold">Kuryer</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link
+                    to="/business"
+                    className="flex min-h-[72px] flex-col items-start justify-between rounded-xl border border-border px-3 py-2.5"
+                  >
+                    <BriefcaseBusiness className="h-5 w-5 text-primary" aria-hidden="true" />
+                    <span className="text-xs font-semibold">Biznes</span>
+                  </Link>
+                </DropdownMenuItem>
+              </div>
+            </div>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
               <Link to="/business">

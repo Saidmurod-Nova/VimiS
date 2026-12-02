@@ -84,6 +84,7 @@ export default function OrderDetail() {
     { key: "pending", label: "Yaratildi", icon: Clock, at: order.created_date },
     { key: "accepted", label: "Qabul qilindi", icon: Check, at: order.accepted_at },
     { key: "preparing", label: "Tayyorlanmoqda", icon: ChefHat, at: order.preparing_at },
+    { key: "delivering", label: "Yetkazilmoqda", icon: Navigation2, at: order.delivering_at },
     { key: "completed", label: "Yakunlandi", icon: CheckCircle2, at: order.completed_at },
   ];
   const stepIndex = steps.findIndex((s) => s.key === status);
@@ -205,7 +206,9 @@ export default function OrderDetail() {
             </div>
           )}
           {status === "preparing" && (
-            <PrimaryButton className="h-12 w-full" disabled={acting} onClick={() => act("complete")}><CheckCircle2 className="mr-1 h-4 w-4" />Yakunlash</PrimaryButton>
+            <div className="rounded-xl border border-border bg-secondary/40 p-4 text-sm text-muted-foreground">
+              Buyurtma tayyorlandi. Kuryer olib ketish va yetkazish holatini boshqaradi.
+            </div>
           )}
 
           {cancelOpen && (

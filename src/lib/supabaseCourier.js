@@ -81,10 +81,55 @@ export async function getCourierState() {
     authorizationStatus: data.status || "not_requested",
     courierCode: identity?.courier_code || null,
     isOnline: Boolean(data.is_available),
+    busy: Boolean(data.busy),
+    activeCount: Number(data.active_count || 0),
+    categoryIds: Array.isArray(data.category_ids) ? data.category_ids : [],
+    workSchedule: Array.isArray(data.work_schedule) ? data.work_schedule : [],
+    profileConfigured: Boolean(data.profile_configured),
     availableDeliveries: (data.available_deliveries || []).map(mapDelivery),
     activeDeliveries: (data.active_deliveries || []).map(mapDelivery),
     completedDeliveries: (data.completed_deliveries || []).map(mapDelivery),
   };
+}
+
+export async function updateCourierProfile(categoryIds, workSchedule) {
+  const data = await callCourierRpc("vimi_courier_update_profile", {
+    p_category_ids: (categoryIds || []).map((id) => String(id)),
+    p_work_schedule: workSchedule || [],
+  });
+  if (!data?.ok) throw new Error("Kuryer sozlamalari saqlanmadi.");
+  return data;
+}
+
+export async function listBusinessCouriers(businessId) {
+  if (!businessId) throw new Error("Biznes identifikatori topilmadi.");
+  const data = await callCourierRpc("vimi_business_list_couriers", {
+    p_business_id: String(businessId),
+  });
+  return Array.isArray(data) ? data : [];
+}
+
+export async function sendBusinessCourierInvite(businessId, courierId) {
+  if (!businessId || !courierId) throw new Error("Biznes yoki kuryer identifikatori topilmadi.");
+  return callCourierRpc("vimi_business_send_courier_invite", {
+    p_business_id: String(businessId),
+    p_courier_id: String(courierId),
+  });
+}
+
+export async function listCourierBusinessInvites() {
+  const data = await callCourierRpc("vimi_courier_list_business_invites");
+  return Array.isArray(data) ? data : [];
+}
+
+export async function replyToBusinessCourierInvite(businessId, response) {
+  if (!businessId || !["accepted", "rejected"].includes(response)) {
+    throw new Error("Biznes yoki javob holati noto‘g‘ri.");
+  }
+  return callCourierRpc("vimi_courier_reply_to_business_invite", {
+    p_business_id: String(businessId),
+    p_response: response,
+  });
 }
 
 export async function requestCourierAccess() {

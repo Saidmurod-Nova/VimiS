@@ -8,7 +8,7 @@ import { useCourierDemo } from "@/lib/CourierDemoContext";
 
 const navigation = [
   { to: "/courier", label: "Bosh menyu", icon: Home, end: true },
-  { to: "/courier/completed", label: "Tugatilgan buyurtmalar", icon: CheckCheck },
+  { to: "/courier/completed", label: "Arxiv buyurtmalar", icon: CheckCheck },
 ];
 
 function NavigationLink({ item, selected, compact = false }) {
@@ -38,7 +38,7 @@ export default function CourierLayout() {
   const shouldReduceMotion = useReducedMotion();
   const isCompleted = pathname.startsWith("/courier/completed");
   const isHome = !isCompleted;
-  const title = isCompleted ? "Tugatilgan buyurtmalar" : isHome ? "Bosh menyu" : "Buyurtma tafsilotlari";
+  const title = isCompleted ? "Arxiv buyurtmalar" : isHome ? "Bosh menyu" : "Buyurtma tafsilotlari";
 
   return (
     <div className="courier-mode min-h-screen bg-background text-foreground">

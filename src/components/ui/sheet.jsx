@@ -14,15 +14,25 @@ const SheetClose = SheetPrimitive.Close
 
 const SheetPortal = SheetPrimitive.Portal
 
-const SheetOverlay = React.forwardRef(({ className, ...props }, ref) => (
-  <SheetPrimitive.Overlay
-    className={cn(
-      "fixed inset-0 z-50 bg-black/80  data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-      className
-    )}
-    {...props}
-    ref={ref} />
-))
+/** @type {React.ForwardRefExoticComponent<React.ComponentPropsWithoutRef<typeof SheetPrimitive.Overlay> & React.RefAttributes<React.ElementRef<typeof SheetPrimitive.Overlay>>>} */
+const SheetOverlay = React.forwardRef(
+  /**
+   * @param {React.ComponentPropsWithoutRef<typeof SheetPrimitive.Overlay>} props
+   * @param {React.ForwardedRef<React.ElementRef<typeof SheetPrimitive.Overlay>>} ref
+   */
+  (props, ref) => {
+    const { className, ...rest } = props
+    return (
+      <SheetPrimitive.Overlay
+        className={cn(
+          "fixed inset-0 z-50 bg-black/80  data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+          className
+        )}
+        {...rest}
+        ref={ref} />
+    )
+  }
+)
 SheetOverlay.displayName = SheetPrimitive.Overlay.displayName
 
 const sheetVariants = cva(
@@ -44,6 +54,14 @@ const sheetVariants = cva(
   }
 )
 
+/**
+ * @typedef {React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content> & {
+ *   side?: "top" | "bottom" | "left" | "right";
+ *   overlayClassName?: string;
+ * }} SheetContentProps
+ */
+
+/** @type {React.ForwardRefExoticComponent<SheetContentProps & React.RefAttributes<React.ElementRef<typeof SheetPrimitive.Content>>>} */
 const SheetContent = React.forwardRef(({ side = "right", className, overlayClassName, children, ...props }, ref) => (
   <SheetPortal>
     <SheetOverlay className={overlayClassName} />
@@ -59,26 +77,21 @@ const SheetContent = React.forwardRef(({ side = "right", className, overlayClass
 ))
 SheetContent.displayName = SheetPrimitive.Content.displayName
 
-const SheetHeader = ({
-  className,
-  ...props
-}) => (
-  <div
-    className={cn("flex flex-col space-y-2 text-center sm:text-left", className)}
-    {...props} />
-)
+/** @param {React.HTMLAttributes<HTMLDivElement>} props */
+const SheetHeader = (props) => {
+  const { className, ...rest } = props
+  return <div className={cn("flex flex-col space-y-2 text-center sm:text-left", className)} {...rest} />
+}
 SheetHeader.displayName = "SheetHeader"
 
-const SheetFooter = ({
-  className,
-  ...props
-}) => (
-  <div
-    className={cn("flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2", className)}
-    {...props} />
-)
+/** @param {React.HTMLAttributes<HTMLDivElement>} props */
+const SheetFooter = (props) => {
+  const { className, ...rest } = props
+  return <div className={cn("flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2", className)} {...rest} />
+}
 SheetFooter.displayName = "SheetFooter"
 
+/** @type {React.ForwardRefExoticComponent<React.ComponentPropsWithoutRef<typeof SheetPrimitive.Title> & React.RefAttributes<React.ElementRef<typeof SheetPrimitive.Title>>>} */
 const SheetTitle = React.forwardRef(({ className, ...props }, ref) => (
   <SheetPrimitive.Title
     ref={ref}
@@ -87,6 +100,7 @@ const SheetTitle = React.forwardRef(({ className, ...props }, ref) => (
 ))
 SheetTitle.displayName = SheetPrimitive.Title.displayName
 
+/** @type {React.ForwardRefExoticComponent<React.ComponentPropsWithoutRef<typeof SheetPrimitive.Description> & React.RefAttributes<React.ElementRef<typeof SheetPrimitive.Description>>>} */
 const SheetDescription = React.forwardRef(({ className, ...props }, ref) => (
   <SheetPrimitive.Description
     ref={ref}

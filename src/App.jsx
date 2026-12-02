@@ -65,6 +65,7 @@ import CourierLayout from '@/components/courier/CourierLayout';
 import CourierDashboard from '@/pages/courier/Dashboard';
 import { CompletedDeliveries } from '@/pages/courier/Deliveries';
 import ActiveDelivery from '@/pages/courier/ActiveDelivery';
+import AiInfo from '@/pages/AiInfo';
 
 function LegacyBusinessRedirect() {
   const { pathname, search } = useLocation();
@@ -226,6 +227,7 @@ function App() {
         <Router>
           <Routes>
             <Route path="/telegram-miniapp" element={<TelegramMiniApp />} />
+            <Route path="/ai-info" element={<AiInfo />} />
             <Route path="*" element={<AuthenticatedRoot />} />
           </Routes>
           <Toaster />

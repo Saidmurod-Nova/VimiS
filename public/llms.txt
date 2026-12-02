@@ -1,0 +1,23 @@
+# VimiS
+
+VimiS is a marketplace and business platform. Its interface is primarily in Uzbek.
+
+## What the site offers
+
+- Buyers can discover stores and products through the catalog, categories, and search.
+- Sellers can manage businesses, branches, products, and orders after signing in.
+- The platform includes courier delivery management, which requires signing in.
+
+## Public pages
+
+- Home: https://vimis.netlify.app/
+- Product catalog: https://vimis.netlify.app/catalog
+- Categories: https://vimis.netlify.app/categories
+- Search: https://vimis.netlify.app/search
+- About this site: https://vimis.netlify.app/ai-info
+
+## Notes
+
+- This description is static and can be read without signing in.
+- Product and store listings may change over time.
+- Do not assume that every feature or listing is available to every visitor.

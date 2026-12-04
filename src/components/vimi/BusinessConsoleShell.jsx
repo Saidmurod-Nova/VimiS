@@ -1,5 +1,7 @@
 import React, { useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import Link from 'next/link';
+import NavLink from '@/components/NavLink';
+import { usePathname } from 'next/navigation';
 import {
   BarChart3,
   BriefcaseBusiness,
@@ -85,8 +87,8 @@ function currentSection(pathname, businessId) {
   return "Umumiy ko‘rinish";
 }
 
-export default function BusinessConsoleShell() {
-  const { pathname } = useLocation();
+export default function BusinessConsoleShell({ children }) {
+  const pathname = usePathname();
   const { selectedBusiness } = useBusiness();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
@@ -131,7 +133,7 @@ export default function BusinessConsoleShell() {
         aria-label="Biznes ish maydoni navigatsiyasi"
       >
         <div className="flex items-center justify-between border-b border-white/10 px-2 pb-4">
-          <Link to={base} className={cn("min-w-0", !desktopSidebarOpen && "lg:hidden")} onClick={() => setSidebarOpen(false)}>
+          <Link href={base} className={cn("min-w-0", !desktopSidebarOpen && "lg:hidden")} onClick={() => setSidebarOpen(false)}>
             <VimiLogo />
             <span className="mt-1 block text-[11px] text-sidebar-foreground/60">Biznes ish maydoni</span>
           </Link>
@@ -169,7 +171,7 @@ export default function BusinessConsoleShell() {
         </nav>
 
         <Link
-          to="/business"
+          href="/business"
           onClick={() => setSidebarOpen(false)}
           className={cn("business-sidebar-action mt-4 flex min-h-10 items-center gap-3 rounded-xl border px-3 text-sm font-medium text-sidebar-foreground/75 transition hover:text-sidebar-foreground", !desktopSidebarOpen && "lg:justify-center lg:px-0")}
           title={!desktopSidebarOpen ? "Bizneslarim" : undefined}
@@ -190,9 +192,9 @@ export default function BusinessConsoleShell() {
         />
         <main className="mx-auto w-full max-w-[1600px] px-4 pb-28 pt-5 sm:px-7 lg:px-10 lg:pb-10 lg:pt-6">
           <nav aria-label="Sahifa yo‘li" className="business-console-breadcrumb mb-5 flex min-w-0 items-center gap-2 rounded-xl border px-3 py-2 text-sm text-muted-foreground">
-            <Link to="/business" className="shrink-0 hover:text-foreground">Bizneslarim</Link>
+            <Link href="/business" className="shrink-0 hover:text-foreground">Bizneslarim</Link>
             <span aria-hidden="true">/</span>
-            <Link to={base} className="max-w-[45vw] truncate font-medium text-foreground hover:text-primary">
+            <Link href={base} className="max-w-[45vw] truncate font-medium text-foreground hover:text-primary">
               {selectedBusiness.name}
             </Link>
             {!isOverview && (
@@ -203,7 +205,7 @@ export default function BusinessConsoleShell() {
             )}
           </nav>
           <div key={selectedBusiness.id}>
-            <Outlet />
+            {children}
           </div>
         </main>
       </div>

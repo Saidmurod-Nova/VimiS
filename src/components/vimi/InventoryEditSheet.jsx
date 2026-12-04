@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { base44 } from "@/api/base44Client";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
 } from "@/components/ui/dialog";
@@ -38,18 +37,7 @@ export default function InventoryEditSheet({ open, onOpenChange, branch, product
     setSaving(true);
     try {
       let savedInventory;
-      if (import.meta.env.VITE_AUTH_PROVIDER === "supabase") {
-        savedInventory = await upsertInventoryForBranch({ branchId: branch.id, productId: product.id, stock: s, priceOverride: ov, isAvailable: available });
-      } else {
-        const res = await base44.functions.invoke("upsertInventory", {
-          branch_id: branch.id,
-          product_id: product.id,
-          stock: s,
-          price_override: ov,
-          is_available: available
-        });
-        savedInventory = res.data.inventory;
-      }
+      savedInventory = await upsertInventoryForBranch({ branchId: branch.id, productId: product.id, stock: s, priceOverride: ov, isAvailable: available });
       onSaved?.(savedInventory);
       onOpenChange(false);
     } catch (err) {

@@ -1,11 +1,11 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from 'next/navigation';
 import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { IconButton } from "./VimiButton";
 
 export default function PageHeader({ title, subtitle = "", action = null, backTo = null, className = "" }) {
-  const navigate = useNavigate();
+  const router = useRouter();
   return (
     <div className={cn("workspace-page-header", className)}>
       <div className="flex min-w-0 flex-1 items-start gap-3">
@@ -13,7 +13,7 @@ export default function PageHeader({ title, subtitle = "", action = null, backTo
           <IconButton
             icon={ArrowLeft}
             label="Orqaga"
-            onClick={() => navigate(backTo)}
+            onClick={() => router.push(backTo)}
             className="mt-0.5 h-9 w-9 shrink-0 rounded-lg border border-border bg-card hover:bg-secondary"
           />
         )}

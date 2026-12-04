@@ -1,5 +1,5 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from 'next/navigation';
 import { ChevronRight } from "lucide-react";
 import { formatSoM } from "@/lib/inventory";
 import { EmptyState } from "../States";
@@ -8,7 +8,7 @@ import { EmptyState } from "../States";
 // business has more than one authorized branch. All branches compared over the
 // SAME selected period using consistent metric definitions.
 export default function BranchComparison({ branches, businessId }) {
-  const navigate = useNavigate();
+  const router = useRouter();
   if (!branches || branches.length === 0) {
     return <EmptyState title="Taqqoslash uchun filiallar yo'q" description="Bitta filialli bizneslar uchun taqqoslash ko'rsatilmaydi." />;
   }
@@ -41,7 +41,7 @@ export default function BranchComparison({ branches, businessId }) {
               <td className="px-2 py-3 text-right">
                 <button
                   type="button"
-                  onClick={() => navigate(`/business/${businessId}/branches/${b.branchId}`)}
+                  onClick={() => router.push(`/business/${businessId}/branches/${b.branchId}`)}
                   className="inline-flex items-center text-primary"
                 >
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />

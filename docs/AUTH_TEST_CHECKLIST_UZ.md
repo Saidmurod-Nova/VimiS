@@ -4,15 +4,7 @@ Bu checklist backendga/DBga deploy qilinmasdan oldin ishlatiladi. Mana amaliy ro
 
 ## Auth
 
-### 1. Base44 mode
-- [ ] `VITE_AUTH_PROVIDER=base44`
-- [ ] Login/Register mail+password ishlaydi
-- [ ] Google login Base44 flowga kiradi
-- [ ] Logout to‘g‘ri `base44.auth.logout` bilan ishlaydi
-- [ ] ProtectedRoute `auth_required` holatida login ekraniga qaytadi
-
-### 2. Supabase mode
-- [ ] `VITE_AUTH_PROVIDER=supabase`
+### Supabase Auth
 - [ ] `supabase.auth.getSession()` mavjud sessionni ko‘radi
 - [ ] Auth user yaratilganda DB trigger `profiles` yozuvini yaratadi, email tasdiqlash yoqilgan va o‘chirilgan holatlarda
 - [ ] `profiles` ma’lumotlari bootstrap vaqtida to‘g‘ri yuklanadi

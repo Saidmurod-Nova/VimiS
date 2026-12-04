@@ -1,5 +1,7 @@
 import React, { useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import Link from 'next/link';
+import NavLink from '@/components/NavLink';
+import { usePathname } from 'next/navigation';
 import { ArrowLeft, CheckCheck, Home, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -31,8 +33,8 @@ function NavigationLink({ item, selected, compact = false }) {
   );
 }
 
-export default function CourierLayout() {
-  const { pathname } = useLocation();
+export default function CourierLayout({ children }) {
+  const pathname = usePathname();
   const { isSupabaseBacked } = useCourierDemo();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const shouldReduceMotion = useReducedMotion();
@@ -55,7 +57,7 @@ export default function CourierLayout() {
         </nav>
 
         <div className="space-y-3 border-t border-border p-4">
-          <Link to="/" title={!sidebarOpen ? "Oddiy rejimga qaytish" : undefined} className={cn("flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border px-3 py-2.5 text-sm font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground", !sidebarOpen && "px-0")}>
+          <Link href="/" title={!sidebarOpen ? "Oddiy rejimga qaytish" : undefined} className={cn("flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border px-3 py-2.5 text-sm font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground", !sidebarOpen && "px-0")}>
             <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />{sidebarOpen && <span>Oddiy rejimga qaytish</span>}
           </Link>
           <p className="text-center text-[10px] text-muted-foreground">VimiS Kuryer · {isSupabaseBacked ? "Supabase" : "Demo"}</p>
@@ -81,7 +83,7 @@ export default function CourierLayout() {
               <p className="truncate text-sm font-semibold sm:text-base">{title}</p>
               <span className="hidden rounded-md bg-primary/10 px-2 py-1 text-[10px] font-semibold text-primary sm:inline-flex">{isSupabaseBacked ? "SUPABASE" : "DEMO"}</span>
             </div>
-            <Link to="/" className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-border bg-card px-3 text-xs font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground sm:text-sm">
+            <Link href="/" className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-border bg-card px-3 text-xs font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground sm:text-sm">
               <ArrowLeft className="h-4 w-4" aria-hidden="true" /><span>Oddiy rejimga qaytish</span>
             </Link>
           </div>
@@ -89,7 +91,7 @@ export default function CourierLayout() {
 
         <main className="mx-auto max-w-[1440px] px-4 pb-28 pt-5 sm:px-7 sm:pt-7 lg:pb-10">
           <div className="mb-5"><DemoNotice /></div>
-          <Outlet />
+          {children}
         </main>
       </div>
 

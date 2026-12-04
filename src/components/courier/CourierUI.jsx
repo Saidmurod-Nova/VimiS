@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import Link from 'next/link';
 import { ArrowUpRight, Clock3, MapPin, Package, Route, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -237,7 +237,7 @@ export function DeliveryCard({ delivery }) {
       </div>
 
       <Button asChild variant="outline" className="mt-4 h-10 w-full rounded-xl">
-        <Link to={`/courier/orders/${delivery.id}`}>Batafsil</Link>
+        <Link href={`/courier/orders/${delivery.id}`}>Batafsil</Link>
       </Button>
     </article>
   );

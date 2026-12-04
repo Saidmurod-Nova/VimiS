@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Bell, Check, LoaderCircle } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from 'next/navigation';
 import { isSupabaseMode, supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/AuthContext";
 import {
@@ -59,7 +59,7 @@ function getInternalPath(link) {
 }
 
 export default function NotificationBell() {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { user } = useAuth();
   const requestId = useRef(0);
   const [open, setOpen] = useState(false);
@@ -175,7 +175,7 @@ export default function NotificationBell() {
         return;
       }
       setOpen(false);
-      if (internalPath) navigate(internalPath);
+      if (internalPath) router.push(internalPath);
     } catch (updateError) {
       console.error("Bildirishnomani o‘qilgan deb belgilab bo‘lmadi.", updateError);
       setError("Bildirishnomani yangilab bo‘lmadi. Qayta urinib ko‘ring.");
@@ -318,7 +318,7 @@ export default function NotificationBell() {
           type="button"
           onClick={() => {
             setOpen(false);
-            navigate("/notifications");
+            router.push("/notifications");
           }}
           className="flex min-h-11 w-full items-center justify-center gap-2 border-t border-border/70 px-4 text-sm font-semibold text-primary transition hover:bg-primary/5"
         >

@@ -1,6 +1,4 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
-import { isSupabaseMode } from "@/lib/supabase";
 import { upsertInventoryForBranch } from "@/lib/supabaseCatalog";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
@@ -24,10 +22,7 @@ export default function BranchAssignSheet({ open, onOpenChange, product, branche
     setSaving(true);
     try {
       for (const branchId of selected) {
-        if (isSupabaseMode) await upsertInventoryForBranch({ branchId, productId: product.id, stock: 0, isAvailable: true });
-        else await base44.functions.invoke("upsertInventory", {
-          branch_id: branchId, product_id: product.id, stock: 0, is_available: true
-        });
+        await upsertInventoryForBranch({ branchId, productId: product.id, stock: 0, isAvailable: true });
       }
       onAssigned?.();
       onOpenChange(false);

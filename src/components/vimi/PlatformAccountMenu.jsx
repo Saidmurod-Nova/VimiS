@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import Link from 'next/link';
 import { ArrowLeftRight, Bell, Bike, BriefcaseBusiness, Check, LogIn, LogOut, Moon, PackageCheck, Plus, Settings, Sun, User, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/AuthContext";
@@ -55,13 +55,13 @@ export default function PlatformAccountMenu({ experience }) {
         {!user ? (
           <>
             <DropdownMenuItem asChild>
-              <Link to="/login">
+              <Link href="/login">
                 <LogIn aria-hidden="true" />
                 Kirish
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
-              <Link to="/register">
+              <Link href="/register">
                 <UserPlus aria-hidden="true" />
                 Ro‘yxatdan o‘tish
               </Link>
@@ -74,7 +74,7 @@ export default function PlatformAccountMenu({ experience }) {
               <div className="grid grid-cols-2 gap-2">
                 <DropdownMenuItem asChild>
                   <Link
-                    to="/courier"
+                    href="/courier"
                     className="flex min-h-[72px] flex-col items-start justify-between rounded-xl border border-border px-3 py-2.5"
                   >
                     <span className="flex w-full items-center justify-between">
@@ -85,7 +85,7 @@ export default function PlatformAccountMenu({ experience }) {
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link
-                    to="/business"
+                    href="/business"
                     className="flex min-h-[72px] flex-col items-start justify-between rounded-xl border border-primary/30 bg-primary/10 px-3 py-2.5"
                   >
                     <span className="flex w-full items-center justify-between">
@@ -99,7 +99,7 @@ export default function PlatformAccountMenu({ experience }) {
             </div>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
-              <Link to="/">
+              <Link href="/">
                 <ArrowLeftRight aria-hidden="true" />
                 Oddiy Marketplace
               </Link>
@@ -108,25 +108,25 @@ export default function PlatformAccountMenu({ experience }) {
         ) : (
           <>
             <DropdownMenuItem asChild>
-              <Link to="/notifications">
+              <Link href="/notifications">
                 <Bell aria-hidden="true" />
                 Bildirishnomalar
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
-              <Link to="/profile">
+              <Link href="/profile">
                 <User aria-hidden="true" />
                 Profil
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
-              <Link to="/orders">
+              <Link href="/orders">
                 <PackageCheck aria-hidden="true" />
                 Buyurtmalarim
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
-              <Link to="/settings">
+              <Link href="/settings">
                 <Settings aria-hidden="true" />
                 Sozlamalar
               </Link>
@@ -136,7 +136,7 @@ export default function PlatformAccountMenu({ experience }) {
               <div className="grid grid-cols-2 gap-2">
                 <DropdownMenuItem asChild>
                   <Link
-                    to="/courier"
+                    href="/courier"
                     className="flex min-h-[72px] flex-col items-start justify-between rounded-xl border border-border px-3 py-2.5"
                   >
                     <Bike className="h-5 w-5 text-primary" aria-hidden="true" />
@@ -145,7 +145,7 @@ export default function PlatformAccountMenu({ experience }) {
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link
-                    to="/business"
+                    href="/business"
                     className="flex min-h-[72px] flex-col items-start justify-between rounded-xl border border-border px-3 py-2.5"
                   >
                     <BriefcaseBusiness className="h-5 w-5 text-primary" aria-hidden="true" />
@@ -156,20 +156,20 @@ export default function PlatformAccountMenu({ experience }) {
             </div>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
-              <Link to="/business">
+              <Link href="/business">
                 <BriefcaseBusiness aria-hidden="true" />
                 Bizneslarim
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
-              <Link to="/business/new">
+              <Link href="/business/new">
                 <Plus aria-hidden="true" />
                 Biznes yaratish
               </Link>
             </DropdownMenuItem>
             {businesses.length > 0 && (
               <DropdownMenuItem asChild>
-                <Link to="/business">
+                <Link href="/business">
                   <ArrowLeftRight aria-hidden="true" />
                   Business Console’ga o‘tish
                 </Link>

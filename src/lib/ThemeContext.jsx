@@ -10,9 +10,13 @@ function getInitialTheme() {
 }
 
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(getInitialTheme);
+  const [theme, setTheme] = useState(null);
 
   useEffect(() => {
+    if (theme === null) {
+      setTheme(getInitialTheme());
+      return;
+    }
     document.documentElement.classList.toggle("dark", theme === "dark");
     localStorage.setItem(THEME_KEY, theme);
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#14201a" : "#f6faf7");

@@ -9,8 +9,8 @@ import { GhostButton, SecondaryButton } from "./VimiButton";
 import { getCurrentPosition } from "@/lib/location";
 
 const icon = L.icon({
-  iconUrl: markerIcon,
-  shadowUrl: markerShadow,
+  iconUrl: markerIcon.src,
+  shadowUrl: markerShadow.src,
   iconSize: [25, 41],
   iconAnchor: [12, 41]
 });

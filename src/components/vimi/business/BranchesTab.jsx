@@ -1,14 +1,15 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from 'next/navigation';
 import { Plus, List, Map as MapIcon, Store } from "lucide-react";
 import { cn } from "@/lib/utils";
 import BranchListItem from "../BranchListItem";
-import MapView from "../MapView";
+import dynamic from "next/dynamic";
+const MapView = dynamic(() => import("../MapView"), { ssr: false });
 import { PrimaryButton } from "../VimiButton";
 import { EmptyState } from "../States";
 
 export default function BranchesTab({ businessId, branches }) {
-  const navigate = useNavigate();
+  const router = useRouter();
   const [view, setView] = useState("list");
   const newTo = `/business/${businessId}/branches/new`;
   const detail = (bid) => `/business/${businessId}/branches/${bid}`;
@@ -26,11 +27,11 @@ export default function BranchesTab({ businessId, branches }) {
         <div className="inline-flex rounded-full bg-secondary p-1">{toggle("list")}{toggle("map")}</div>
       </div>
       {branches.length === 0 ? (
-        <EmptyState icon={Store} title="Filiallar yo'q" description="Birinchi filialni qo'shing." action={<PrimaryButton className="h-10" onClick={() => navigate(newTo)}><Plus className="mr-1 h-4 w-4" />Filial qo'shish</PrimaryButton>} />
+        <EmptyState icon={Store} title="Filiallar yo'q" description="Birinchi filialni qo'shing." action={<PrimaryButton className="h-10" onClick={() => router.push(newTo)}><Plus className="mr-1 h-4 w-4" />Filial qo'shish</PrimaryButton>} />
       ) : view === "map" ? (
-        <MapView branches={branches} onSelect={(b) => navigate(detail(b.id))} />
+        <MapView branches={branches} onSelect={(b) => router.push(detail(b.id))} />
       ) : (
-        <div className="space-y-2">{branches.map((b) => <BranchListItem key={b.id} branch={b} onClick={() => navigate(detail(b.id))} />)}</div>
+        <div className="space-y-2">{branches.map((b) => <BranchListItem key={b.id} branch={b} onClick={() => router.push(detail(b.id))} />)}</div>
       )}
     </div>
   );

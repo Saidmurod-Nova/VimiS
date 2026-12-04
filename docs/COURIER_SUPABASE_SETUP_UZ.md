@@ -59,16 +59,11 @@ mumkin.
 `.env.local` faylida Supabase project URL va publishable key bo‘lishi kerak:
 
 ```env
-VITE_AUTH_PROVIDER=supabase
-VITE_SUPABASE_URL=https://<project-ref>.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=<publishable-key>
+NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable-key>
 ```
 
-`VITE_AUTH_PROVIDER` butun ilovaning auth/data yo‘llariga ta’sir qiladi. VimiS
-Buyer/Seller oqimlarining ayrimlari hali Base44’dan foydalanadi; shu sababli
-Supabase provider’ni faqat alohida test muhitida yoqing va production’ga
-qo‘llashdan oldin mavjud Buyer/Seller oqimlarini alohida tekshiring. Frontendga
-service-role yoki secret key qo‘ymang.
+Frontendda faqat publishable key ishlating.
 
 Sinov tartibi:
 

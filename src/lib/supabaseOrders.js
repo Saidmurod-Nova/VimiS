@@ -8,8 +8,6 @@ import { requireSupabase } from '@/lib/supabase';
  * 2) the user is authenticated through Supabase,
  * 3) the cart/address data already exists in Supabase.
  *
- * They deliberately do not fall back to Base44, because mixing Base44 user IDs
- * and Supabase auth.uid() would create ownership/security bugs.
  */
 export async function checkoutSupabase({
   cartId,

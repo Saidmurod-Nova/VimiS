@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import Link from 'next/link';
 import { Store, ChevronRight } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { cn } from "@/lib/utils";
@@ -7,7 +7,7 @@ import StatusBadge from "./StatusBadge";
 
 export default function BusinessCard({ business, branchCount, to, selected, onClick, className }) {
   const Comp = to ? Link : "button";
-  const props = to ? { to } : { type: "button", onClick };
+  const props = to ? { href: to } : { type: "button", onClick };
   return (
     <Comp
       {...props}

@@ -5,17 +5,17 @@ Ushbu qo‘llanma faqat Supabase Auth orqali Google login ishlatadigan konfigura
 ## 1) Supabase Dashboard sozlamalari
 
 ### Site URL
-- Mahalliy rivojlanish: `http://localhost:5173`
+- Mahalliy rivojlanish: `http://localhost:3000`
 - Ishlab chiqarish: hostingdagi o‘zingizga tegishli haqiqiy originni kiriting; taxminiy domen ishlatmang.
 
 ### Redirect URLs
-- Mahalliy: `http://localhost:5173/auth/callback`
-- Telefonni bir xil Wi-Fi orqali sinash: kompyuterning LAN IP manzilini ishlating, masalan `http://192.168.1.25:5173/auth/callback`. `127.0.0.1` yoki `localhost` telefonda telefonning o‘zini anglatadi.
+- Mahalliy: `http://localhost:3000/auth/callback`
+- Telefonni bir xil Wi-Fi orqali sinash: kompyuterning LAN IP manzilini ishlating, masalan `http://192.168.1.25:3000/auth/callback`. `127.0.0.1` yoki `localhost` telefonda telefonning o‘zini anglatadi.
 - Ishlab chiqarish: `https://<YOUR_REAL_DOMAIN>/auth/callback` (placeholderni o‘zingizning domeningiz bilan almashtiring)
 
-Telefon brauzerida `http://<KOMPYUTER_LAN_IP>:5173` manzilini oching. `npm run dev` Vite'ni barcha tarmoq interfeyslariga bog‘laydi. Supabase Dashboard > Authentication > URL Configuration > Redirect URLs ro‘yxatiga telefon ishlatayotgan aynan shu origin uchun `/auth/callback` manzilini qo‘shing, masalan `http://192.168.1.25:5173/auth/callback`. Lokal Supabase ishlatilsa, shu URL'ni `supabase/config.toml` dagi `auth.additional_redirect_urls` ga ham qo‘shing. LAN IP o‘zgarsa, URL'ni yangilang.
+Telefon brauzerida `http://<KOMPYUTER_LAN_IP>:3000` manzilini oching. `npm run dev` Next.js serverini barcha tarmoq interfeyslariga bog‘laydi. Supabase Dashboard > Authentication > URL Configuration > Redirect URLs ro‘yxatiga telefon ishlatayotgan aynan shu origin uchun `/auth/callback` manzilini qo‘shing, masalan `http://192.168.1.25:3000/auth/callback`. Lokal Supabase ishlatilsa, shu URL'ni `supabase/config.toml` dagi `auth.additional_redirect_urls` ga ham qo‘shing. LAN IP o‘zgarsa, URL'ni yangilang.
 
-> Callback sahifasi `src/pages/AuthCallback.jsx` va `src/App.jsx` ichida mavjud bo‘lishi kerak. Agar `returnTo` parametrini ishlatsangiz, callback URL o‘zi foydalanuvchini asl sahifaga qaytaradi.
+> Callback sahifasi `src/screens/AuthCallback.jsx` va `src/app/(platform)/auth/callback/page.jsx` ichida mavjud bo‘lishi kerak. Agar `returnTo` parametrini ishlatsangiz, callback URL o‘zi foydalanuvchini asl sahifaga qaytaradi.
 
 ### Google provider
 - Supabase Dashboard > Authentication > Providers > Google > Enable
@@ -30,9 +30,8 @@ Supabase Dashboard > Authentication > URL Configuration bo‘limidagi **Redirect
 ## 2) Loyiha ichidagi env
 
 ```bash
-VITE_AUTH_PROVIDER=supabase
-VITE_SUPABASE_URL=https://<PROJECT_REF>.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=<publishable-key>
+NEXT_PUBLIC_SUPABASE_URL=https://<PROJECT_REF>.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable-key>
 ```
 
 `service_role` kaliti browser yoki frontend kodiga kiritilmasligi kerak. Har doim `publishable` kalit ishlating.
@@ -55,7 +54,6 @@ VITE_SUPABASE_PUBLISHABLE_KEY=<publishable-key>
 
 ## 5) Mahalliy sinov / tasdiq
 
-- `VITE_AUTH_PROVIDER=supabase` bilan boshlang.
 - `npm run build` ishlashini tekshiring.
 - Login sahifasida Google buttonini bosing; redirect URL to‘g‘ri bo‘lsa, callback ishlaydi.
 - Live Google loginni amalda sinamasdan, “ishlaydi” deb xulosa chiqarmang; faqat konfiguratsiya va kod oqimi to‘g‘ri ekanini tasdiqlang.

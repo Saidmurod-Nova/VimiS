@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Bike, Phone, Search } from "lucide-react";
 import { listBusinessCouriers, sendBusinessCourierInvite } from "@/lib/supabaseCourier";
-import { isSupabaseMode } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LoadingState, EmptyState, ErrorState } from "@/components/vimi/States";
@@ -14,11 +13,7 @@ export default function CouriersTab({ businessId }) {
   const [updatingId, setUpdatingId] = useState("");
 
   const load = useCallback(async () => {
-    if (!isSupabaseMode) {
-      setLoading(false);
-      setError("Biznesga kuryer biriktirish Supabase ulanishini talab qiladi.");
-      return;
-    }
+
     setLoading(true);
     setError("");
     try {

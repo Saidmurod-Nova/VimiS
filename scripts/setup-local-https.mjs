@@ -90,5 +90,5 @@ runOpenSSL([
 
 console.log(`\nLokal HTTPS sertifikat tayyor (${lan.name}: ${lan.address}).`);
 console.log(`Telefonga o‘rnatiladigan CA sertifikati: ${caCert}`);
-console.log(`Sertifikatdagi URL: https://${lan.address}:5173`);
+console.log(`Sertifikatdagi URL: https://${lan.address}:3000`);
 console.log("Telefon va kompyuter bir xil Wi-Fi tarmog‘ida bo‘lishi kerak.");

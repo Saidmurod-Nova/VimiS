@@ -1,7 +1,5 @@
 import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
-import { base44 } from '@/api/base44Client';
-import { appParams } from '@/lib/app-params';
-import { isSupabaseConfigured, supabase, getAuthProvider, getAuthErrorMessage } from '@/lib/supabase';
+import { isSupabaseConfigured, supabase, getAuthErrorMessage } from '@/lib/supabase';
 import { registerCurrentSession } from '@/lib/userSessions';
 
 /**
@@ -54,7 +52,6 @@ const defaultAuthContext = /** @type {AuthContextValue} */ ({
 });
 
 const AuthContext = createContext(defaultAuthContext);
-const useSupabaseAuth = getAuthProvider() === 'supabase';
 
 /**
  * @param {any} authUser
@@ -104,23 +101,17 @@ export const AuthProvider = ({ children }) => {
     setIsLoadingAuth(true);
     setAuthError(null);
     try {
-      if (useSupabaseAuth) {
-        if (!isSupabaseConfigured || !supabase) {
-          throw new Error('Supabase URL yoki publishable key sozlanmagan.');
-        }
-        const { data: { session }, error } = await supabase.auth.getSession();
-        if (error) throw error;
-        if (!session?.user) {
-          setUser(null);
-          setIsAuthenticated(false);
-          return;
-        }
-        await loadSupabaseUser(session.user);
-      } else {
-        const currentUser = await base44.auth.me();
-        setUser(currentUser);
-        setIsAuthenticated(true);
+      if (!isSupabaseConfigured || !supabase) {
+        throw new Error('Supabase URL yoki publishable key sozlanmagan.');
       }
+      const { data: { session }, error } = await supabase.auth.getSession();
+      if (error) throw error;
+      if (!session?.user) {
+        setUser(null);
+        setIsAuthenticated(false);
+        return;
+      }
+      await loadSupabaseUser(session.user);
     } catch (error) {
       setUser(null);
       setIsAuthenticated(false);
@@ -135,52 +126,29 @@ export const AuthProvider = ({ children }) => {
       setIsLoadingAuth(false);
       setAuthChecked(true);
     }
-  }, [loadSupabaseUser, useSupabaseAuth]);
+  }, [loadSupabaseUser]);
 
   const checkAppState = useCallback(async () => {
     setIsLoadingPublicSettings(true);
     setAuthError(null);
-    if (useSupabaseAuth) {
-      if (!isSupabaseConfigured) {
-        setAuthError({ type: 'configuration', message: 'Supabase sozlanmagan.' });
-        setIsLoadingAuth(false);
-        setAuthChecked(true);
-        setIsLoadingPublicSettings(false);
-        return;
-      }
-      setAppPublicSettings({ provider: 'supabase' });
-      await checkUserAuth();
+    if (!isSupabaseConfigured) {
+      setAuthError({ type: 'configuration', message: 'Supabase sozlanmagan.' });
+      setIsLoadingAuth(false);
+      setAuthChecked(true);
       setIsLoadingPublicSettings(false);
       return;
     }
-    try {
-      const publicSettings = await base44.app.getPublicSettings();
-      setAppPublicSettings(publicSettings);
-      if (appParams.token) await checkUserAuth();
-      else {
-        setUser(null);
-        setIsAuthenticated(false);
-        setIsLoadingAuth(false);
-        setAuthChecked(true);
-      }
-    } catch (error) {
-      const reason = error?.data?.extra_data?.reason;
-      setAuthError({
-        type: error?.status === 403 && reason ? reason : 'unknown',
-        message: getAuthErrorMessage(error, 'Ilovani yuklab bo‘lmadi. Qayta urinib ko‘ring.'),
-      });
-      setIsLoadingAuth(false);
-      setAuthChecked(true);
-    } finally {
-      setIsLoadingPublicSettings(false);
-    }
+    setAppPublicSettings({ provider: 'supabase' });
+    await checkUserAuth();
+    setIsLoadingPublicSettings(false);
+    return;
   }, [checkUserAuth]);
 
   useEffect(() => {
     /** @type {{ unsubscribe?: () => void } | undefined} */
     let subscription;
     let sessionRegistration = Promise.resolve();
-    if (useSupabaseAuth && isSupabaseConfigured && supabase) {
+    if (isSupabaseConfigured && supabase) {
       const { data } = supabase.auth.onAuthStateChange(async (event, session) => {
         if (session?.refresh_token) {
           sessionRegistration = sessionRegistration
@@ -210,27 +178,21 @@ export const AuthProvider = ({ children }) => {
     }
     checkAppState();
     return () => subscription?.unsubscribe?.();
-  }, [checkAppState, loadSupabaseUser, useSupabaseAuth]);
+  }, [checkAppState, loadSupabaseUser]);
 
   const logout = async (shouldRedirect = true) => {
-    if (useSupabaseAuth) {
-      if (!supabase) {
-        setUser(null);
-        setIsAuthenticated(false);
-        if (shouldRedirect) window.location.assign('/login');
-        return;
-      }
-      const { error } = await supabase.auth.signOut();
-      if (error) throw new Error(getAuthErrorMessage(error, 'Hisobdan chiqib bo‘lmadi. Qayta urinib ko‘ring.'));
+    if (!supabase) {
       setUser(null);
       setIsAuthenticated(false);
       if (shouldRedirect) window.location.assign('/login');
       return;
     }
+    const { error } = await supabase.auth.signOut();
+    if (error) throw new Error(getAuthErrorMessage(error, 'Hisobdan chiqib bo‘lmadi. Qayta urinib ko‘ring.'));
     setUser(null);
     setIsAuthenticated(false);
-    if (shouldRedirect) base44.auth.logout(window.location.href);
-    else base44.auth.logout();
+    if (shouldRedirect) window.location.assign('/login');
+    return;
   };
 
   const updateUser = async (updates = {}) => {
@@ -241,32 +203,25 @@ export const AuthProvider = ({ children }) => {
         .map((field) => [field, typeof updates[field] === 'string' ? updates[field].trim() : updates[field]])
     );
 
-    if (useSupabaseAuth) {
-      if (!supabase || !user?.id) throw new Error('Profilni yangilash uchun hisobga kiring.');
-      const { data, error } = await supabase
-        .from('profiles')
-        .update(safeUpdates)
-        .eq('id', user.id)
-        .select('id')
-        .maybeSingle();
-      if (error || !data) throw new Error('Profilni saqlab bo‘lmadi. Qayta urinib ko‘ring.');
-      setUser((current) => current ? {
-        ...current,
-        ...safeUpdates,
-        data: { ...current.data, ...safeUpdates },
-      } : current);
-      return;
-    }
-
-    const updatedUser = await base44.auth.updateMe(safeUpdates);
-    setUser(updatedUser);
+    if (!supabase || !user?.id) throw new Error('Profilni yangilash uchun hisobga kiring.');
+    const { data, error } = await supabase
+      .from('profiles')
+      .update(safeUpdates)
+      .eq('id', user.id)
+      .select('id')
+      .maybeSingle();
+    if (error || !data) throw new Error('Profilni saqlab bo‘lmadi. Qayta urinib ko‘ring.');
+    setUser((current) => current ? {
+      ...current,
+      ...safeUpdates,
+      data: { ...current.data, ...safeUpdates },
+    } : current);
+    return;
   };
 
   const navigateToLogin = () => {
-    if (useSupabaseAuth) {
-      const returnTo = window.location.pathname + window.location.search;
-      window.location.assign('/login?returnTo=' + encodeURIComponent(returnTo));
-    } else base44.auth.redirectToLogin(window.location.href);
+    const returnTo = window.location.pathname + window.location.search;
+    window.location.assign('/login?returnTo=' + encodeURIComponent(returnTo));
   };
 
   return (

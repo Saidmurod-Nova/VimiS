@@ -1,6 +1,4 @@
 import React, { useEffect, useId, useState } from "react";
-import { base44 } from "@/api/base44Client";
-import { isSupabaseMode } from "@/lib/supabase";
 import { listPublicCategories } from "@/lib/supabaseCatalog";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
@@ -18,9 +16,7 @@ export default function CategorySelect({ value, onChange, label = "Kategoriya" }
       setLoading(true);
       setError("");
       try {
-        const categories = isSupabaseMode
-          ? await listPublicCategories()
-          : await base44.entities.Category.list();
+        const categories = (await listPublicCategories());
         if (active) setItems((categories || []).filter((category) => !category.parent_id));
       } catch (loadError) {
         console.error("Kategoriyalarni yuklab bo‘lmadi.", loadError);

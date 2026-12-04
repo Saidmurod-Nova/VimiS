@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Outlet, useLocation, useNavigate, Link } from "react-router-dom";
+import Link from 'next/link';
+import { useRouter, usePathname } from 'next/navigation';
 import {
   BarChart3,
   BriefcaseBusiness,
@@ -41,7 +42,7 @@ function isActive(pathname, to) {
 function NavItem({ to, label, icon: Icon, active, onNavigate, compact = false }) {
   return (
     <Link
-      to={to}
+      href={to}
       onClick={onNavigate}
       title={compact ? label : undefined}
       className={cn(
@@ -61,7 +62,7 @@ function MobileNavItem({ to, label, icon: Icon, active }) {
 
   return (
     <Link
-      to={to}
+      href={to}
       className={cn(
         "relative isolate flex flex-1 flex-col items-center gap-1 rounded-full px-1 py-1.5 text-[11px] font-medium transition-colors",
         active ? "text-primary-foreground" : "text-muted-foreground"
@@ -82,13 +83,13 @@ function MobileNavItem({ to, label, icon: Icon, active }) {
 }
 
 function ModeSwitcher({ isSeller, hasBusiness, onNavigate, compact = false }) {
-  const navigate = useNavigate();
+  const router = useRouter();
   const destination = isSeller ? "/" : hasBusiness ? "/seller" : "/seller/businesses/new";
   return (
     <button
       type="button"
       onClick={() => {
-        navigate(destination);
+        router.push(destination);
         onNavigate?.();
       }}
       title={compact ? (isSeller ? "Xaridorga o'tish" : hasBusiness ? "Biznes boshqaruvi" : "Biznes yaratish") : undefined}
@@ -109,8 +110,8 @@ function ModeSwitcher({ isSeller, hasBusiness, onNavigate, compact = false }) {
   );
 }
 
-export default function AppShell() {
-  const { pathname } = useLocation();
+export default function AppShell({ children }) {
+  const pathname = usePathname();
   const { businesses, loading: businessesLoading } = useBusiness();
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
@@ -174,7 +175,7 @@ export default function AppShell() {
       >
         <div className="mb-6 flex items-center justify-between gap-3 px-2 py-2">
           <Link
-            to={isSeller ? "/seller" : "/"}
+            href={isSeller ? "/seller" : "/"}
             className={cn("min-w-0", !isSidebarOpen && "lg:flex lg:w-11 lg:justify-center")}
             onClick={() => setIsMobileNavOpen(false)}
           >
@@ -240,7 +241,7 @@ export default function AppShell() {
           isMobileNavOpen={isMobileNavOpen}
         />
         <div className="mx-auto w-full max-w-[1600px] px-4 pb-28 pt-6 sm:px-7 lg:px-10 lg:pb-12 lg:pt-8">
-          <Outlet />
+          {children}
         </div>
       </main>
     </div>

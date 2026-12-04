@@ -1,5 +1,5 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from 'next/navigation';
 import { Image } from "@/components/ui/image";
 import { Package } from "lucide-react";
 import { formatSoM } from "@/lib/inventory";
@@ -8,7 +8,7 @@ import { EmptyState } from "../States";
 // Product performance from completed OrderItem snapshots: quantity sold,
 // completed revenue, and current stock. Clicking opens the product detail.
 export default function ProductPerformance({ products, businessId }) {
-  const navigate = useNavigate();
+  const router = useRouter();
   if (!products || products.length === 0) {
     return <EmptyState icon={Package} title="Sotuv yo'q" description="Tanlangan davrda sotilgan mahsulotlar yo'q." />;
   }
@@ -18,7 +18,7 @@ export default function ProductPerformance({ products, businessId }) {
         <button
           key={(p.productId || p.name) + i}
           type="button"
-          onClick={() => p.productId && navigate(`/business/${businessId}/products/${p.productId}`)}
+          onClick={() => p.productId && router.push(`/business/${businessId}/products/${p.productId}`)}
           className="flex w-full items-center gap-3 border-b border-border bg-card px-3 py-3 text-left transition last:border-b-0 hover:bg-secondary/40"
         >
           <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-secondary">

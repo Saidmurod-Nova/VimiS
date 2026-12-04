@@ -14,6 +14,4 @@ Ushbu nusxa 5-, 6- va 7-qismlarni yakunlash yo'lidagi kod ishlarini davom ettira
 - Buyurtma holati muvaffaqiyatli yangilangandan keyingi bildirishnoma xatosi endi muvaffaqiyatli holat o'zgarishini yolg'oncha `500` deb ko'rsatmaydi.
 
 ## Muhim cheklovlar
-- Base44 entity API'sida tranzaksiya yoki compare-and-swap kafolati yo'q. Shuning uchun mutlaqo parallel checkoutlar uchun bu hali atomar zaxira emas; ishlab chiqarishdan oldin DB-level lock/transaction yoki atomar inventar rezervatsiyasi kerak.
-- Testlar, build, lint va Base44 cloud ichidagi tekshiruvlar hali bajarilmadi.
 - `checking_out` holati jarayon keskin to'xtab qolsa, qo'lda yoki keyingi recovery mexanizmi bilan tiklashni talab qilishi mumkin.

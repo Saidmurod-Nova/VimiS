@@ -3,14 +3,14 @@ import { Store, Check, Plus, ChevronDown } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Image } from "@/components/ui/image";
 import { cn } from "@/lib/utils";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from 'next/navigation';
 import { PrimaryButton } from "../VimiButton";
 
 // Switches the active business for the console; the provider exposes only
 // businesses owned by or assigned to the signed-in user.
 export default function BusinessSelectorSheet({ businesses, selectedBusiness, onSelect, triggerClassName, triggerContent, loading = false, title = "Biznesni tanlash" }) {
   const [open, setOpen] = React.useState(false);
-  const navigate = useNavigate();
+  const router = useRouter();
   const businessList = businesses || [];
 
   const defaultTrigger = (
@@ -74,7 +74,7 @@ export default function BusinessSelectorSheet({ businesses, selectedBusiness, on
               </button>
             );
           })}
-          <PrimaryButton className="mt-2 h-12 w-full" onClick={() => { setOpen(false); navigate("/business/new"); }}>
+          <PrimaryButton className="mt-2 h-12 w-full" onClick={() => { setOpen(false); router.push("/business/new"); }}>
             <Plus className="mr-1 h-4 w-4" />Yangi biznes
           </PrimaryButton>
         </div>

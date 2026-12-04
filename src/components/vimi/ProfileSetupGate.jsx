@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Outlet } from 'react-router-dom';
+
 import { MapPin, Phone, Loader2 } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
 import { useBuyer } from '@/lib/BuyerContext';
@@ -13,7 +13,7 @@ import { TextInput } from '@/components/vimi/VimiInput';
 import { Label } from '@/components/ui/label';
 import LocationSheet from '@/components/vimi/LocationSheet';
 
-export default function ProfileSetupGate() {
+export default function ProfileSetupGate({ children }) {
   const { user, updateUser } = useAuth();
   const { setLocation } = useBuyer();
   const [phone, setPhone] = useState(() => formatUzbekPhone(user?.phone || ''));
@@ -21,7 +21,7 @@ export default function ProfileSetupGate() {
   const [locationOpen, setLocationOpen] = useState(false);
   const [error, setError] = useState('');
 
-  if (!user) return <Outlet />;
+  if (!user) return children;
 
   const hasPhone = isValidUzbekPhone(user.phone);
   const latitude = user.selected_location?.latitude;
@@ -39,7 +39,7 @@ export default function ProfileSetupGate() {
     user.selected_location?.geo_area_id ||
     hasCoordinates,
   );
-  if (hasPhone && hasLocation) return <Outlet />;
+  if (hasPhone && hasLocation) return children;
 
   const savePhone = async (event) => {
     event.preventDefault();

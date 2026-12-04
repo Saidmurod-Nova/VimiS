@@ -10,7 +10,6 @@ import { isSupabaseMode, supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/AuthContext';
 import { getCurrentPosition, detectNearestLocation } from '@/lib/location';
 import { listAddresses, saveAddress } from '@/lib/supabaseRelations';
-import { base44 } from '@/api/base44Client';
 
 const BuyerContext = createContext(null);
 const LOC_KEY = 'vimi:selectedLocation';
@@ -123,13 +122,7 @@ export function BuyerProvider({ children }) {
     }
 
     const request = (async () => {
-      const addresses = isSupabaseMode
-        ? await listAddresses()
-        : await base44.entities.Address.filter(
-            { user_id: user.id },
-            '-created_date',
-            100,
-          );
+      const addresses = (await listAddresses());
       const primary = addresses.find(
         (address) => address.title === 'Asosiy joylashuv',
       );
@@ -137,22 +130,11 @@ export function BuyerProvider({ children }) {
 
       if (primary) {
         if (!primary.is_default && !currentDefault) {
-          return isSupabaseMode
-            ? saveAddress({
+          return (saveAddress({
                 ...primary,
                 addressId: primary.id,
                 isDefault: true,
-              })
-            : (
-                await base44.functions.invoke('saveAddress', {
-                  address_id: primary.id,
-                  title: primary.title,
-                  address: primary.address,
-                  latitude: primary.latitude,
-                  longitude: primary.longitude,
-                  is_default: true,
-                })
-              ).data?.address;
+              }));
         }
         return primary;
       }
@@ -180,23 +162,13 @@ export function BuyerProvider({ children }) {
         } catch {}
       }
 
-      return isSupabaseMode
-        ? saveAddress({
+      return (saveAddress({
             title: 'Asosiy joylashuv',
             address: addressLabel,
             latitude: coords.lat,
             longitude: coords.lng,
             isDefault: true,
-          })
-        : (
-            await base44.functions.invoke('saveAddress', {
-              title: 'Asosiy joylashuv',
-              address: addressLabel,
-              latitude: coords.lat,
-              longitude: coords.lng,
-              is_default: true,
-            })
-          ).data?.address;
+          }));
     })();
 
     primaryLocationRequestRef.current = { userId: user.id, promise: request };

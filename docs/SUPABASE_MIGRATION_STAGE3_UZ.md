@@ -12,8 +12,6 @@
 3. Do not run the RPC wrappers in the app yet unless the user's cart, address, order data and login are all using Supabase.
 
 ## Important limitations
-- This stage does NOT migrate the Base44 cart/context/pages or import existing Base44 records.
-- Do not set `VITE_AUTH_PROVIDER=supabase` in a deployed app while business/product/cart data calls still depend on Base44. The app's data providers must be migrated in lockstep or parts of the app will stop working.
 - `vimi_checkout` currently assumes delivery fee is zero, matching the current MVP implementation.
 - `vimi_update_order_status` has basic valid transitions. Notifications, seller statistics and additional operational rules still need migration.
 - Build, SQL execution and concurrency tests were not run against your actual Supabase project. Treat as prepared migration code, not a verified production deployment.

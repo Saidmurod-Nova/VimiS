@@ -33,6 +33,5 @@ dist-ssr
 *.sw?
 
 .env
-.vite
+.next/
 .local-https/
-base44/.app.jsonc

@@ -270,7 +270,7 @@ export async function getProduct(productId) {
 }
 
 
-/** Generate a unique public Store ID without querying Base44. */
+/** Generate a unique public Store ID. */
 export async function generateUniqueStoreIdSupabase(name) {
   const client = requireSupabase();
   const prefix = String(name || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'STORE';

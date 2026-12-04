@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { Loader2 } from "lucide-react";
 import GeoSelect from "./GeoSelect";
-import MapPicker from "./MapPicker";
+import dynamic from "next/dynamic";
+const MapPicker = dynamic(() => import("./MapPicker"), { ssr: false });
 import { TextInput } from "./VimiInput";
 import { PrimaryButton } from "./VimiButton";
 import { Label } from "@/components/ui/label";

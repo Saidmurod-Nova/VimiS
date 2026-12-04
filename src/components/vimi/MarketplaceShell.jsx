@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Link, NavLink, Outlet } from "react-router-dom";
+import Link from 'next/link';
+import NavLink from '@/components/NavLink';
 import { Bell, Home, Menu, Search, ShoppingBag, ShoppingCart, Wrench } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useCart } from "@/lib/CartContext";
@@ -65,7 +66,7 @@ function NavigationLink({ item, mobile = false, drawer = false, onClick }) {
   );
 }
 
-export default function MarketplaceShell() {
+export default function MarketplaceShell({ children }) {
   const { totalItems } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
   const bottomNavigation = [
@@ -88,7 +89,7 @@ export default function MarketplaceShell() {
           >
             <Menu className="h-4 w-4" />
           </button>
-          <Link to="/" aria-label="VireonSpes Marketplace" className="shrink-0">
+          <Link href="/" aria-label="VireonSpes Marketplace" className="shrink-0">
             <VimiLogo />
           </Link>
           <div className="ml-auto flex shrink-0 items-center gap-2">
@@ -104,7 +105,7 @@ export default function MarketplaceShell() {
           className="liquid-aside flex w-[min(20rem,85vw)] flex-col gap-0 border-r p-0 sm:max-w-sm"
         >
           <SheetHeader className="border-b border-white/10 px-5 pb-5 pt-6 text-left">
-            <Link to="/" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 pr-8">
+            <Link href="/" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 pr-8">
               <VimiLogo />
               <span className="h-9 w-px bg-border" aria-hidden="true" />
               <span className="min-w-0">
@@ -117,7 +118,7 @@ export default function MarketplaceShell() {
             <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-wider text-white/45">Asosiy menyu</p>
             {navigation.map((item) => <NavigationLink key={item.to} item={item} drawer onClick={() => setMenuOpen(false)} />)}
             <Link
-              to="/cart"
+              href="/cart"
               onClick={() => setMenuOpen(false)}
               className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium text-white/70 transition hover:bg-white/10 hover:text-white"
             >
@@ -131,7 +132,7 @@ export default function MarketplaceShell() {
         </SheetContent>
       </Sheet>
       <main className="mx-auto min-h-[calc(100vh-4rem)] w-full max-w-[1440px] px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pb-10 lg:pt-8">
-        <Outlet />
+        {children}
       </main>
       <nav aria-label="Marketplace pastki navigatsiyasi" className="fixed inset-x-0 bottom-0 z-20 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-2">
         <div className="liquid-bottom-nav mx-auto flex max-w-xl items-stretch justify-around rounded-full px-2 py-1.5 text-sidebar-foreground">

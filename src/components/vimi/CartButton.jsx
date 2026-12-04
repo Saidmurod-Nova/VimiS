@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import Link from 'next/link';
 import { ShoppingCart } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCart } from "@/lib/CartContext";
@@ -12,7 +12,7 @@ export default function CartButton({ className }) {
   const { totalItems } = useCart();
   return (
     <Link
-      to="/cart"
+      href="/cart"
       aria-label="Savat"
       className={cn(
         "glass fixed bottom-24 right-4 z-30 inline-flex h-12 w-12 items-center justify-center rounded-full text-foreground shadow-lg shadow-black/5 transition active:scale-95 lg:bottom-6",

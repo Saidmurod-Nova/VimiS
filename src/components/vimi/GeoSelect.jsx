@@ -1,6 +1,5 @@
 import React, { useEffect, useId, useState } from "react";
-import { base44 } from "@/api/base44Client";
-import { isSupabaseMode, requireSupabase } from "@/lib/supabase";
+import { requireSupabase } from "@/lib/supabase";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 
@@ -42,14 +41,11 @@ export default function GeoSelect({ onChange, initialLocation }) {
   const [reloadKey, setReloadKey] = useState(0);
 
   const loadAreas = async (filters) => {
-    if (isSupabaseMode) {
-      let query = requireSupabase().from("geo_areas").select("*");
-      for (const [field, value] of Object.entries(filters)) query = query.eq(field, value);
-      const { data, error: loadError } = await query;
-      if (loadError) throw loadError;
-      return data || [];
-    }
-    return base44.entities.GeoArea.filter(filters, "name", 100);
+    let query = requireSupabase().from("geo_areas").select("*");
+    for (const [field, value] of Object.entries(filters)) query = query.eq(field, value);
+    const { data, error: loadError } = await query;
+    if (loadError) throw loadError;
+    return data || [];
   };
 
   useEffect(() => {

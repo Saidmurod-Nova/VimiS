@@ -1,5 +1,4 @@
 import React, { useRef, useState } from "react";
-import { base44 } from "@/api/base44Client";
 import { uploadVimiImage } from "@/lib/supabaseStorage";
 import { Image } from "@/components/ui/image";
 import { Upload, Loader2, Store } from "lucide-react";
@@ -14,13 +13,8 @@ export default function LogoUpload({ value, onChange, className }) {
     if (!file) return;
     setLoading(true);
     try {
-      if (import.meta.env.VITE_STORAGE_PROVIDER === "supabase") {
-        const { publicUrl } = await uploadVimiImage(file, "business-logos");
-        onChange(publicUrl);
-      } else {
-        const { file_url } = await base44.integrations.Core.UploadPublicFile({ file });
-        onChange(file_url);
-      }
+      const { publicUrl } = await uploadVimiImage(file, "business-logos");
+      onChange(publicUrl);
     } catch (error) {
       console.error("Logo yuklash xatosi:", error);
       window.alert(error?.message || "Logoni yuklab bo'lmadi.");

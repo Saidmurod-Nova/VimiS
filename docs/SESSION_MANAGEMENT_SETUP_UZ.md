@@ -1,6 +1,6 @@
 # Qurilma va session boshqaruvi
 
-Session boshqaruvi Supabase Auth rejimida ishlaydi (`VITE_AUTH_PROVIDER=supabase`). Foydalanuvchilar o‘z hisobidagi faol qurilmalarni ko‘rishi va boshqa qurilmalardagi sessionlarni bekor qilishi mumkin.
+Session boshqaruvi Supabase Auth rejimida ishlaydi. Foydalanuvchilar o‘z hisobidagi faol qurilmalarni ko‘rishi va boshqa qurilmalardagi sessionlarni bekor qilishi mumkin.
 
 ## Deploy
 

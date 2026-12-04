@@ -1,5 +1,5 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from 'next/navigation';
 import { ChevronRight, Package } from "lucide-react";
 import OrderStatusBadge from "../OrderStatusBadge";
 import Price from "../Price";
@@ -23,7 +23,7 @@ function timeAgo(iso) {
 }
 
 export default function RecentOrders({ orders, businessId, onSeeAll }) {
-  const navigate = useNavigate();
+  const router = useRouter();
   if (!orders || orders.length === 0) {
     return <EmptyState icon={Package} title="Buyurtmalar yo'q" description="Yangi buyurtmalar shu yerda paydo bo'ladi." />;
   }
@@ -33,7 +33,7 @@ export default function RecentOrders({ orders, businessId, onSeeAll }) {
         <button
           key={o.id}
           type="button"
-          onClick={() => navigate(`/business/${businessId}/orders/${o.id}`)}
+          onClick={() => router.push(`/business/${businessId}/orders/${o.id}`)}
           className="flex w-full items-center gap-3 border-b border-border bg-card px-4 py-3 text-left transition last:border-b-0 hover:bg-secondary/40"
         >
           <span className="min-w-0 flex-1">

@@ -1,5 +1,5 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from 'next/navigation';
 import { AlertTriangle, PackageX, Boxes, ChevronRight } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { EmptyState } from "../States";
@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 // out-of-stock, low-stock, and available counts. Alert rows open the branch
 // inventory management screen.
 export default function InventoryAlerts({ inventory, businessId, branchId }) {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { outOfStock, lowStock, totalAvailable, threshold, trackedCount, items } = inventory || {};
 
   const summary = [
@@ -20,9 +20,9 @@ export default function InventoryAlerts({ inventory, businessId, branchId }) {
 
   const goInventory = () => {
     if (branchId && branchId !== "all") {
-      navigate(`/business/${businessId}/branches/${branchId}/inventory`);
+      router.push(`/business/${businessId}/branches/${branchId}/inventory`);
     } else {
-      navigate(`/business/${businessId}/products`);
+      router.push(`/business/${businessId}/products`);
     }
   };
 

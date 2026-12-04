@@ -26,10 +26,10 @@ npm run setup:local-https -- 192.168.1.25
 ## 3. HTTPS orqali ishga tushirish
 
 ```bash
-VIMIS_LOCAL_HTTPS=true base44 dev
+npm run dev -- --experimental-https --experimental-https-key .local-https/server.key --experimental-https-cert .local-https/server.pem
 ```
 
-Terminalda ko‘rsatilgan URL o‘rniga sertifikatdagi WLAN URL’ni telefonda oching, masalan `https://192.168.1.25:5173`. Telefon va kompyuter bir Wi-Fi tarmog‘ida qolishi kerak. So‘ralganda saytga joylashuv ruxsatini bering.
+Terminalda ko‘rsatilgan URL o‘rniga sertifikatdagi WLAN URL’ni telefonda oching, masalan `https://192.168.1.25:3000`. Telefon va kompyuter bir Wi-Fi tarmog‘ida qolishi kerak. So‘ralganda saytga joylashuv ruxsatini bering.
 
 IP manzil o‘zgarsa, setup buyrug‘ini yangi IP bilan qayta bajaring va HTTPS serverini qayta ishga tushiring. Ish tugagach, CA sertifikatini telefondan olib tashlash mumkin.
 

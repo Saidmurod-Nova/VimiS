@@ -11,7 +11,7 @@ import {
   Store,
   XCircle,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from 'next/navigation';
 import { cn } from "@/lib/utils";
 import OrderStatusBadge from "./OrderStatusBadge";
 
@@ -47,7 +47,7 @@ export default function OrderCard({
   onClick,
   className,
 }) {
-  const navigate = useNavigate();
+  const router = useRouter();
   const StatusIcon = STATUS_ICON[status] || Package;
 
   return (
@@ -55,7 +55,7 @@ export default function OrderCard({
       type="button"
       onClick={(event) => {
         onClick?.(event);
-        navigate(`/orders/${orderId}`);
+        router.push(`/orders/${orderId}`);
       }}
       aria-label={`Buyurtma ${number}, ${total}, ${status}`}
       className={cn(

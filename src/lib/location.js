@@ -1,4 +1,3 @@
-import { base44 } from "@/api/base44Client";
 import { isSupabaseMode, requireSupabase } from "@/lib/supabase";
 
 // Great-circle distance in km between two {lat, lng} points.
@@ -37,14 +36,11 @@ function normalizeName(value) {
 }
 
 async function loadGeoAreas(filters) {
-  if (isSupabaseMode) {
-    let query = requireSupabase().from("geo_areas").select("*");
-    for (const [field, value] of Object.entries(filters)) query = query.eq(field, value);
-    const { data, error } = await query;
-    if (error) throw error;
-    return data || [];
-  }
-  return base44.entities.GeoArea.filter(filters, "name", 100);
+  let query = requireSupabase().from("geo_areas").select("*");
+  for (const [field, value] of Object.entries(filters)) query = query.eq(field, value);
+  const { data, error } = await query;
+  if (error) throw error;
+  return data || [];
 }
 
 async function reverseGeocode(coords) {
@@ -114,13 +110,9 @@ export async function detectNearestLocation(coords) {
   }
 
   let branches;
-  if (isSupabaseMode) {
-    const { data, error } = await requireSupabase().from("branches").select("*").eq("is_active", true).limit(200);
-    if (error) throw new Error(error.message || "Filiallarni yuklab bo‘lmadi.");
-    branches = data;
-  } else {
-    branches = await base44.entities.Branch.filter({ is_active: true }, "-created_date", 200);
-  }
+  const { data, error } = await requireSupabase().from("branches").select("*").eq("is_active", true).limit(200);
+  if (error) throw new Error(error.message || "Filiallarni yuklab bo‘lmadi.");
+  branches = data;
   let best = null;
   let bestD = Infinity;
   for (const b of (branches || [])) {

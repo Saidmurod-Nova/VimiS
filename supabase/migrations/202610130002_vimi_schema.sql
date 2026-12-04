@@ -1,5 +1,4 @@
--- Vimi Supabase schema migration (prepared from Base44 entity definitions).
--- Review before applying to a production project. This creates empty tables; it does NOT import Base44 records.
+-- Vimi Supabase schema.
 create extension if not exists pgcrypto;
 
 create table if not exists public.profiles (
@@ -36,7 +35,6 @@ drop trigger if exists profiles_touch_updated_at on public.profiles;
 create trigger profiles_touch_updated_at before update on public.profiles
 for each row execute procedure public.vimi_touch_updated_at();
 
--- Base44 entity IDs are strings, so these tables use text IDs during migration.
 create table if not exists public.geo_areas (
   id text primary key default gen_random_uuid()::text,
   parent_id text references public.geo_areas(id) on delete set null,

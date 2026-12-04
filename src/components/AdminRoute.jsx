@@ -1,9 +1,9 @@
 import React from "react";
-import { Navigate } from "react-router-dom";
+import { redirect } from 'next/navigation';
 import { useAuth } from "@/lib/AuthContext";
-import AdminDashboard from "@/pages/admin/Dashboard";
+import AdminDashboard from "@/screens/admin/Dashboard";
 
 export default function AdminRoute() {
   const { user } = useAuth();
-  return user?.role === "admin" ? <AdminDashboard /> : <Navigate to="/" replace />;
+  return user?.role === "admin" ? <AdminDashboard /> : redirect('/');
 }

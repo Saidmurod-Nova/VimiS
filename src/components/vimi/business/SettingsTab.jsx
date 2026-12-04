@@ -1,6 +1,4 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
-import { isSupabaseMode } from "@/lib/supabase";
 import { updateBusiness } from "@/lib/supabaseCatalog";
 import CategorySelect from "../CategorySelect";
 import LogoUpload from "../LogoUpload";
@@ -29,7 +27,7 @@ export default function SettingsTab({ business, onUpdated }) {
         name: name.trim(), description, category_id: categoryId, category_name: categoryName, logo_url: logoUrl,
         low_stock_threshold: Math.max(0, Number(threshold) || 0)
       };
-      const updated = isSupabaseMode ? await updateBusiness(business.id, patch) : await base44.entities.Business.update(business.id, patch);
+      const updated = (await updateBusiness(business.id, patch));
       onUpdated(updated);
       toast({ title: "Sozlamalar saqlandi" });
     } catch { toast({ title: "Saqlanmadi", variant: "destructive" }); } finally { setSaving(false); }
@@ -39,7 +37,7 @@ export default function SettingsTab({ business, onUpdated }) {
     setConfirmActive(false); setSaving(true);
     try {
       const patch = { is_active: !business.is_active };
-      const updated = isSupabaseMode ? await updateBusiness(business.id, patch) : await base44.entities.Business.update(business.id, patch);
+      const updated = (await updateBusiness(business.id, patch));
       onUpdated(updated);
       toast({ title: updated.is_active ? "Biznes faollashtirildi" : "Biznes faolsizlantirildi" });
     } catch {} finally { setSaving(false); }

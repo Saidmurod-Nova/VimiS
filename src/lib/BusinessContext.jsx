@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
-import { useLocation } from "react-router-dom";
-import { base44 } from "@/api/base44Client";
+import { usePathname } from 'next/navigation';
 import { useAuth } from "@/lib/AuthContext";
 import { listMyBusinesses } from "@/lib/supabaseCatalog";
 
@@ -8,7 +7,7 @@ const BusinessContext = createContext(null);
 
 export function BusinessProvider({ children }) {
   const { user, isAuthenticated } = useAuth();
-  const { pathname } = useLocation();
+  const pathname = usePathname();
   const [businesses, setBusinesses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -33,10 +32,7 @@ export function BusinessProvider({ children }) {
     setLoading(true);
     setError("");
     try {
-      const useSupabase = import.meta.env.VITE_AUTH_PROVIDER === "supabase";
-      const list = useSupabase
-        ? await listMyBusinesses()
-        : await base44.entities.Business.filter({ created_by_id: user.id }, "-created_date", 100);
+      const list = (await listMyBusinesses());
       if (currentRequest !== requestId.current) return [];
       setBusinesses(list || []);
       return list || [];

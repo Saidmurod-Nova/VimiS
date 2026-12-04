@@ -1,9 +1,9 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-export const isSupabaseMode = import.meta.env.VITE_AUTH_PROVIDER === 'supabase';
+export const isSupabaseMode = true;
 
 export const isSupabaseConfigured = Boolean(
   supabaseUrl && supabaseKey && !supabaseUrl.includes('YOUR_PROJECT_REF') && !supabaseKey.startsWith('YOUR_')
@@ -19,9 +19,7 @@ export const supabase = isSupabaseConfigured
     })
   : null;
 
-export function getAuthProvider() {
-  return import.meta.env.VITE_AUTH_PROVIDER === 'supabase' ? 'supabase' : 'base44';
-} 
+
 
 export function getAuthErrorMessage(error, fallback = 'Xatolik yuz berdi.') {
   if (!error) return fallback;
@@ -39,7 +37,7 @@ export function getAuthErrorMessage(error, fallback = 'Xatolik yuz berdi.') {
 
 export function requireSupabase() {
   if (!supabase) {
-    throw new Error('Supabase sozlanmagan. .env.local faylida VITE_SUPABASE_URL va VITE_SUPABASE_PUBLISHABLE_KEY qiymatlarini kiriting.');
+    throw new Error('Supabase sozlanmagan. .env.local faylida NEXT_PUBLIC_SUPABASE_URL va NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY qiymatlarini kiriting.');
   }
   return supabase;
 }

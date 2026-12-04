@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
-import { Bell, Home, LayoutGrid, Menu, Package, Search, ShoppingBag, ShoppingCart, Wrench } from "lucide-react";
+import { Link, NavLink, Outlet } from "react-router-dom";
+import { Bell, Home, Menu, Search, ShoppingBag, ShoppingCart, Wrench } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useCart } from "@/lib/CartContext";
 import { isSupabaseMode } from "@/lib/supabase";
@@ -12,9 +12,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 
 const navigation = [
   { to: "/", label: "Bosh sahifa", icon: Home, end: true },
-  { to: "/catalog", label: "Mahsulotlar", icon: Package },
   { to: "/services", label: "Xizmatlar", icon: Wrench },
-  { to: "/categories", label: "Kategoriyalar", icon: LayoutGrid },
   { to: "/orders", label: "Buyurtmalarim", icon: ShoppingBag },
   { to: "/notifications", label: "Bildirishnomalar", icon: Bell },
 ];
@@ -52,7 +50,14 @@ function NavigationLink({ item, mobile = false, drawer = false, onClick }) {
               aria-hidden="true"
             />
           )}
-          <Icon className={cn(mobile ? "h-5 w-5" : "h-4 w-4", mobile && "relative z-10")} aria-hidden="true" />
+          <span className={cn("relative", mobile && "z-10")}>
+            <Icon className={mobile ? "h-5 w-5" : "h-4 w-4"} aria-hidden="true" />
+            {typeof item.badge === "number" && (
+              <span className="absolute -right-3 -top-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold leading-none text-primary-foreground">
+                {item.badge > 9 ? "9+" : item.badge}
+              </span>
+            )}
+          </span>
           <span className={mobile ? "relative z-10" : undefined}>{item.label}</span>
         </>
       )}
@@ -61,16 +66,14 @@ function NavigationLink({ item, mobile = false, drawer = false, onClick }) {
 }
 
 export default function MarketplaceShell() {
-  const navigate = useNavigate();
   const { totalItems } = useCart();
-  const [query, setQuery] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
-
-  const submitSearch = (event) => {
-    event.preventDefault();
-    const search = query.trim();
-    navigate(search ? `/search?q=${encodeURIComponent(search)}` : "/search");
-  };
+  const bottomNavigation = [
+    { to: "/", label: "Bosh sahifa", icon: Home, end: true },
+    { to: "/search", label: "Qidiruv", icon: Search },
+    { to: "/cart", label: "Savat", icon: ShoppingCart, badge: totalItems },
+    { to: "/orders", label: "Buyurtmalar", icon: ShoppingBag },
+  ];
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -88,37 +91,7 @@ export default function MarketplaceShell() {
           <Link to="/" aria-label="VireonSpes Marketplace" className="shrink-0">
             <VimiLogo />
           </Link>
-          <form onSubmit={submitSearch} role="search" className="relative hidden min-w-0 max-w-xl flex-1 md:block">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/55" aria-hidden="true" />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              aria-label="Mahsulot yoki do‘kon qidirish"
-              placeholder="Mahsulot yoki do‘kon qidirish"
-              className="h-10 w-full rounded-lg border border-white/15 bg-white/[0.07] pl-9 pr-3 text-sm text-white outline-none placeholder:text-white/55 focus-visible:border-primary"
-            />
-          </form>
           <div className="ml-auto flex shrink-0 items-center gap-2">
-            <Link
-              to="/search"
-              aria-label="Qidirish"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 text-white/80 transition hover:bg-white/10 md:hidden"
-            >
-              <Search className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <Link
-              to="/cart"
-              aria-label={`Savat${totalItems ? `, ${totalItems} mahsulot` : ""}`}
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 text-white/90 transition hover:bg-white/10"
-            >
-              <ShoppingCart className="h-4 w-4" aria-hidden="true" />
-              {totalItems > 0 && (
-                <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
-                  {totalItems > 9 ? "9+" : totalItems}
-                </span>
-              )}
-            </Link>
             {isSupabaseMode && <span className="hidden sm:inline-flex"><NotificationBell /></span>}
             <PlatformAccountMenu experience="marketplace" />
           </div>
@@ -160,9 +133,9 @@ export default function MarketplaceShell() {
       <main className="mx-auto min-h-[calc(100vh-4rem)] w-full max-w-[1440px] px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pb-10 lg:pt-8">
         <Outlet />
       </main>
-      <nav aria-label="Marketplace mobil navigatsiyasi" className="fixed inset-x-0 bottom-0 z-20 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-2 lg:hidden">
+      <nav aria-label="Marketplace pastki navigatsiyasi" className="fixed inset-x-0 bottom-0 z-20 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-2">
         <div className="liquid-bottom-nav mx-auto flex max-w-xl items-stretch justify-around rounded-full px-2 py-1.5 text-sidebar-foreground">
-          {[navigation[0], navigation[1], navigation[3], navigation[4]].map((item) => (
+          {bottomNavigation.map((item) => (
             <NavigationLink key={item.to} item={item} mobile />
           ))}
         </div>

@@ -86,7 +86,7 @@ export default function Register() {
     try {
       const { error: resendError } = await supabase.auth.resend({ type: 'signup', email });
       if (resendError) throw resendError;
-      toast({ title: "Kod yuborildi", description: "Emailingizni tekshiring." });
+      toast({ title: "Kod yuborildi", description: "Elektron pochtangizni tekshiring." });
     } catch (err) {
         setError(getAuthErrorMessage(err, "Kodni qayta yuborib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring."));
     }

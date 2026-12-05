@@ -148,7 +148,17 @@ function rowId(table, row) {
   return row[table.key === "courier_profiles" || table.key === "profiles" ? "user_id" : "id"] ?? row.id;
 }
 
-function formatValue(value) {
+const optionLabels: Record<string, string> = {
+  pending: "Kutilmoqda", accepted: "Qabul qilingan", preparing: "Tayyorlanmoqda",
+  completed: "Yakunlangan", cancelled: "Bekor qilingan", country: "Mamlakat",
+  region: "Viloyat", district: "Tuman", city: "Shahar", active: "Faol",
+  checked_out: "Buyurtmaga aylantirilgan", manager: "Boshqaruvchi",
+  approved: "Tasdiqlangan", rejected: "Rad etilgan", suspended: "Vaqtincha to‘xtatilgan",
+  available: "Mavjud", picked_up: "Olib ketilgan", on_the_way: "Yo‘lda", delivered: "Yetkazilgan",
+};
+
+function formatValue(value, type = "") {
+  if (type === "select" && typeof value === "string") return optionLabels[value] ?? value;
   if (value === null || value === undefined || value === "") return "—";
   if (typeof value === "boolean") return value ? "Ha" : "Yo‘q";
   if (typeof value === "object") return JSON.stringify(value);
@@ -372,7 +382,7 @@ export default function DataManager() {
                   </select>
                 ) : filterField?.type === "select" ? (
                   <select value={filter.value} onChange={(event) => updateFilter(index, "value", event.target.value)} className="h-10 rounded-md border border-input bg-background px-3 text-sm">
-                    <option value="">Tanlang</option>{filterField.options.map((option) => <option key={option} value={option}>{option}</option>)}
+                    <option value="">Tanlang</option>{filterField.options.map((option) => <option key={option} value={option}>{optionLabels[option] ?? option}</option>)}
                   </select>
                 ) : (
                   <Input type={filterField?.type === "number" ? "number" : "text"} value={filter.value} onChange={(event) => updateFilter(index, "value", event.target.value)} placeholder="Qiymat" />
@@ -398,7 +408,7 @@ export default function DataManager() {
         <div className="space-y-3">
           {groupedRows.map(([group, groupRows]) => (
             <section key={group || "all"} className="overflow-hidden rounded-xl border border-border bg-card">
-              {groupBy && <h3 className="flex items-center gap-2 border-b border-border bg-secondary/40 px-4 py-3 text-sm font-semibold"><Layers3 className="h-4 w-4" />{table.fields.find((item) => item.key === groupBy)?.label}: {group} <span className="text-muted-foreground">({groupRows.length})</span></h3>}
+              {groupBy && <h3 className="flex items-center gap-2 border-b border-border bg-secondary/40 px-4 py-3 text-sm font-semibold"><Layers3 className="h-4 w-4" />{table.fields.find((item) => item.key === groupBy)?.label}: {formatValue(group, table.fields.find(item => item.key === groupBy)?.type)} <span className="text-muted-foreground">({groupRows.length})</span></h3>}
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[700px] text-left text-sm">
                   <thead><tr className="border-b border-border text-xs uppercase text-muted-foreground">
@@ -408,7 +418,7 @@ export default function DataManager() {
                   <tbody>
                     {groupRows.map((row) => (
                       <tr key={String(rowId(table, row))} className="border-b border-border last:border-b-0 hover:bg-secondary/30">
-                        {[...table.fields.slice(0, 5), ...(!table.fields.some((item) => item.key === "created_at") ? [field("created_at", "Yaratilgan")] : [])].map((item) => <td key={item.key} className="max-w-64 truncate px-4 py-3">{formatValue(row[item.key])}</td>)}
+                        {[...table.fields.slice(0, 5), ...(!table.fields.some((item) => item.key === "created_at") ? [field("created_at", "Yaratilgan")] : [])].map((item) => <td key={item.key} className="max-w-64 truncate px-4 py-3">{formatValue(row[item.key], item.type)}</td>)}
                         <td className="px-4 py-2 text-right">
                           {!table.readOnly && <div className="inline-flex gap-1">
                             <Button type="button" variant="ghost" size="icon" aria-label="Tahrirlash" onClick={() => openForm(row)}><Pencil /></Button>
@@ -453,7 +463,7 @@ export default function DataManager() {
                       <select {...common} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground">
                         <option value="">{item.required ? "Tanlang" : "Tanlanmagan"}</option>
                         {item.type === "boolean" ? <><option value="true">Ha</option><option value="false">Yo‘q</option></> : item.type === "select"
-                          ? item.options.map((option) => <option key={option} value={option}>{option}</option>)
+                          ? item.options.map((option) => <option key={option} value={option}>{optionLabels[option] ?? option}</option>)
                           : <>
                             {inputValue && !refRows.some((option) => String(option.id ?? option.user_id) === String(inputValue)) && <option value={inputValue}>{inputValue}</option>}
                             {refRows.filter((option) => !(modal === "edit" && table.key === item.reference && String(option.id ?? option.user_id) === deleteId)).map((option) => {

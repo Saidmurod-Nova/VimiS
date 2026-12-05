@@ -49,7 +49,7 @@ function CatalogSubscription() {
         const has = (...names: string[]) => tables.includes('*') || names.some(name => tables.includes(name));
         const tags: Array<'Catalog'|'Highlights'|'Branch'|'Product'|'Search'> = [];
         if (has('products','categories')) tags.push('Catalog');
-        if (has('orders','order_items','categories','products','businesses')) tags.push('Highlights');
+        if (has('orders','order_items','categories','products','businesses','branches','branch_inventory')) tags.push('Highlights');
         if (has('branches','branch_inventory','businesses','products')) tags.push('Branch');
         if (has('branches','businesses','products')) tags.push('Product');
         if (has('products','businesses')) tags.push('Search');

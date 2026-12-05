@@ -1,3 +1,5 @@
+'use client';
+
 import { useTableRevision } from "@/lib/liveTables";
 import React, { useEffect, useState } from "react";
 import { useRouter, useParams } from 'next/navigation';

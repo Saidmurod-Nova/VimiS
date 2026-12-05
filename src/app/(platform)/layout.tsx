@@ -1,6 +1,6 @@
 'use client';
 
-import { useSelectedLayoutSegment } from 'next/navigation';
+import { usePathname, useSelectedLayoutSegment } from 'next/navigation';
 import { useAccountChannel } from '@/lib/useAccountChannel';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import { BusinessProvider } from '@/lib/BusinessContext';
@@ -9,11 +9,26 @@ import { CartProvider } from '@/lib/CartContext';
 import { CourierDemoProvider } from '@/lib/CourierDemoContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 
+function isPublicSeoRoute(pathname: string | null) {
+  return [
+    '/',
+    '/catalog',
+    '/categories',
+    '/search',
+    '/services',
+  ].includes(pathname || '') || ['/store/', '/product/', '/branch/'].some((prefix) =>
+    (pathname || '').startsWith(prefix),
+  );
+}
+
 function Platform({ children }: { children: React.ReactNode }) {
   const { isLoadingAuth, isLoadingPublicSettings, authError, user } = useAuth();
   useAccountChannel(user?.id);
   const segment = useSelectedLayoutSegment();
-  if (segment !== "(marketplace)" && (isLoadingAuth || isLoadingPublicSettings)) {
+  const pathname = usePathname();
+  const isMarketplaceRoute =
+    segment === '(marketplace)' || isPublicSeoRoute(pathname);
+  if ((isLoadingAuth || isLoadingPublicSettings) && !isMarketplaceRoute) {
     return (
       <div className="fixed inset-0 flex items-center justify-center" role="status" aria-label="Yuklanmoqda">
         <div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" />

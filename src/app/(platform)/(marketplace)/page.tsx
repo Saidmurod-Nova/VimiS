@@ -1,9 +1,30 @@
 import Home from '@/screens/buyer/Home';
+import StructuredData from '@/components/seo/StructuredData';
+import {
+  createPageMetadata,
+  createWebPageSchema,
+} from '@/lib/seo';
 
-export const metadata = {
-  title: 'VimiS (VireonSpes) — Mahalliy do‘konlar va mahsulotlar',
-  description: 'VimiS orqali mahalliy do‘konlarni toping, mahsulotlarni qidiring va buyurtma bering.',
-  alternates: { canonical: 'https://vimis.netlify.app/' },
-};
+const description =
+  'Mahalliy do‘konlar va mahsulotlarni VireonSpes marketplace orqali kashf eting.';
 
-export default Home;
+export const metadata = createPageMetadata({
+  title: 'Mahalliy do‘konlar va mahsulotlar',
+  description,
+  path: '/',
+});
+
+export default function Page() {
+  return (
+    <>
+      <StructuredData
+        data={createWebPageSchema({
+          path: '/',
+          name: 'VireonSpes — Marketplace & Business Platform',
+          description,
+        })}
+      />
+      <Home />
+    </>
+  );
+}

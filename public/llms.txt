@@ -1,6 +1,6 @@
-# VimiS
+# VireonSpes
 
-VimiS is a marketplace and business platform. Its interface is primarily in Uzbek.
+VireonSpes (alternative name: VimiS) is a marketplace and business platform. Its interface is primarily in Uzbek.
 
 ## What the site offers
 
@@ -10,6 +10,9 @@ VimiS is a marketplace and business platform. Its interface is primarily in Uzbe
 
 ## Public pages
 
+- Official platform name: VireonSpes
+- Alternative name: VimiS
+- Website: https://vimis.netlify.app/
 - Home: https://vimis.netlify.app/
 - Product catalog: https://vimis.netlify.app/catalog
 - Categories: https://vimis.netlify.app/categories

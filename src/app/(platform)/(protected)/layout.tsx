@@ -1,15 +1,14 @@
-'use client';
+import ProtectedLayout from '@/components/ProtectedLayout';
+import type { ReactNode } from 'react';
 
-import { redirect, usePathname, useSearchParams } from 'next/navigation';
-import ProtectedRoute from '@/components/ProtectedRoute';
+export const metadata = {
+  robots: {
+    index: false,
+    follow: false,
+    googleBot: { index: false, follow: false },
+  },
+};
 
-function LoginRedirect() {
-  const pathname = usePathname();
-  const search = useSearchParams().toString();
-  const returnTo = search ? pathname + '?' + search : pathname;
-  return redirect('/login?returnTo=' + encodeURIComponent(returnTo));
-}
-
-export default function ProtectedLayout({ children }: { children: React.ReactNode }) {
-  return <ProtectedRoute unauthenticatedElement={<LoginRedirect />}>{children}</ProtectedRoute>;
+export default function ProtectedRouteLayout({ children }: { children: ReactNode }) {
+  return <ProtectedLayout>{children}</ProtectedLayout>;
 }

@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { ArrowUpRight, Bot, Boxes, Store, Truck } from "lucide-react";
 import Link from 'next/link';
 
@@ -31,41 +30,22 @@ const sections = [
 ];
 
 export default function AiInfo() {
-  useEffect(() => {
-    const previousTitle = document.title;
-    const description = document.querySelector('meta[name="description"]');
-    const previousDescription = description?.getAttribute("content");
-
-    document.title = "VimiS haqida — AI uchun sayt ma’lumoti";
-    description?.setAttribute(
-      "content",
-      "VimiS — mahsulot va do‘konlarni kashf etish, biznes hamda buyurtmalarni boshqarish uchun savdo maydoni.",
-    );
-
-    return () => {
-      document.title = previousTitle;
-      if (description && previousDescription !== null) {
-        description.setAttribute("content", previousDescription);
-      }
-    };
-  }, []);
-
   return (
     <main className="min-h-screen bg-background px-5 py-12 text-foreground sm:px-8 sm:py-16">
       <article className="mx-auto max-w-4xl">
         <header className="border-b border-border pb-8">
           <Link href="/" className="text-sm font-semibold tracking-wide text-primary">
-            VimiS
+            VireonSpes
           </Link>
           <div className="mt-8 flex items-center gap-3 text-primary">
             <Bot aria-hidden="true" className="h-6 w-6" />
             <p className="text-sm font-medium">Sayt haqida qisqacha ma’lumot</p>
           </div>
           <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-            VimiS — savdo va biznes platformasi
+            VireonSpes (VimiS) — marketplace va biznes platformasi
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-7 text-muted-foreground">
-            VimiS foydalanuvchilarga mahsulot va do‘konlarni topishga, sotuvchilarga
+            VireonSpes foydalanuvchilarga mahsulot va do‘konlarni topishga, sotuvchilarga
             esa o‘z biznesi, mahsulotlari, filiallari va buyurtmalarini boshqarishga
             yordam beradi. Sayt interfeysi o‘zbek tilida.
           </p>
@@ -116,7 +96,7 @@ export default function AiInfo() {
 
         <footer className="mt-8 border-t border-border pt-5 text-sm text-muted-foreground">
           <Link href="/" className="font-medium text-primary hover:underline">
-            VimiS bosh sahifasiga qaytish
+            VireonSpes bosh sahifasiga qaytish
           </Link>
         </footer>
       </article>

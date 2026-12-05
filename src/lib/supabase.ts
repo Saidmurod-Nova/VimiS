@@ -25,6 +25,10 @@ export function getAuthErrorMessage(error, fallback = 'Xatolik yuz berdi.') {
   if (!error) return fallback;
   const message = typeof error === 'string' ? error : error.message || error.code || '';
   const normalized = String(message).toLowerCase();
+  if (error.status === 429 || error.code === 'over_email_send_rate_limit') return 'Xat yuborish limiti tugadi. Biroz kutib, qayta urinib ko‘ring.';
+  if (normalized.includes('error sending confirmation email') || normalized.includes('error sending confirmation mail')) {
+    return 'Tasdiqlash xatini yuborib bo‘lmadi. Administrator Supabase Auth jurnalidagi xatoni tekshirishi kerak.';
+  }
   if (normalized.includes('invalid login credentials') || normalized.includes('invalid_credentials')) return 'Email yoki parol noto‘g‘ri.';
   if (normalized.includes('email not confirmed')) return 'Email manzilingizni tasdiqlang.';
   if (normalized.includes('already registered') || normalized.includes('user_already_exists')) return 'Bu email bilan hisob avval ro‘yxatdan o‘tgan.';

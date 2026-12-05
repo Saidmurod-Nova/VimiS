@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from 'next/link';
 import { getAuthErrorMessage, isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { signInWithGoogleSupabase } from "@/lib/supabaseOAuth";
@@ -15,6 +15,8 @@ import { PrimaryButton, SecondaryButton } from "@/components/vimi/VimiButton";
 import { TextInput } from "@/components/vimi/VimiInput";
 import { formatUzbekPhone, isValidUzbekPhone, normalizeUzbekPhone } from "@/lib/phone";
 
+const resendDelay = 60_000;
+
 export default function Register() {
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -26,6 +28,27 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [showOtp, setShowOtp] = useState(false);
   const [otpCode, setOtpCode] = useState("");
+
+  const [resendAt, setResendAt] = useState(0);
+  const [secondsLeft, setSecondsLeft] = useState(0);
+  const [resending, setResending] = useState(false);
+  const resendLock = useRef(false);
+
+  function startResendTimer() {
+    setResendAt(Date.now() + resendDelay);
+    setSecondsLeft(60);
+  }
+
+  useEffect(() => {
+    if (!resendAt) return;
+    const tick = () => {
+      const remaining = Math.max(0, Math.ceil((resendAt - Date.now()) / 1000));
+      setSecondsLeft(remaining);
+      if (!remaining) setResendAt(0);
+    };
+    const interval = window.setInterval(tick, 250);
+    return () => window.clearInterval(interval);
+  }, [resendAt]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -54,6 +77,7 @@ export default function Register() {
           if (profileError) throw profileError;
         window.location.assign(safeReturnTo());
       } else {
+        startResendTimer();
         setShowOtp(true);
       }
     } catch (err) {
@@ -84,13 +108,24 @@ export default function Register() {
   };
 
   const handleResend = async () => {
+    if (resendLock.current || loading || Date.now() < resendAt) return;
+    resendLock.current = true;
+    setResending(true);
     setError("");
     try {
       const { error: resendError } = await supabase.auth.resend({ type: 'signup', email });
-      if (resendError) throw resendError;
+      if (resendError) {
+        if (resendError.status === 429) startResendTimer();
+        throw resendError;
+      }
+      setOtpCode("");
+      startResendTimer();
       toast({ title: "Kod yuborildi", description: "Elektron pochtangizni tekshiring." });
     } catch (err) {
-        setError(getAuthErrorMessage(err, "Kodni qayta yuborib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring."));
+      setError(getAuthErrorMessage(err, "Kodni qayta yuborib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring."));
+    } finally {
+      resendLock.current = false;
+      setResending(false);
     }
   };
 
@@ -119,7 +154,7 @@ export default function Register() {
             </InputOTPGroup>
           </InputOTP>
         </div>
-        <PrimaryButton className="h-12 w-full" onClick={handleVerify} disabled={loading || otpCode.length < 6}>
+        <PrimaryButton className="h-12 w-full" onClick={handleVerify} disabled={loading || resending || otpCode.length < 6}>
           {loading ? (
             <>
               <Loader2 className="mr-2 w-4 h-4 animate-spin" />
@@ -131,8 +166,9 @@ export default function Register() {
         </PrimaryButton>
         <p className="mt-4 text-center text-sm text-muted-foreground">
           Kod kelmadi?{" "}
-          <button onClick={handleResend} className="font-medium text-primary hover:underline">
-            Qayta yuborish
+          <button type="button" onClick={handleResend} disabled={loading || resending || secondsLeft > 0}
+            className="font-medium text-primary enabled:hover:underline disabled:text-muted-foreground">
+            {resending ? "Yuborilmoqda…" : secondsLeft > 0 ? `Qayta yuborish (${secondsLeft} soniya)` : "Qayta yuborish"}
           </button>
         </p>
       </AuthLayout>

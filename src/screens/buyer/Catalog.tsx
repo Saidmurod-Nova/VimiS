@@ -1,3 +1,4 @@
+import SidebarHighlight from "@/components/vimi/SidebarHighlight";
 import { useTableRevision } from "@/lib/liveTables";
 import React, { useEffect, useMemo, useState } from "react";
 import { useQueryParams } from '@/hooks/use-query-params';
@@ -134,6 +135,7 @@ export default function Catalog() {
                 })}
               </div>
             </section>
+          <SidebarHighlight />
           </aside>
         )}
 

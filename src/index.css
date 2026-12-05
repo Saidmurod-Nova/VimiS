@@ -152,6 +152,17 @@
 }
 
 @layer components {
+  /* Account menu and sidebar rows use the same spacing and theme tokens. */
+  .account-menu-row,
+  :is(aside, .liquid-aside) :is(a, button[aria-pressed]) {
+    min-height: 2.75rem;
+    border-radius: .5rem;
+    gap: .75rem;
+    padding-block: .5rem;
+    font-size: .875rem;
+    font-weight: 400;
+  }
+
   .glass {
     background: rgba(255, 255, 255, 0.72);
     backdrop-filter: blur(20px) saturate(180%);
@@ -268,16 +279,6 @@
     border-color: hsl(var(--border));
     box-shadow: 0 6px 22px hsl(var(--foreground) / .1);
   }
-  :is(aside, .liquid-aside) nav a {
-    border-radius: 1rem;
-    transition: background-color .18s, box-shadow .18s, transform .18s;
-  }
-  :is(aside, .liquid-aside) nav a:is(:hover, :focus-visible) {
-    background: hsl(var(--accent));
-    color: hsl(var(--accent-foreground));
-    box-shadow: 0 3px 12px hsl(var(--foreground) / .12);
-    transform: translateY(-1px);
-  }
   .liquid-bottom-nav::before {
     position: absolute;
     inset: 0;
@@ -305,15 +306,6 @@
   .business-console-sidebar {
     border-color: rgb(226 255 237 / 0.13);
     box-shadow: 14px 0 48px rgb(0 0 0 / 0.3), inset -1px 0 rgb(255 255 255 / 0.08);
-  }
-  .console-nav-link:not([aria-current="page"]):hover,
-  .business-sidebar-action:hover {
-    background: rgb(255 255 255 / 0.07);
-  }
-  .console-nav-link[aria-current="page"] {
-    color: rgb(198 231 211);
-    background: linear-gradient(110deg, rgb(95 179 133 / 0.2), rgb(255 255 255 / 0.045));
-    box-shadow: inset 0 0 0 1px rgb(200 255 220 / 0.1);
   }
   .business-brand-card {
     border-color: rgb(255 255 255 / 0.12);
@@ -427,6 +419,25 @@
   box-shadow: 0 20px 52px rgb(0 0 0 / 0.4), inset 0 1px rgb(255 255 255 / 0.12);
 }
 
+:is(aside, .liquid-aside) :is(a, button[aria-pressed]) {
+  color: hsl(var(--foreground));
+  background: transparent;
+  border-color: transparent;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+:is(aside, .liquid-aside) :is(a, button[aria-pressed]):is(:hover, :focus-visible, [aria-current="page"], [aria-current="location"], [aria-pressed="true"]) {
+  color: hsl(var(--accent-foreground));
+  background-color: hsl(var(--accent));
+}
+:is(aside, .liquid-aside) a svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: inherit;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(aside, .liquid-aside) :is(a, button[aria-pressed]) { transition: none; }
+}
+
 .dropdown-menu-active-indicator {
   position: absolute;
   top: 0;
@@ -441,6 +452,11 @@
     opacity 120ms ease;
 }
 
+.dark .account-menu .dropdown-menu-active-indicator {
+  background-color: hsl(155 21% 27%);
+  box-shadow: inset 0 0 0 1px hsl(155 30% 65% / .23);
+}
+
 .dropdown-menu-active-indicator[data-active="true"] {
   opacity: 1;
 }
@@ -449,4 +465,26 @@
   .dropdown-menu-active-indicator {
     transition: none;
   }
+}
+[data-floating-menu] :is(a[href], button[aria-pressed]) {
+  position: relative;
+  isolation: isolate;
+}
+:is(aside, .liquid-aside)[data-floating-menu] :is(a[href], button[aria-pressed]) {
+  background-color: transparent;
+}
+.sidebar-floating-highlight {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: hsl(var(--accent));
+  transform-origin: top left;
+}
+
+.marketplace-shell:has(.marketplace-hero) > header {
+  position: fixed;
+  inset-inline: 0;
+  margin-top: 0;
 }

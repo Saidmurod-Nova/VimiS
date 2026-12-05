@@ -1,3 +1,4 @@
+import SidebarHighlight from "@/components/vimi/SidebarHighlight";
 import React, { useState } from "react";
 import Link from 'next/link';
 import NavLink from '@/components/NavLink';
@@ -26,10 +27,9 @@ function ConsoleLink({ to, label, icon: Icon, end = false, onClick, compact = fa
       end={end}
       onClick={onClick}
       title={compact ? label : undefined}
-      className={({ isActive }) => cn(
-        "console-nav-link flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium transition",
-        compact && "lg:w-10 lg:justify-center lg:px-0",
-        isActive ? "bg-sidebar-accent text-sidebar-primary" : "text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+      className={cn(
+        "flex items-center px-3",
+        compact && "lg:w-11 lg:justify-center lg:px-0"
       )}
     >
       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -179,6 +179,7 @@ export default function BusinessConsoleShell({ children }) {
           <BriefcaseBusiness className="h-4 w-4" aria-hidden="true" />
           <span className={desktopSidebarOpen ? undefined : "lg:hidden"}>Bizneslarim</span>
         </Link>
+      <SidebarHighlight />
       </aside>
 
       <div className={cn("min-h-screen transition-[padding] duration-200", desktopSidebarOpen ? "lg:pl-[284px]" : "lg:pl-[88px]")}>

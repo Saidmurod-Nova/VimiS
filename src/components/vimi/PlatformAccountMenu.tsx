@@ -46,7 +46,7 @@ export default function PlatformAccountMenu({ experience }) {
           )}
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" sideOffset={10} className="liquid-surface w-72 rounded-2xl p-2">
+      <DropdownMenuContent align="end" sideOffset={10} className="account-menu liquid-surface w-72 rounded-2xl p-2">
         <DropdownMenuLabel className="truncate px-3 py-2 text-sm font-semibold">{user ? displayName : "Hisob"}</DropdownMenuLabel>
         {user?.email && user.full_name && (
           <p className="truncate px-2 pb-1 text-xs text-muted-foreground">{user.email}</p>

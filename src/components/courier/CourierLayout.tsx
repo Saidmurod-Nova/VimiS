@@ -1,3 +1,4 @@
+import SidebarHighlight from "@/components/vimi/SidebarHighlight";
 import React, { useState } from "react";
 import Link from 'next/link';
 import NavLink from '@/components/NavLink';
@@ -13,22 +14,17 @@ const navigation = [
   { to: "/courier/completed", label: "Arxiv buyurtmalar", icon: CheckCheck },
 ];
 
-function NavigationLink({ item, selected, compact = false }) {
+function NavigationLink({ item, compact = false }) {
   const Icon = item.icon;
   return (
     <NavLink
       to={item.to}
       end={item.end}
       title={compact ? item.label : undefined}
-      className={() => `group flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition ${compact ? "lg:w-11 lg:justify-center lg:px-0" : ""} ${
-        selected
-              ? "bg-primary/10 text-primary"
-          : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-      }`}
+      className={cn("flex items-center px-3", compact && "lg:w-11 lg:justify-center lg:px-0")}
     >
-      <Icon className={`h-[18px] w-[18px] shrink-0 ${selected ? "text-indigo-600 dark:text-indigo-300" : ""}`} aria-hidden="true" />
+      <Icon className="shrink-0" aria-hidden="true" />
       <span className={cn("min-w-0 flex-1 truncate", compact && "lg:hidden")}>{item.label}</span>
-      {selected && <span className="h-5 w-0.5 rounded-full bg-indigo-600 dark:bg-indigo-300" aria-hidden="true" />}
     </NavLink>
   );
 }
@@ -53,7 +49,7 @@ export default function CourierLayout({ children }) {
           {sidebarOpen && <><span className="h-6 w-px bg-border" /><span className="text-sm font-semibold">Kuryerlik</span></>}
         </div>
         <nav aria-label="Kuryer navigatsiyasi" className="flex-1 space-y-1 px-3 pt-5">
-          {navigation.map((item) => <NavigationLink key={item.to} item={item} compact={!sidebarOpen} selected={item.end ? isHome : isCompleted} />)}
+          {navigation.map((item) => <NavigationLink key={item.to} item={item} compact={!sidebarOpen} />)}
         </nav>
 
         <div className="space-y-3 border-t border-border p-4">
@@ -62,6 +58,7 @@ export default function CourierLayout({ children }) {
           </Link>
           <p className="text-center text-[10px] text-muted-foreground">VimiS Kuryer · {isSupabaseBacked ? "Supabase" : "Demo"}</p>
         </div>
+      <SidebarHighlight />
       </aside>
 
       <div className={cn("min-h-screen transition-[padding] duration-200", sidebarOpen ? "lg:pl-[276px]" : "lg:pl-[100px]")}>

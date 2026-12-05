@@ -18,7 +18,7 @@ const FILTERS = [
 export default function Search() {
   const router = useRouter();
   const [params, setParams] = useQueryParams();
-  const [query, setQuery] = useState(params.get("q") || "");
+  const query = params.get("q") || "";
   const [filter, setFilter] = useState("all");
   const [term, setTerm] = useState(query.trim());
   useEffect(() => {
@@ -43,14 +43,16 @@ export default function Search() {
       <div className="relative">
         <SearchIcon className="absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
         <input
+          id="marketplace-search-query"
+          aria-label="Do‘kon yoki mahsulot qidiring"
           autoFocus
           value={query}
-          onChange={(e) => { setQuery(e.target.value); setParams(e.target.value ? { q: e.target.value } : {}, { replace: true }); }}
+          onChange={(e) => { setParams(e.target.value ? { q: e.target.value } : {}, { replace: true }); }}
           placeholder="Do'kon yoki mahsulot qidiring"
           className="h-12 w-full rounded-xl border-transparent bg-secondary/70 pl-11 pr-10 text-sm outline-none focus-visible:bg-background"
         />
         {query && (
-          <button type="button" onClick={() => { setQuery(""); setParams({}, { replace: true }); }} aria-label="Tozalash" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+          <button type="button" onClick={() => { setParams({}, { replace: true }); }} aria-label="Tozalash" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
             <X className="h-4 w-4" />
           </button>
         )}

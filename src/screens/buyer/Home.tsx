@@ -1,3 +1,4 @@
+import useEmblaCarousel from "embla-carousel-react";
 import React, { useState } from "react";
 import { useRouter } from 'next/navigation';
 import { MapPin, ChevronRight, Search as SearchIcon, ArrowRight, Store, Sparkles, Heart } from "lucide-react";
@@ -24,6 +25,7 @@ function SectionHeader({ title, action = null }) {
 
 export default function Home() {
   const { stores, loading, connectStore, removeSavedStore, selectedLocation } = useBuyer();
+  const [categoryViewport] = useEmblaCarousel({ dragFree: true, align: "start" });
   const router = useRouter();
   const { toast } = useToast();
   const [storeCode, setStoreCode] = useState("");
@@ -63,8 +65,9 @@ export default function Home() {
   const favorites = stores.favorites;
 
   return (
-    <div className="workspace-page animate-fade-in space-y-6">
+    <>
       <FeaturedCarousel items={highlights.data || []} />
+      <div className="workspace-page animate-fade-in space-y-6 px-4 pt-6 sm:px-6 lg:px-8 lg:pt-8">
       {highlights.isError && <ErrorState title="Mashhur mahsulotlarni yuklab bo‘lmadi" onRetry={() => highlights.refetch()} />}
       <header className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -154,12 +157,14 @@ export default function Home() {
       {categories.length > 0 && (
         <section className="space-y-3">
           <SectionHeader title="Kategoriyalar" />
-          <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+          <div ref={categoryViewport} className="overflow-hidden">
+            <div className="flex touch-pan-y select-none gap-2 cursor-grab active:cursor-grabbing">
             {categories.map((c) => (
               <button key={c.id} type="button" onClick={() => router.push(`/search?q=${encodeURIComponent(c.name)}`)} className="shrink-0 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition hover:bg-secondary active:scale-95">
                 {c.icon ? `${c.icon} ` : ""}{c.name}
               </button>
             ))}
+            </div>
           </div>
         </section>
       )}
@@ -189,6 +194,7 @@ export default function Home() {
         destructive
         onConfirm={confirmRemove}
       />
-    </div>
+      </div>
+    </>
   );
 }

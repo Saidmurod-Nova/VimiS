@@ -1,3 +1,4 @@
+import SidebarHighlight from "@/components/vimi/SidebarHighlight";
 import React, { useState } from "react";
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
@@ -43,12 +44,12 @@ function NavItem({ to, label, icon: Icon, active, onNavigate, compact = false })
   return (
     <Link
       href={to}
+      aria-current={active ? "page" : undefined}
       onClick={onNavigate}
       title={compact ? label : undefined}
       className={cn(
-        "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition",
-        compact && "lg:w-11 lg:justify-center lg:px-0",
-        active ? "bg-sidebar-accent text-[#d9e8a7]" : "text-sidebar-foreground/70 hover:bg-sidebar-accent/70 hover:text-sidebar-foreground"
+        "flex items-center px-3",
+        compact && "lg:w-11 lg:justify-center lg:px-0"
       )}
     >
       <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
@@ -222,6 +223,7 @@ export default function AppShell({ children }) {
           onNavigate={() => setIsMobileNavOpen(false)}
           compact={!isSidebarOpen}
         />
+      <SidebarHighlight />
       </aside>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-2 lg:hidden">

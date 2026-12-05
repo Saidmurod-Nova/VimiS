@@ -1,5 +1,8 @@
+import SidebarHighlight from "@/components/vimi/SidebarHighlight";
 import React, { useState } from "react";
 import Link from 'next/link';
+import Form from 'next/form';
+import { usePathname, useRouter } from 'next/navigation';
 import NavLink from '@/components/NavLink';
 import { Bell, Home, Menu, Search, ShoppingBag, ShoppingCart, Wrench } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -67,6 +70,12 @@ function NavigationLink({ item, mobile = false, drawer = false, onClick = undefi
 }
 
 export default function MarketplaceShell({ children }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const isHome = pathname === "/";
+  function openSearch(value: string) {
+    router.push(value ? "/search?" + new URLSearchParams({ q: value }) : "/search");
+  }
   const { totalItems } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
   const bottomNavigation = [
@@ -77,9 +86,9 @@ export default function MarketplaceShell({ children }) {
   ];
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="marketplace-shell min-h-screen bg-background text-foreground">
       <header className="glass-nav sticky top-3 z-30 mx-auto mt-3 w-[calc(100%-1.5rem)] max-w-[1440px] rounded-full shadow-lg shadow-black/10">
-        <div className="mx-auto flex min-h-16 w-full max-w-[1440px] items-center gap-3 px-4 sm:px-6 lg:gap-6">
+        <div className="mx-auto flex min-h-16 w-full max-w-[1440px] items-center gap-1.5 px-2 sm:gap-3 sm:px-6 lg:gap-6">
           <button
             type="button"
             className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border text-foreground transition hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -92,6 +101,17 @@ export default function MarketplaceShell({ children }) {
           <Link href="/" aria-label="VireonSpes Marketplace" className="shrink-0">
             <VimiLogo />
           </Link>
+          {pathname !== "/search" && (
+            <Form action="/search" role="search" aria-label="Marketplace qidiruvi"
+              className="mx-auto flex h-10 min-w-0 max-w-xl flex-1 items-center rounded-full border border-border bg-background text-foreground focus-within:ring-2 focus-within:ring-ring">
+              <input key={pathname} type="search" name="q" onFocus={event => openSearch(event.currentTarget.value)}
+                onChange={event => openSearch(event.currentTarget.value)} aria-label="Do‘kon yoki mahsulot qidiring" placeholder="Qidirish"
+                enterKeyHint="search" className="h-full min-w-0 flex-1 rounded-l-full bg-transparent pl-3 text-sm outline-none placeholder:text-muted-foreground sm:pl-4" />
+              <button type="submit" aria-label="Qidirish" className="grid h-full w-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:text-primary focus-visible:ring-2 focus-visible:ring-ring">
+                <Search className="size-4" aria-hidden="true" />
+              </button>
+            </Form>
+          )}
           <div className="ml-auto flex shrink-0 items-center gap-2">
             {isSupabaseMode && <span className="hidden sm:inline-flex"><NotificationBell /></span>}
             <PlatformAccountMenu experience="marketplace" />
@@ -117,21 +137,23 @@ export default function MarketplaceShell({ children }) {
           <nav aria-label="Marketplace yon menyusi" className="flex-1 space-y-1 overflow-y-auto p-4">
             <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-wider text-foreground">Asosiy menyu</p>
             {navigation.map((item) => <NavigationLink key={item.to} item={item} drawer onClick={() => setMenuOpen(false)} />)}
-            <Link
-              href="/cart"
+            <NavLink
+              to="/cart"
+              end
               onClick={() => setMenuOpen(false)}
               className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium text-foreground transition hover:bg-accent hover:text-foreground"
             >
               <ShoppingCart className="h-4 w-4" aria-hidden="true" />
               Savat{totalItems > 0 ? ` · ${totalItems} ta mahsulot` : ""}
-            </Link>
+            </NavLink>
           </nav>
           <div className="border-t border-white/10 px-5 py-4">
             <p className="text-xs text-foreground">VireonSpes Marketplace</p>
           </div>
+        <SidebarHighlight />
         </SheetContent>
       </Sheet>
-      <main className="mx-auto min-h-[calc(100vh-4rem)] w-full max-w-[1440px] px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pb-10 lg:pt-8">
+      <main className={cn("min-h-[calc(100vh-4rem)] w-full pb-24 lg:pb-10", !isHome && "mx-auto max-w-[1440px] px-4 pt-6 sm:px-6 lg:px-8 lg:pt-8")}>
         {children}
       </main>
       <nav aria-label="Marketplace pastki navigatsiyasi" className="fixed inset-x-0 bottom-0 z-20 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-2">

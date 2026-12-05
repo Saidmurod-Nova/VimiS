@@ -1,3 +1,4 @@
+import SidebarHighlight from "@/components/vimi/SidebarHighlight";
 import { useAdminChannel } from "@/lib/useAdminChannel";
 import { useTableRevision } from "@/lib/liveTables";
 import BusinessCredentials from "@/components/vimi/BusinessCredentials";
@@ -27,6 +28,14 @@ function Metric({ label, value, icon: Icon }) {
 }
 
 export default function AdminDashboard() {
+    const [section, setSection] = useState("#overview");
+    useEffect(() => {
+        const updateSection = () => setSection(window.location.hash || "#overview");
+        updateSection();
+        window.addEventListener("hashchange", updateSection);
+        return () => window.removeEventListener("hashchange", updateSection);
+    }, []);
+
     useAdminChannel();
   const revision = useTableRevision("admin:businesses", "admin:categories", "admin:products", "admin:courier_profiles");
     const { toast } = useToast();
@@ -155,15 +164,16 @@ export default function AdminDashboard() {
                     <img src="/vimis-logo.svg" alt="VimiS" className="h-8 w-auto" />
                     <span className="text-xs text-muted-foreground">Boshqaruv paneli</span>
                 </Link>
-                <nav className="mt-8 flex gap-2 lg:flex-col">
-                    <a href="#overview" className="flex items-center gap-3 rounded-lg bg-primary/10 px-3 py-2.5 text-sm font-medium text-primary"><LayoutDashboard className="h-4 w-4" />Umumiy</a>
-                    <a href="#data-manager" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"><ListTree className="h-4 w-4" />Ma’lumotlar</a>
-                    <a href="#couriers" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"><ShieldCheck className="h-4 w-4" />Kuryer arizalari</a>
-                    <a href="#categories" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"><ListTree className="h-4 w-4" />Kategoriyalar</a>
+                <nav className="mt-8 flex flex-wrap gap-2 lg:flex-col">
+                    <a href="#overview" aria-current={section === "#overview" ? "location" : undefined} className="flex items-center px-3"><LayoutDashboard className="h-4 w-4" />Umumiy</a>
+                    <a href="#data-manager" aria-current={section === "#data-manager" ? "location" : undefined} className="flex items-center px-3"><ListTree className="h-4 w-4" />Ma’lumotlar</a>
+                    <a href="#couriers" aria-current={section === "#couriers" ? "location" : undefined} className="flex items-center px-3"><ShieldCheck className="h-4 w-4" />Kuryer arizalari</a>
+                    <a href="#categories" aria-current={section === "#categories" ? "location" : undefined} className="flex items-center px-3"><ListTree className="h-4 w-4" />Kategoriyalar</a>
                 </nav>
                 <Link href="/" className="mt-8 hidden items-center gap-2 px-3 text-sm text-muted-foreground transition hover:text-foreground lg:flex">
                     Xaridor ilovasiga qaytish <ArrowUpRight className="h-4 w-4" />
                 </Link>
+            <SidebarHighlight />
             </aside>
 
             <main className="min-w-0 px-4 py-6 sm:px-7 lg:px-10 lg:py-9">

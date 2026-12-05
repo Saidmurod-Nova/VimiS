@@ -1,3 +1,4 @@
+import tsParser from "@typescript-eslint/parser";
 import globals from "globals";
 import pluginJs from "@eslint/js";
 import pluginReact from "eslint-plugin-react";
@@ -8,14 +9,15 @@ export default [
   { ignores: [".next/**", "dist/**", "node_modules/**"] },
   {
     files: [
-      "src/components/**/*.{js,mjs,cjs,jsx}",
-      "src/screens/**/*.{js,mjs,cjs,jsx}",
-      "src/Layout.jsx",
+      "src/components/**/*.{ts,tsx}",
+      "src/screens/**/*.{ts,tsx}",
+      "src/Layout.tsx",
     ],
     ignores: ["src/lib/**/*", "src/components/ui/**/*"],
     ...pluginJs.configs.recommended,
     ...pluginReact.configs.flat.recommended,
     languageOptions: {
+      parser: tsParser,
       globals: globals.browser,
       parserOptions: {
         ecmaVersion: 2022,
@@ -36,6 +38,7 @@ export default [
       "unused-imports": pluginUnusedImports,
     },
     rules: {
+      "no-undef": "off",
       "no-unused-vars": "off",
       "react/jsx-uses-vars": "error",
       "react/jsx-uses-react": "error",

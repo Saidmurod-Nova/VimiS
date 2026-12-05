@@ -16,3 +16,14 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable-key>
 ## Tekshirish va production
 
 `npm run lint` va `npm run typecheck` kodni tekshiradi. Production uchun ochiq muhit qiymatlarini build oldidan sozlang, so‘ng `npm run build` va `npm start` buyruqlarini bajaring.
+
+## Email, jonli yangilanishlar va biznesga kirish
+
+Node.js 22+ bilan VS Code terminalida `npm ci`, `npm run typecheck`, `npm run lint` va `npm run build` buyruqlarini bajaring. Lokal server uchun `npm run dev` ishlatiladi.
+
+1. Supabase CLI kerakli loyihaga ulanganini tekshiring. `supabase migration list` va `supabase db push --dry-run` kutilayotgan o‘zgarishlarni ko‘rsatadi. Ro‘yxat to‘g‘ri bo‘lsa, `supabase db push` orqali yuboring. Karusel, akkaunt yangilanishlari va shaxsiy biznes loginlari mos ravishda `202612040002`, `202612050001`, `202612050002` migratsiyalariga bog‘liq.
+2. Supabase Authentication sozlamalarida Email va Confirm email parametrlarini yoqing. Email OTP uzunligini **6** qiling. Email Templates ichidagi **Confirm signup** shabloniga [tasdiqlash xati](supabase/templates/confirmation.html) mazmunini qo‘ying.
+3. Supabase Authentication email sozlamalaridagi **Custom SMTP** bo‘limiga provayder bergan host, port, username, password va tasdiqlangan sender emailni kiriting. SMTP paroli Supabase’da saqlanadi. URL Configuration bo‘limida Site URL uchun haqiqiy saytni, Redirect URLs uchun lokal va production saytlardagi `/auth/callback` va `/reset-password` manzillarini kiriting.
+4. Karusel ommaviy `public-marketplace` Broadcast kanalidan, shaxsiy ma’lumotlar `account:<user-id>` yopiq kanalidan foydalanadi. Realtime sozlamalarida public kanallar yoqilgan bo‘lishi kerak. Shaxsiy kanalning o‘qish siyosatini migratsiya yaratadi.
+5. Chrome’da `localhost` yoki HTTPS orqali saytni oching. Manzil tugmasi bosilganda saytga Location ruxsatini bering. Registratsiyani o‘zingiz nazorat qiladigan email bilan tekshiring, xatdagi kodni kiriting, hisobdan chiqib email va parol bilan qayta kiring.
+6. Admin va kuryer panellaridagi **Biznesga shaxsiy kirish** bo‘limida biriktirilgan biznesni tanlang. Parol o‘rnatilgach boshqa Supabase sessiyasida biznesga kirish uchun shu login-parol kerak. Ochilgan biznesdan o‘zingizga biriktirilgan boshqa biznesga rekvizitlarni nusxalash mumkin. Har bir ochilgan sessiya 8 soat amal qiladi.

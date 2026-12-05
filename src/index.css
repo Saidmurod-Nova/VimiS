@@ -56,13 +56,13 @@
     --font-body: "Geist", ui-sans-serif, system-ui, sans-serif;
     --font-display: "Geist", ui-sans-serif, system-ui, sans-serif;
     --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    --sidebar-background: 157 38% 14%;
-    --sidebar-foreground: 145 25% 94%;
+    --sidebar-background: var(--card);
+    --sidebar-foreground: var(--foreground);
     --sidebar-primary: 155 48% 58%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 158 30% 21%;
-    --sidebar-accent-foreground: 145 25% 94%;
-    --sidebar-border: 154 25% 24%;
+    --sidebar-accent: var(--accent);
+    --sidebar-accent-foreground: var(--accent-foreground);
+    --sidebar-border: var(--border);
     --sidebar-ring: 155 48% 58%;
   }
 
@@ -261,6 +261,22 @@
       inset 0 -1px rgb(255 255 255 / 0.04);
     backdrop-filter: blur(36px) saturate(210%);
     -webkit-backdrop-filter: blur(36px) saturate(210%);
+  }
+  :root:not(.dark) :is(.glass-nav, .liquid-aside, .liquid-bottom-nav) {
+    color: hsl(var(--foreground));
+    background: hsl(var(--card) / .94);
+    border-color: hsl(var(--border));
+    box-shadow: 0 6px 22px hsl(var(--foreground) / .1);
+  }
+  :is(aside, .liquid-aside) nav a {
+    border-radius: 1rem;
+    transition: background-color .18s, box-shadow .18s, transform .18s;
+  }
+  :is(aside, .liquid-aside) nav a:is(:hover, :focus-visible) {
+    background: hsl(var(--accent));
+    color: hsl(var(--accent-foreground));
+    box-shadow: 0 3px 12px hsl(var(--foreground) / .12);
+    transform: translateY(-1px);
   }
   .liquid-bottom-nav::before {
     position: absolute;

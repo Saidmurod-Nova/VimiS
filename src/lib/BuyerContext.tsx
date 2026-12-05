@@ -1,0 +1,314 @@
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+} from 'react';
+import { useDispatch, useSelector } from "react-redux";
+import { preferences, type State, type AppDispatch } from "./store";
+import { accountApi } from "./accountApi";
+import { isSupabaseMode, supabase } from '@/lib/supabase';
+import { useAuth } from '@/lib/AuthContext';
+import { getCurrentPosition, detectNearestLocation } from '@/lib/location';
+import { listAddresses, saveAddress } from '@/lib/supabaseRelations';
+
+const BuyerContext = createContext(null);
+const LOC_KEY = 'vimi:selectedLocation';
+
+export function BuyerProvider({ children }) {
+  const { user, isAuthenticated, updateUser } = useAuth();
+  const selectedLocation = useSelector((state: State) => state.preferences.location);
+  const userId = user?.id || "";
+  const dispatch = useDispatch<AppDispatch>();
+  const storeQuery = accountApi.useStoresQuery(userId, { skip: !userId });
+  const stores = storeQuery.currentData || { items: [], favorites: [] };
+  const loading = storeQuery.isFetching;
+  const refresh = useCallback(async () => {
+    if (userId) await storeQuery.refetch();
+  }, [userId, storeQuery.refetch]);
+  const setStores = useCallback(recipe => {
+    if (userId) dispatch(accountApi.util.updateQueryData("stores", userId, recipe));
+  }, [dispatch, userId]);
+  const [primaryLocationLoading, setPrimaryLocationLoading] = useState(
+    Boolean(isAuthenticated && user),
+  );
+  const [primaryLocationError, setPrimaryLocationError] = useState('');
+  const primaryLocationAttemptedRef = useRef(null);
+  const primaryLocationRequestRef = useRef(null);
+
+  useEffect(() => {
+    let location = user?.selected_location || null;
+    if (!userId) {
+      try { location = JSON.parse(localStorage.getItem(LOC_KEY) || 'null'); } catch { location = null; }
+    }
+    dispatch(preferences.actions.selectLocation(location));
+  }, [dispatch, userId, user?.selected_location]);
+
+  const setLocation = useCallback(
+    async (loc) => {
+      if (user) await updateUser({ selected_location: loc });
+      dispatch(preferences.actions.selectLocation(loc));
+      if (!user) {
+        if (loc) localStorage.setItem(LOC_KEY, JSON.stringify(loc));
+        else localStorage.removeItem(LOC_KEY);
+      }
+    },
+    [dispatch, user, updateUser],
+  );
+
+  const ensurePrimaryLocation = useCallback(async () => {
+    if (!user?.id) throw new Error('Joylashuvni saqlash uchun hisobga kiring.');
+    if (primaryLocationRequestRef.current?.userId === user.id) {
+      return primaryLocationRequestRef.current.promise;
+    }
+
+    const request = (async () => {
+      const addresses = (await listAddresses());
+      const primary = addresses.find(
+        (address) => address.title === 'Asosiy joylashuv',
+      );
+      const currentDefault = addresses.find((address) => address.is_default);
+
+      if (primary) {
+        if (!primary.is_default && !currentDefault) {
+          return (saveAddress({
+                ...primary,
+                addressId: primary.id,
+                isDefault: true,
+              }));
+        }
+        return primary;
+      }
+      if (currentDefault) return currentDefault;
+
+      const coords = await getCurrentPosition();
+      const area = await detectNearestLocation(coords).catch(() => null);
+      const addressLabel =
+        [
+          ...new Set(
+            [area?.district, area?.city, area?.region, area?.country].filter(
+              Boolean,
+            ),
+          ),
+        ].join(', ') ||
+        `GPS: ${coords.lat.toFixed(6)}, ${coords.lng.toFixed(6)}`;
+
+      if (!user.selected_location) {
+        try {
+          await setLocation({
+            ...(area || {}),
+            latitude: coords.lat,
+            longitude: coords.lng,
+          });
+        } catch {}
+      }
+
+      return (saveAddress({
+            title: 'Asosiy joylashuv',
+            address: addressLabel,
+            latitude: coords.lat,
+            longitude: coords.lng,
+            isDefault: true,
+          }));
+    })();
+
+    primaryLocationRequestRef.current = { userId: user.id, promise: request };
+    try {
+      return await request;
+    } finally {
+      if (primaryLocationRequestRef.current?.promise === request) {
+        primaryLocationRequestRef.current = null;
+      }
+    }
+  }, [setLocation, user]);
+
+  const initializePrimaryLocation = useCallback(async () => {
+    setPrimaryLocationLoading(true);
+    setPrimaryLocationError('');
+    try {
+      return await ensurePrimaryLocation();
+    } catch (error) {
+      setPrimaryLocationError(
+        error?.message || 'Asosiy joylashuvni aniqlab bo‘lmadi.',
+      );
+      throw error;
+    } finally {
+      setPrimaryLocationLoading(false);
+    }
+  }, [ensurePrimaryLocation]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !user?.id) {
+      primaryLocationAttemptedRef.current = null;
+      setPrimaryLocationLoading(false);
+      return;
+    }
+    if (primaryLocationAttemptedRef.current === user.id) return;
+    primaryLocationAttemptedRef.current = user.id;
+    initializePrimaryLocation().catch(() => {});
+  }, [initializePrimaryLocation, isAuthenticated, user?.id]);
+
+  const connectStore = useCallback(
+    async (storeId) => {
+      if (!user) throw new Error('Authentication required');
+      let lookup = await supabase
+        .from('businesses')
+        .select('id')
+        .eq('id', storeId)
+        .maybeSingle();
+      if (lookup.error) throw lookup.error;
+      if (!lookup.data) {
+        lookup = await supabase
+          .from('businesses')
+          .select('id')
+          .eq('store_id', storeId)
+          .maybeSingle();
+        if (lookup.error) throw lookup.error;
+      }
+      if (!lookup.data) throw new Error('Store not found');
+      const { data, error } = await supabase
+        .from('saved_stores')
+        .upsert(
+          { user_id: user.id, business_id: lookup.data.id },
+          { onConflict: 'user_id,business_id' },
+        )
+        .select('id,business_id')
+        .single();
+      if (error) throw error;
+      await refresh();
+      return data;
+    },
+    [refresh, user],
+  );
+
+  const markVisited = useCallback(
+    async (businessId) => {
+      try {
+        if (!user) return;
+        const { error } = await supabase.from('saved_stores').upsert(
+          {
+            user_id: user.id,
+            business_id: businessId,
+            last_visited_at: new Date().toISOString(),
+          },
+          { onConflict: 'user_id,business_id' },
+        );
+        if (error) throw error;
+      } catch {}
+      // Refresh in background so recently-visited ordering stays current.
+      refresh();
+    },
+    [refresh, user],
+  );
+
+  const isFavorite = useCallback(
+    (businessId) => stores.favorites.some((f) => f.business.id === businessId),
+    [stores],
+  );
+
+  const toggleFavorite = useCallback(
+    async (businessId, businessObj) => {
+      const existing = stores.favorites.find(
+        (f) => f.business.id === businessId,
+      );
+      // Optimistic update for immediate UI feedback.
+      setStores((prev) => {
+        if (existing)
+          return {
+            ...prev,
+            favorites: prev.favorites.filter(
+              (f) => f.business.id !== businessId,
+            ),
+          };
+        const biz =
+          businessObj ||
+          prev.favorites.find((f) => f.business.id === businessId)?.business ||
+          prev.items.find((i) => i.business.id === businessId)?.business;
+        return biz
+          ? {
+              ...prev,
+              favorites: [
+                ...prev.favorites,
+                {
+                  business: biz,
+                  favorite_id: 'temp',
+                  location: '',
+                  branch_count: 0,
+                  has_new: false,
+                  is_favorite: true,
+                },
+              ],
+            }
+          : prev;
+      });
+      try {
+        if (existing && "favorite_id" in existing) {
+          const { error } = await supabase
+            .from('favorite_stores')
+            .delete()
+            .eq('id', existing.favorite_id)
+            .eq('user_id', user.id);
+          if (error) throw error;
+        } else if (user) {
+          const { error } = await supabase
+            .from('favorite_stores')
+            .insert({ user_id: user.id, business_id: businessId });
+          if (error) throw error;
+        }
+      } catch (e) {
+        await refresh(); // revert optimistic change
+        throw e;
+      }
+      await refresh();
+    },
+    [stores, user, refresh],
+  );
+
+  const removeSavedStore = useCallback(
+    async (savedId) => {
+      setStores((prev) => ({
+        ...prev,
+        items: prev.items.filter((i) => i.saved.id !== savedId),
+      }));
+      try {
+        const { error } = await supabase
+          .from('saved_stores')
+          .delete()
+          .eq('id', savedId)
+          .eq('user_id', user.id);
+        if (error) throw error;
+      } catch (e) {
+        await refresh();
+        throw e;
+      }
+      await refresh();
+    },
+    [refresh, user],
+  );
+
+  return (
+    <BuyerContext.Provider
+      value={{
+        selectedLocation,
+        setLocation,
+        stores,
+        loading,
+        refresh,
+        connectStore,
+        markVisited,
+        isFavorite,
+        toggleFavorite,
+        removeSavedStore,
+        primaryLocationLoading,
+        primaryLocationError,
+        ensurePrimaryLocation,
+      }}
+    >
+      {children}
+    </BuyerContext.Provider>
+  );
+}
+
+export const useBuyer = () => useContext(BuyerContext);

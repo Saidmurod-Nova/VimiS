@@ -1,3 +1,5 @@
+'use client';
+
 import { useTableRevision } from "@/lib/liveTables";
 import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -34,7 +36,7 @@ import { marketplaceApi } from "@/lib/useMarketplace";
 import { useBuyer } from '@/lib/BuyerContext';
 import { openInMaps } from '@/lib/maps';
 
-function StorePageLayout({ children }) {
+function StorePageLayout({ children, title = 'Do‘kon' }) {
   return (
     <div className="relative isolate min-h-screen overflow-hidden bg-[#f3f6f3] px-4 pb-10 pt-6 dark:bg-background sm:px-6 lg:px-8">
       <div
@@ -43,7 +45,7 @@ function StorePageLayout({ children }) {
       />
       <main className="relative mx-auto w-full max-w-[1440px]">
         <div className="workspace-page animate-fade-in">
-          <PageHeader title="Do‘kon" backTo="/" />
+          <PageHeader title={title} backTo="/" />
           {children}
         </div>
       </main>
@@ -51,14 +53,14 @@ function StorePageLayout({ children }) {
   );
 }
 
-export default function Store() {
+export default function Store({ initialBusiness = null }) {
   const revision = useTableRevision("branches", "businesses");
   const { storeId } = useParams();
   const router = useRouter();
   const { markVisited, selectedLocation } = useBuyer();
-  const [business, setBusiness] = useState(null);
+  const [business, setBusiness] = useState(initialBusiness);
   const [branches, setBranches] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialBusiness);
   const [notFound, setNotFound] = useState(false);
   const [inactive, setInactive] = useState(false);
   const [selectedBranchId, setSelectedBranchId] = useState(null);
@@ -77,12 +79,11 @@ export default function Store() {
       setLoading(true);
       setNotFound(false);
       setInactive(false);
-      setBusiness(null);
       setBranches([]);
       setSelectedBranchId(null);
       try {
         let b;
-        b = await getPublicBusinessByStoreId(storeId);
+        b = initialBusiness || await getPublicBusinessByStoreId(storeId);
         if (!b) {
           if (isCurrent) setNotFound(true);
           return;
@@ -115,7 +116,7 @@ export default function Store() {
     return () => {
       isCurrent = false;
     };
-  }, [storeId, selectedLocation?.city, markVisited, revision]);
+  }, [storeId, selectedLocation?.city, markVisited, initialBusiness, revision]);
 
   const categories = useMemo(() => {
     const set = new Set<string>(
@@ -135,15 +136,15 @@ export default function Store() {
     return list;
   }, [catalog, category, sort]);
 
-  if (loading)
+  if (loading && !business)
     return (
-      <StorePageLayout>
+      <StorePageLayout title={business?.name}>
         <LoadingState />
       </StorePageLayout>
     );
   if (notFound || !business)
     return (
-      <StorePageLayout>
+      <StorePageLayout title={business?.name}>
         <ErrorState
           title="Do'kon topilmadi"
           description="ID ni tekshirib qayta urinib ko'ring."
@@ -154,7 +155,7 @@ export default function Store() {
   const selectedBranch = branches.find((b) => b.id === selectedBranchId);
 
   return (
-    <StorePageLayout>
+    <StorePageLayout title={business?.name}>
       <div className="mt-5 space-y-5">
         <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
           <section className="flex min-w-0 items-start gap-3 rounded-2xl border border-emerald-900/10 bg-card p-4 shadow-xl shadow-emerald-950/10 sm:items-center sm:gap-5 sm:rounded-3xl sm:p-6 dark:border-emerald-100/10">
@@ -176,9 +177,9 @@ export default function Store() {
                   <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-primary">
                     Do‘kon
                   </p>
-                  <h2 className="truncate text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+                  <p className="truncate text-xl font-bold tracking-tight text-foreground sm:text-2xl">
                     {business.name}
-                  </h2>
+                  </p>
                 </div>
                 <FavoriteButton business={business} size="sm" />
               </div>

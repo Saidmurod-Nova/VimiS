@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from "react";
 import { useRouter, useParams } from 'next/navigation';
 import { marketplaceApi } from "@/lib/useMarketplace";
@@ -19,19 +21,21 @@ import CartButton from "@/components/vimi/CartButton";
 // (/branch/:branchId/products/:productId) and branch-agnostic (/product/:productId)
 // routes. Branch-specific price and availability come from getBranchCatalog;
 // when multiple branches exist the buyer selects one before adding to cart.
-export default function ProductDetail() {
+export default function ProductDetail({ initialProduct = null, initialBusiness = null } = {}) {
   const { branchId, productId } = useParams<Record<string, string>>();
   const router = useRouter();
   const { toast } = useToast();
   const details = marketplaceApi.useProductDetailsQuery(productId);
-  const { product, business, branches = [] } = details.currentData || {};
+  const product = details.currentData?.product || initialProduct;
+  const business = details.currentData?.business || initialBusiness || initialProduct?.business;
+  const branches = details.currentData?.branches || [];
   const selectedBranchId = branches.find(branch => branch.id === branchId)?.id
     || (branches.length === 1 ? branches[0].id : null);
   const catalogQuery = marketplaceApi.useBranchCatalogQuery(selectedBranchId || "", { skip: !selectedBranchId });
   const catalog = catalogQuery.currentData;
   const catalogLoading = catalogQuery.isFetching;
   const catalogError = catalogQuery.isError && "Filial katalogini yuklab bo‘lmadi.";
-  const loading = details.isFetching && !details.currentData;
+  const loading = details.isFetching && !product;
   const error = details.error && ('message' in details.error ? details.error.message : 'Mahsulot yuklanmadi.');
   const { addItem } = useCart();
   const [adding, setAdding] = useState(false);
@@ -89,7 +93,7 @@ export default function ProductDetail() {
         </div>
         <div className="space-y-3 p-4 sm:p-6 lg:p-8">
           {product.category_name && <p className="text-xs text-muted-foreground">{product.category_name}</p>}
-          <h2 className="text-xl font-semibold">{product.name}</h2>
+          <p className="text-xl font-semibold">{product.name}</p>
           {business && <button type="button" onClick={() => router.push(`/store/${business.store_id}`)} className="inline-flex items-center gap-1 text-xs text-primary">{business.name}</button>}
           {item ? <Price value={item.effective_price} size="lg" /> : <p className="text-sm text-muted-foreground">{catalogLoading ? "Narx va mavjudlik yuklanmoqda…" : "Filial tanlang"}</p>}
           {item && <AvailabilityBadge available={item.available} disabled={item.disabled} hasInventory={item.has_inventory} />}

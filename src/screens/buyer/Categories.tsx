@@ -1,3 +1,5 @@
+'use client';
+
 import CategoryTree from "@/components/vimi/CategoryTree";
 import { useRouter } from "next/navigation";
 import { useTableRevision } from "@/lib/liveTables";

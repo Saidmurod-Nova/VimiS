@@ -1,11 +1,56 @@
 import Providers from './providers';
+import StructuredData from '@/components/seo/StructuredData';
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_SOCIAL_IMAGE,
+  SITE_NAME,
+  SITE_URL,
+  createSiteSchema,
+} from '@/lib/seo';
 import '@/index.css';
 
 export const metadata = {
-  title: 'VireonSpes — Savdo va biznes platformasi',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: 'VireonSpes — Savdo va biznes platformasi',
+    template: '%s | VireonSpes',
+  },
   description: 'VireonSpes — mahsulot va xizmatlarni kashf eting, biznesingizni yarating va boshqaring.',
+  applicationName: SITE_NAME,
   manifest: '/manifest.json',
-  icons: { icon: '/Logo.png' },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
+  },
+  openGraph: {
+    title: 'VireonSpes — Marketplace & Business Platform',
+    description: DEFAULT_DESCRIPTION,
+    url: `${SITE_URL}/`,
+    siteName: SITE_NAME,
+    type: "website",
+    locale: 'uz_UZ',
+    images: [{ url: DEFAULT_SOCIAL_IMAGE, alt: SITE_NAME }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'VireonSpes — Marketplace & Business Platform',
+    description: DEFAULT_DESCRIPTION,
+    images: [DEFAULT_SOCIAL_IMAGE],
+  },
+  icons: {
+    icon: [
+      { url: '/vimi-logo.svg', type: 'image/svg+xml' },
+      { url: '/vimi-icon-192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    apple: '/vimi-icon-192.png',
+  },
   verification: {
     yandex: '40ebe96c7479368c',
     google: 'NVkPEsi-tXmrBuA4uMwzhIl1LWZLjIiZQO2289OSc00',
@@ -30,6 +75,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <Providers>{children}</Providers>
+        <StructuredData data={createSiteSchema()} />
       </body>
     </html>
   );

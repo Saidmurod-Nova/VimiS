@@ -1,4 +1,5 @@
 export default {
+  poweredByHeader: false,
   async redirects() {
     return [
       { source: '/marketplace', destination: '/' },

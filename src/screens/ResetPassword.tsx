@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from "react";
 import { getAuthErrorMessage, isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";

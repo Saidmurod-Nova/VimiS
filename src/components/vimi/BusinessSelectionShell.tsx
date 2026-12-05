@@ -8,12 +8,12 @@ export default function BusinessSelectionShell({ children }) {
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border bg-background">
         <div className="mx-auto flex min-h-16 w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <Link href="/" aria-label="VireonSpes Business Console">
+          <Link href="/" aria-label="VireonSpes biznes boshqaruvi">
             <VimiLogo />
           </Link>
           <div className="flex items-center gap-3">
             <Link href="/" className="text-sm font-medium text-muted-foreground hover:text-foreground">
-              Marketplace
+              Savdo maydoni
             </Link>
             <PlatformAccountMenu experience="business" />
           </div>

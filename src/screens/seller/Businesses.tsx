@@ -18,8 +18,8 @@ export default function Businesses() {
   return (
     <div className="animate-fade-in space-y-5">
       <PageHeader
-        title="My Businesses"
-        subtitle="Choose a business to open its dedicated workspace, or create a new business."
+        title="Bizneslarim"
+        subtitle="Boshqarish uchun biznesni tanlang yoki yangi biznes yarating."
         className=""
         action={
           <Link
@@ -28,7 +28,7 @@ export default function Businesses() {
             className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl bg-primary px-3 text-sm font-medium text-primary-foreground transition hover:bg-primary/90"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Create Business</span>
+            <span className="hidden sm:inline">Biznes yaratish</span>
           </Link>
         }
       />
@@ -40,8 +40,8 @@ export default function Businesses() {
       ) : businesses.length === 0 ? (
         <EmptyState
           icon={Store}
-          title="No businesses yet"
-          description="Create your first business to start managing its products, branches, and orders."
+          title="Hozircha biznesingiz yo‘q"
+          description="Mahsulotlar, filiallar va buyurtmalarni boshqarish uchun birinchi biznesingizni yarating."
           className=""
           action={
             <Link
@@ -49,7 +49,7 @@ export default function Businesses() {
               className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
-              Create Business
+              Biznes yaratish
             </Link>
           }
         />
@@ -61,14 +61,14 @@ export default function Businesses() {
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search businesses"
-            aria-label="Search businesses"
+            placeholder="Bizneslarni qidirish"
+            aria-label="Bizneslarni qidirish"
             className="h-10 w-full rounded-xl border border-border bg-card pl-9 pr-3 text-sm outline-none focus-visible:border-primary"
           />
         </label>
         {filteredBusinesses.length === 0 ? (
           <p className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
-            No businesses match your search.
+            Qidiruvingizga mos biznes topilmadi.
           </p>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -88,11 +88,11 @@ export default function Businesses() {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">{business.name}</span>
                     <span className="mt-1 block truncate text-sm text-muted-foreground">
-                      {business.category_name || "Uncategorized"}
+                      {business.category_name || "Kategoriyasiz"}
                     </span>
                     <span className={`mt-2 inline-flex items-center gap-1.5 text-xs font-medium ${business.is_active ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}`}>
                       <span className={`h-1.5 w-1.5 rounded-full ${business.is_active ? "bg-emerald-500" : "bg-muted-foreground"}`} aria-hidden="true" />
-                      {business.is_active ? "Active" : "Inactive"}
+                      {business.is_active ? "Faol" : "Nofaol"}
                     </span>
                   </span>
                 </div>
@@ -107,7 +107,7 @@ export default function Businesses() {
                     href={`/business/${business.id}`}
                     className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-3 text-sm font-medium text-primary-foreground transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   >
-                    Open Business
+                    Biznesni ochish
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 </div>

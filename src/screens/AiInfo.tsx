@@ -39,7 +39,7 @@ export default function AiInfo() {
     document.title = "VimiS haqida — AI uchun sayt ma’lumoti";
     description?.setAttribute(
       "content",
-      "VimiS — mahsulot va do‘konlarni kashf etish, biznes hamda buyurtmalarni boshqarish uchun marketplace platformasi.",
+      "VimiS — mahsulot va do‘konlarni kashf etish, biznes hamda buyurtmalarni boshqarish uchun savdo maydoni.",
     );
 
     return () => {
@@ -62,7 +62,7 @@ export default function AiInfo() {
             <p className="text-sm font-medium">Sayt haqida qisqacha ma’lumot</p>
           </div>
           <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-            VimiS — marketplace va biznes platformasi
+            VimiS — savdo va biznes platformasi
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-7 text-muted-foreground">
             VimiS foydalanuvchilarga mahsulot va do‘konlarni topishga, sotuvchilarga

@@ -280,40 +280,6 @@ export default function Store() {
                   </div>
                 )}
 
-                {selectedBranch && !catalogLoading && !catalogError && (
-                  <div className="flex items-center gap-2">
-                    {categories.length > 0 && (
-                      <Select value={category} onValueChange={setCategory}>
-                        <SelectTrigger className="h-10 flex-1 rounded-xl bg-secondary/70">
-                          <SelectValue placeholder="Kategoriya" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">Barchasi</SelectItem>
-                          {categories.map((c) => (
-                            <SelectItem key={c} value={c}>
-                              {c}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                    <Select value={sort} onValueChange={setSort}>
-                      <SelectTrigger className="h-10 flex-1 rounded-xl bg-secondary/70">
-                        <SelectValue placeholder="Saralash" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="relevance">Relevance</SelectItem>
-                        <SelectItem value="price_asc">
-                          Arzon → Qimmat
-                        </SelectItem>
-                        <SelectItem value="price_desc">
-                          Qimmat → Arzon
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                )}
-
                 <BottomSheet
                   open={sheetOpen}
                   onOpenChange={setSheetOpen}
@@ -334,6 +300,40 @@ export default function Store() {
             )}
           </div>
         </div>
+
+        {!inactive && selectedBranch && !catalogLoading && !catalogError && (
+          <div className="grid w-full gap-2">
+            {categories.length > 0 && (
+              <Select value={category} onValueChange={setCategory}>
+                <SelectTrigger className="h-10 w-full rounded-xl bg-secondary/70">
+                  <SelectValue placeholder="Kategoriya" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Barchasi</SelectItem>
+                  {categories.map((c) => (
+                    <SelectItem key={c} value={c}>
+                      {c}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+            <Select value={sort} onValueChange={setSort}>
+              <SelectTrigger aria-label="Mahsulotlarni saralash" className="h-10 w-full rounded-xl bg-secondary/70">
+                <SelectValue placeholder="Saralash" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="relevance">Mosligi bo‘yicha</SelectItem>
+                <SelectItem value="price_asc">
+                  Arzon → Qimmat
+                </SelectItem>
+                <SelectItem value="price_desc">
+                  Qimmat → Arzon
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        )}
 
         {selectedBranch && catalogError && <ErrorState title={catalogError} />}
         {selectedBranch && catalogLoading && <LoadingState />}

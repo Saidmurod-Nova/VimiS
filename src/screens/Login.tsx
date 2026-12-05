@@ -56,7 +56,7 @@ export default function Login() {
   return (
     <AuthLayout
       title="Hisobingizga kiring"
-      subtitle="Davom etish uchun email va parolingizni kiriting."
+      subtitle="Davom etish uchun elektron pochta manzilingiz va parolingizni kiriting."
       footer={
         <>
           Hisobingiz yo'qmi?{" "}
@@ -82,7 +82,7 @@ export default function Login() {
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="space-y-2">
-            <label htmlFor="email" className="text-sm font-semibold text-foreground">Email</label>
+            <label htmlFor="email" className="text-sm font-semibold text-foreground">Elektron pochta</label>
             <TextInput
               id="email"
               type="email"

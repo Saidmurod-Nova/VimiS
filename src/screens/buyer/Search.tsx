@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useEffect, useMemo, useState } from "react";
 import { useQueryParams } from '@/hooks/use-query-params';
 import { useRouter } from 'next/navigation';

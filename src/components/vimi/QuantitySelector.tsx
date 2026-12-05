@@ -9,6 +9,7 @@ export default function QuantitySelector({ value, onChange, min = 1, max = 99, s
       <button
         type="button"
         onClick={() => onChange(Math.max(min, value - 1))}
+        disabled={value <= min}
         aria-label="Kamaytirish"
         className={cn("inline-flex items-center justify-center rounded-full bg-background transition active:scale-95", dims)}
       >
@@ -18,6 +19,7 @@ export default function QuantitySelector({ value, onChange, min = 1, max = 99, s
       <button
         type="button"
         onClick={() => onChange(Math.min(max, value + 1))}
+        disabled={value >= max}
         aria-label="Ko'paytirish"
         className={cn("inline-flex items-center justify-center rounded-full bg-background transition active:scale-95", dims)}
       >

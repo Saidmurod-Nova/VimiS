@@ -264,13 +264,13 @@ export default function AppHeader({ isSeller, isSidebarOpen, onToggleSidebar, on
               {businesses.length > 0 && !isSeller && (
                 <DropdownMenuItem asChild>
                   <Link href="/business">
-                    <Store aria-hidden="true" />Business Console’ga o‘tish
+                    <Store aria-hidden="true" />Biznes boshqaruviga o‘tish
                   </Link>
                 </DropdownMenuItem>
               )}
               {isSeller && (
                 <DropdownMenuItem onSelect={() => router.push("/")}>
-                  <Store aria-hidden="true" />Marketplace’ga o‘tish
+                  <Store aria-hidden="true" />Savdo maydoniga o‘tish
                 </DropdownMenuItem>
               )}
               <DropdownMenuSeparator />

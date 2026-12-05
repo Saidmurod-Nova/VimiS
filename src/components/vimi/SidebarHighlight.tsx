@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-const rows = 'a[href], button[aria-pressed]';
+const rows = 'a[href]:not([data-sidebar-logo]), button[aria-pressed]';
 
 export default function SidebarHighlight() {
   const marker = useRef<HTMLSpanElement>(null);
@@ -13,7 +13,9 @@ export default function SidebarHighlight() {
     highlight.setAttribute('aria-hidden', 'true');
 
     function show(target: EventTarget | null) {
-      const row = target instanceof Element ? target.closest(rows) : null;
+      const row = target instanceof Element
+        ? target.closest('[data-category-row]') ?? target.closest(rows)
+        : null;
       if (!row || !panel?.contains(row) || highlight.parentElement === row) return;
       const previous = highlight.isConnected ? highlight.getBoundingClientRect() : null;
       highlight.getAnimations().forEach(animation => animation.cancel());
@@ -32,7 +34,10 @@ export default function SidebarHighlight() {
       if (selected) show(selected);
       else highlight.remove();
     }
-    const enter = (event: Event) => show(event.target);
+    const enter = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('[data-sidebar-logo]')) restore();
+      else show(event.target);
+    };
     const blur = (event: Event) => {
       if (!panel.contains((event as FocusEvent).relatedTarget as Node | null)) restore();
     };

@@ -168,7 +168,7 @@ export default function BusinessCreate() {
           <section aria-labelledby="business-step-basic" className="space-y-5">
             <div>
               <h2 id="business-step-basic" className="font-display text-lg font-semibold">Biznes haqida</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Marketplace’da ko‘rinadigan asosiy ma’lumotlar.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Savdo maydonida ko‘rinadigan asosiy ma’lumotlar.</p>
             </div>
             <div className="space-y-2">
               <label htmlFor="business-name" className="text-sm font-medium">Biznes nomi <span aria-hidden="true">*</span></label>

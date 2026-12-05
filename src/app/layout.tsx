@@ -1,9 +1,8 @@
-import Script from 'next/script';
 import Providers from './providers';
 import '@/index.css';
 
 export const metadata = {
-  title: 'VireonSpes — Marketplace & Business Platform',
+  title: 'VireonSpes — Savdo va biznes platformasi',
   description: 'VireonSpes — mahsulot va xizmatlarni kashf eting, biznesingizni yarating va boshqaring.',
   manifest: '/manifest.json',
   icons: { icon: '/Logo.png' },
@@ -30,7 +29,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&display=swap" rel="stylesheet" />
       </head>
       <body>
-        <Script src="https://telegram.org/js/telegram-web-app.js?62" strategy="beforeInteractive" />
         <Providers>{children}</Providers>
       </body>
     </html>

@@ -101,7 +101,7 @@ export default function PlatformAccountMenu({ experience }) {
             <DropdownMenuItem asChild>
               <Link href="/">
                 <ArrowLeftRight aria-hidden="true" />
-                Oddiy Marketplace
+                Xaridor rejimi
               </Link>
             </DropdownMenuItem>
           </>
@@ -171,7 +171,7 @@ export default function PlatformAccountMenu({ experience }) {
               <DropdownMenuItem asChild>
                 <Link href="/business">
                   <ArrowLeftRight aria-hidden="true" />
-                  Business Console’ga o‘tish
+                  Biznes boshqaruviga o‘tish
                 </Link>
               </DropdownMenuItem>
             )}

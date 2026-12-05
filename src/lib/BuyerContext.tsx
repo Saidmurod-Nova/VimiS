@@ -167,7 +167,7 @@ export function BuyerProvider({ children }) {
           .maybeSingle();
         if (lookup.error) throw lookup.error;
       }
-      if (!lookup.data) throw new Error('Store not found');
+      if (!lookup.data) throw new Error('Do‘kon topilmadi');
       const { data, error } = await supabase
         .from('saved_stores')
         .upsert(

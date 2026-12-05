@@ -25,7 +25,7 @@ export default function AuthLayout({ title, subtitle, footer = undefined, childr
           <div className="relative z-10 mx-auto w-full max-w-2xl">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#c8dfb2]">Mahalliy do‘konlar, bitta manzilda</p>
             <h2 className="max-w-xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl xl:text-5xl">Bozor yaqin. Kun yengil.</h2>
-            <p className="mt-4 max-w-md text-sm leading-6 text-white/75">Marketplace’dan xarid qiling yoki shu hisob orqali o‘z biznesingizni boshqaring.</p>
+            <p className="mt-4 max-w-md text-sm leading-6 text-white/75">Savdo maydonidan xarid qiling yoki shu hisob orqali o‘z biznesingizni boshqaring.</p>
           </div>
         </section>
 

@@ -170,7 +170,7 @@ export default function Home() {
     return (
       <div className="animate-fade-in space-y-4">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Biznes tanlang</h1>
-        <p className="text-sm text-muted-foreground">Dashboardni ko'rish uchun biznesni tanlang.</p>
+        <p className="text-sm text-muted-foreground">Boshqaruv panelini ko'rish uchun biznesni tanlang.</p>
       </div>
     );
   }
@@ -203,7 +203,7 @@ export default function Home() {
         <EmptyState icon={Store} title="Faol filial topilmadi" description="Biznes boshqaruvini davom ettirish uchun filial qo‘shing." action={<SecondaryButton className="h-10" onClick={() => router.push(`${businessPath}/branches/new`)}><Plus className="mr-2 h-4 w-4" />Filial qo‘shish</SecondaryButton>} />
       ) : error ? (
         <ErrorState
-          title="Dashboard yuklanmadi"
+          title="Boshqaruv paneli yuklanmadi"
           description={error.message || "Ma’lumotlarni yuklashda xatolik yuz berdi."}
           onRetry={fetchDashboard}
         />

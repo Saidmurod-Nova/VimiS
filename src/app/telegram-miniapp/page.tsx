@@ -1,6 +1,6 @@
-import TelegramMiniApp from '@/screens/TelegramMiniApp';
+import TelegramEntry from './TelegramEntry';
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ bot?: string | string[] }> }) {
   const { bot } = await searchParams;
-  return <TelegramMiniApp botType={bot === 'seller' ? 'seller' : 'buyer'} />;
+  return <TelegramEntry botType={bot === 'seller' ? 'seller' : 'buyer'} />;
 }

@@ -53,7 +53,7 @@ export default function SettingsTab({ business, onUpdated }) {
         <div className="space-y-2">
           <Label>Kam qoldi chegarasi (dona)</Label>
           <TextInput type="number" min="0" value={threshold} onChange={(e) => setThreshold(e.target.value)} />
-          <p className="text-xs text-muted-foreground">Zaxira shu chegaragacha kam bo‘lsa, dashboardda ogohlantirish ko‘rsatiladi.</p>
+          <p className="text-xs text-muted-foreground">Zaxira shu chegaragacha kam bo‘lsa, boshqaruv panelida ogohlantirish ko‘rsatiladi.</p>
         </div>
         <PrimaryButton type="submit" className="h-12 w-full" disabled={saving}>{saving ? "Saqlanmoqda..." : "Sozlamalarni saqlash"}</PrimaryButton>
       </form>

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Form from 'next/form';
 import { usePathname, useRouter } from 'next/navigation';
 import NavLink from '@/components/NavLink';
-import { Bell, Home, Menu, Search, ShoppingBag, ShoppingCart, Wrench } from "lucide-react";
+import { Bell, Home, LayoutGrid, Menu, Search, ShoppingBag, ShoppingCart, Wrench } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useCart } from "@/lib/CartContext";
 import { isSupabaseMode } from "@/lib/supabase";
@@ -16,6 +16,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 
 const navigation = [
   { to: "/", label: "Bosh sahifa", icon: Home, end: true },
+  { to: "/catalog", label: "Katalog", icon: LayoutGrid },
   { to: "/services", label: "Xizmatlar", icon: Wrench },
   { to: "/orders", label: "Buyurtmalarim", icon: ShoppingBag },
   { to: "/notifications", label: "Bildirishnomalar", icon: Bell },
@@ -80,6 +81,7 @@ export default function MarketplaceShell({ children }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const bottomNavigation = [
     { to: "/", label: "Bosh sahifa", icon: Home, end: true },
+    { to: "/catalog", label: "Katalog", icon: LayoutGrid },
     { to: "/search", label: "Qidiruv", icon: Search },
     { to: "/cart", label: "Savat", icon: ShoppingCart, badge: totalItems },
     { to: "/orders", label: "Buyurtmalar", icon: ShoppingBag },
@@ -98,11 +100,11 @@ export default function MarketplaceShell({ children }) {
           >
             <Menu className="h-4 w-4" />
           </button>
-          <Link href="/" aria-label="VireonSpes Marketplace" className="shrink-0">
+          <Link href="/" aria-label="VireonSpes savdo maydoni" className="shrink-0">
             <VimiLogo />
           </Link>
-          {pathname !== "/search" && (
-            <Form action="/search" role="search" aria-label="Marketplace qidiruvi"
+          {pathname !== "/search" && pathname !== "/catalog" && (
+            <Form action="/search" role="search" aria-label="Savdo maydonida qidirish"
               className="mx-auto flex h-10 min-w-0 max-w-xl flex-1 items-center rounded-full border border-border bg-background text-foreground focus-within:ring-2 focus-within:ring-ring">
               <input key={pathname} type="search" name="q" onFocus={event => openSearch(event.currentTarget.value)}
                 onChange={event => openSearch(event.currentTarget.value)} aria-label="Do‘kon yoki mahsulot qidiring" placeholder="Qidirish"
@@ -125,16 +127,16 @@ export default function MarketplaceShell({ children }) {
           className="liquid-aside flex w-[min(20rem,85vw)] flex-col gap-0 border-r p-0 sm:max-w-sm"
         >
           <SheetHeader className="border-b border-white/10 px-5 pb-5 pt-6 text-left">
-            <Link href="/" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 pr-8">
+            <Link data-sidebar-logo="" href="/" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 pr-8">
               <VimiLogo />
               <span className="h-9 w-px bg-border" aria-hidden="true" />
               <span className="min-w-0">
                 <SheetTitle className="text-sm font-semibold !text-foreground">VireonSpes</SheetTitle>
-                <SheetDescription className="mt-1 text-xs !text-foreground">Marketplace</SheetDescription>
+                <SheetDescription className="mt-1 text-xs !text-foreground">Savdo maydoni</SheetDescription>
               </span>
             </Link>
           </SheetHeader>
-          <nav aria-label="Marketplace yon menyusi" className="flex-1 space-y-1 overflow-y-auto p-4">
+          <nav aria-label="Savdo maydonining yon menyusi" className="flex-1 space-y-1 overflow-y-auto p-4">
             <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-wider text-foreground">Asosiy menyu</p>
             {navigation.map((item) => <NavigationLink key={item.to} item={item} drawer onClick={() => setMenuOpen(false)} />)}
             <NavLink
@@ -148,15 +150,15 @@ export default function MarketplaceShell({ children }) {
             </NavLink>
           </nav>
           <div className="border-t border-white/10 px-5 py-4">
-            <p className="text-xs text-foreground">VireonSpes Marketplace</p>
+            <p className="text-xs text-foreground">VireonSpes savdo maydoni</p>
           </div>
         <SidebarHighlight />
         </SheetContent>
       </Sheet>
-      <main className={cn("min-h-[calc(100vh-4rem)] w-full pb-24 lg:pb-10", !isHome && "mx-auto max-w-[1440px] px-4 pt-6 sm:px-6 lg:px-8 lg:pt-8")}>
+      <main className={cn("min-h-[calc(100vh-4rem)] w-full pb-[calc(5.5rem+max(env(safe-area-inset-bottom),12px))]", !isHome && "mx-auto max-w-[1440px] px-4 pt-6 sm:px-6 lg:px-8 lg:pt-8")}>
         {children}
       </main>
-      <nav aria-label="Marketplace pastki navigatsiyasi" className="fixed inset-x-0 bottom-0 z-20 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-2">
+      <nav aria-label="Savdo maydonining pastki menyusi" className="fixed inset-x-0 bottom-0 z-20 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-2">
         <div className="liquid-bottom-nav mx-auto flex max-w-xl items-stretch justify-around rounded-full px-2 py-1.5 text-sidebar-foreground">
           {bottomNavigation.map((item) => (
             <NavigationLink key={item.to} item={item} mobile />

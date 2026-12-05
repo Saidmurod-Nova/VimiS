@@ -42,7 +42,7 @@ export const marketplaceApi = createApi({
       async queryFn() {
         try {
           const [categories, products] = await Promise.all([listPublicCategories(), listProducts({ limit: 8 })]);
-          return { data: { categories: categories.filter(category => !category.parent_id), products } };
+          return { data: { categories, products } };
         } catch (error) { return queryError(error); }
       },
       providesTags: ['Catalog'],

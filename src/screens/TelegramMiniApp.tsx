@@ -1,4 +1,5 @@
 'use client';
+import CategoryIcon from "@/components/vimi/CategoryIcon";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
@@ -183,13 +184,15 @@ export default function TelegramMiniApp({ botType }) {
     }
   };
 
+  const unavailableInCart = data?.cart?.items?.some(item => !item.available || item.quantity > item.stock);
+
   const placeOrder = async () => {
     const cart = data?.cart;
     if (!cart?.cart || cart.items.length === 0) {
       setError("Savat bo'sh.");
       return;
     }
-    if (cart.items.some((item) => !item.available || item.quantity > item.stock)) {
+    if (unavailableInCart) {
       setError("Savatdagi ayrim mahsulotlar mavjud emas yoki qoldig'i yetarli emas.");
       return;
     }
@@ -293,7 +296,7 @@ export default function TelegramMiniApp({ botType }) {
                   {data.catalog.categories.map((category) => (
                     <button key={category.id} type="button" onClick={() => setCategoryId(category.id)}
                       className={`shrink-0 rounded-full px-3 py-2 text-xs font-semibold ${categoryId === category.id ? "bg-primary text-primary-foreground" : "bg-secondary"}`}>
-                      {category.icon ? `${category.icon} ` : ""}{category.name}
+                      <CategoryIcon icon={category.icon} /> {category.name}
                     </button>
                   ))}
                 </div>
@@ -306,6 +309,7 @@ export default function TelegramMiniApp({ botType }) {
                     const branches = product.branches || [];
                     const branchId = selectedBranches[product.id] || branches[0]?.branch_id || "";
                     const branch = branches.find((item) => item.branch_id === branchId) || branches[0];
+                    const unavailable = !branch || branch.available === false || branch.is_available === false || branch.stock <= 0;
                     const price = branch?.price ?? product.price;
                     return (
                       <article key={product.id} className="overflow-hidden rounded-2xl border border-border bg-card">
@@ -325,14 +329,14 @@ export default function TelegramMiniApp({ botType }) {
                               ))}
                             </select>
                           )}
-                          <button type="button" disabled={busy === `add-${product.id}`}
+                          <button type="button" disabled={unavailable || busy === `add-${product.id}`}
                             onClick={() => runAction(`add-${product.id}`, "add_to_cart", {
                               product_id: product.id,
                               branch_id: branch?.branch_id,
                               quantity: 1,
                             }, "Mahsulot savatga qo'shildi.")}
                             className="h-10 w-full rounded-xl bg-primary px-2 text-xs font-semibold text-primary-foreground disabled:opacity-50">
-                            {busy === `add-${product.id}` ? "Qo'shilmoqda..." : "Savatga qo'shish"}
+                            {unavailable ? "Mavjud emas" : busy === `add-${product.id}` ? "Qo'shilmoqda..." : "Savatga qo'shish"}
                           </button>
                         </div>
                       </article>
@@ -367,7 +371,7 @@ export default function TelegramMiniApp({ botType }) {
                               cart_action: "update", cart_item_id: item.cart_item_id, quantity: item.quantity - 1,
                             })} className="h-8 w-8 rounded-lg bg-secondary font-bold disabled:opacity-40">−</button>
                           <span className="min-w-5 text-center text-sm">{item.quantity}</span>
-                          <button type="button" aria-label="Miqdorni oshirish" disabled={busy === item.cart_item_id || item.quantity >= item.stock}
+                          <button type="button" aria-label="Miqdorni oshirish" disabled={busy === item.cart_item_id || !item.available || item.quantity >= item.stock}
                             onClick={() => runAction(item.cart_item_id, "update_cart", {
                               cart_action: "update", cart_item_id: item.cart_item_id, quantity: item.quantity + 1,
                             })} className="h-8 w-8 rounded-lg bg-secondary font-bold disabled:opacity-40">+</button>
@@ -413,7 +417,7 @@ export default function TelegramMiniApp({ botType }) {
                       <textarea value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={500} rows={2}
                         className="w-full rounded-xl border border-border bg-background p-3 text-sm" />
                     </label>
-                    <button type="button" disabled={busy === "checkout"} onClick={placeOrder}
+                    <button type="button" disabled={unavailableInCart || busy === "checkout"} onClick={placeOrder}
                       className="h-12 w-full rounded-xl bg-primary font-bold text-primary-foreground disabled:opacity-50">
                       {busy === "checkout" ? "Buyurtma yuborilmoqda..." : "Buyurtmani tasdiqlash"}
                     </button>

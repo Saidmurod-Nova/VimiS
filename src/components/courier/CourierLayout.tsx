@@ -45,7 +45,7 @@ export default function CourierLayout({ children }) {
         sidebarOpen ? "w-[252px] px-3" : "w-[76px] px-2"
       )}>
         <div className="flex h-[76px] items-center gap-3 border-b border-sidebar-border px-6">
-          <Link href="/"><img src="/vimis-logo.svg" alt="VimiS" className="h-7 w-auto" /></Link>
+          <Link data-sidebar-logo="" href="/"><img src="/vimis-logo.svg" alt="VimiS" className="h-7 w-auto" /></Link>
           {sidebarOpen && <><span className="h-6 w-px bg-border" /><span className="text-sm font-semibold">Kuryerlik</span></>}
         </div>
         <nav aria-label="Kuryer navigatsiyasi" className="flex-1 space-y-1 px-3 pt-5">
@@ -92,7 +92,7 @@ export default function CourierLayout({ children }) {
         </main>
       </div>
 
-      <nav aria-label="Courier mobil navigatsiyasi" className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-2 lg:hidden">
+      <nav aria-label="Kuryerning mobil menyusi" className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-2 lg:hidden">
         <div className="liquid-bottom-nav mx-auto flex max-w-xl items-stretch justify-around rounded-full px-2 py-1.5 text-sidebar-foreground">
           {navigation.map((item) => {
             const Icon = item.icon;

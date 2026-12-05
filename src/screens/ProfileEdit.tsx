@@ -68,9 +68,9 @@ export default function ProfileEdit() {
           <TextInput id="profile-phone" icon={Phone} type="tel" inputMode="tel" autoComplete="tel" placeholder="+998 90 123 45 67" value={phone} onChange={(e) => setPhone(formatUzbekPhone(e.target.value))} maxLength={17} required />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="profile-email">Email</Label>
+          <Label htmlFor="profile-email">Elektron pochta</Label>
           <TextInput id="profile-email" icon={Mail} value={user?.email || ""} readOnly disabled aria-describedby="profile-email-note" />
-          <p id="profile-email-note" className="text-xs text-muted-foreground">Email ushbu sahifada o‘zgartirilmaydi.</p>
+          <p id="profile-email-note" className="text-xs text-muted-foreground">Elektron pochta manzilini bu sahifada o‘zgartirib bo‘lmaydi.</p>
         </div>
         <PrimaryButton type="submit" className="h-12 w-full gap-2" disabled={saving}>
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}

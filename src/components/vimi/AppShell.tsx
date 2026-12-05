@@ -104,7 +104,7 @@ function ModeSwitcher({ isSeller, hasBusiness, onNavigate, compact = false }) {
           {isSeller ? "Xaridorga o‘tish" : hasBusiness ? "Biznes boshqaruvi" : "Biznes yaratish"}
         </span>
         <span className="block text-xs text-sidebar-foreground/60">
-          {isSeller ? "Marketplace tajribasiga qaytish" : hasBusiness ? "Ish maydoningizni ochish" : "Platformada biznes boshlash"}
+          {isSeller ? "Savdo maydoniga qaytish" : hasBusiness ? "Ish maydoningizni ochish" : "Platformada biznes boshlash"}
         </span>
       </span>
     </button>
@@ -132,7 +132,7 @@ export default function AppShell({ children }) {
       : []),
   ];
   const groups = [
-    { label: "Marketplace", items: marketplaceNav },
+    { label: "Savdo maydoni", items: marketplaceNav },
     { label: "Biznes", items: businessNav },
     { label: "Hisob", items: accountNav },
   ];
@@ -176,7 +176,7 @@ export default function AppShell({ children }) {
       >
         <div className="mb-6 flex items-center justify-between gap-3 px-2 py-2">
           <Link
-            href="/"
+            data-sidebar-logo="" href="/"
             className={cn("min-w-0", !isSidebarOpen && "lg:flex lg:w-11 lg:justify-center")}
             onClick={() => setIsMobileNavOpen(false)}
           >
@@ -184,7 +184,7 @@ export default function AppShell({ children }) {
               {!isSidebarOpen && <VimiLogo className="items-center" />}
               <span className={cn("min-w-0", !isSidebarOpen && "lg:hidden")}>
                 <span className="block truncate text-base font-semibold text-sidebar-foreground">VireonSpes</span>
-                <span className="block text-[11px] text-sidebar-foreground/60">Marketplace &amp; Business</span>
+                <span className="block text-[11px] text-sidebar-foreground/60">Savdo va biznes</span>
               </span>
             </span>
           </Link>

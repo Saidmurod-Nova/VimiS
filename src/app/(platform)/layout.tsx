@@ -1,5 +1,6 @@
 'use client';
 
+import { useSelectedLayoutSegment } from 'next/navigation';
 import { useAccountChannel } from '@/lib/useAccountChannel';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import { BusinessProvider } from '@/lib/BusinessContext';
@@ -11,7 +12,8 @@ import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 function Platform({ children }: { children: React.ReactNode }) {
   const { isLoadingAuth, isLoadingPublicSettings, authError, user } = useAuth();
   useAccountChannel(user?.id);
-  if (isLoadingAuth || isLoadingPublicSettings) {
+  const segment = useSelectedLayoutSegment();
+  if (segment !== "(marketplace)" && (isLoadingAuth || isLoadingPublicSettings)) {
     return (
       <div className="fixed inset-0 flex items-center justify-center" role="status" aria-label="Yuklanmoqda">
         <div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" />

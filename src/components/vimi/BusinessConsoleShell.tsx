@@ -133,14 +133,14 @@ export default function BusinessConsoleShell({ children }) {
         aria-label="Biznes ish maydoni navigatsiyasi"
       >
         <div className="flex items-center justify-between border-b border-white/10 px-2 pb-4">
-          <Link href="/" className={cn("min-w-0", !desktopSidebarOpen && "lg:hidden")} onClick={() => setSidebarOpen(false)}>
+          <Link data-sidebar-logo="" href="/" className={cn("min-w-0", !desktopSidebarOpen && "lg:hidden")} onClick={() => setSidebarOpen(false)}>
             <VimiLogo />
             <span className="mt-1 block text-[11px] text-sidebar-foreground/60">Biznes ish maydoni</span>
           </Link>
           <button
             type="button"
             className="inline-flex h-8 w-8 items-center justify-center rounded-md hover:bg-sidebar-accent lg:hidden"
-            aria-label="Close navigation"
+            aria-label="Menyuni yopish"
             onClick={() => setSidebarOpen(false)}
           >
             <X className="h-4 w-4" aria-hidden="true" />

@@ -80,7 +80,7 @@ export default function Orders() {
             className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-medium transition hover:bg-secondary"
           >
             <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-            Filterlar
+            Filtrlar
           </button>
         }
       />
@@ -106,7 +106,7 @@ export default function Orders() {
             ))}
           </section>
 
-          <BottomSheet open={filterOpen} onOpenChange={setFilterOpen} title="Buyurtmalar filterlari">
+          <BottomSheet open={filterOpen} onOpenChange={setFilterOpen} title="Buyurtmalar filtrlari">
             <div className="space-y-4">
               <label className="relative block">
                 <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />

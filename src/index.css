@@ -193,6 +193,7 @@
     box-shadow: 0 12px 40px rgb(0 0 0 / 0.38), inset 0 1px rgb(255 255 255 / 0.1);
   }
   .glass-nav::before {
+    border-radius: inherit;
     position: absolute;
     inset: 0;
     z-index: 0;
@@ -425,7 +426,7 @@
   border-color: transparent;
   transition: background-color 120ms ease, color 120ms ease;
 }
-:is(aside, .liquid-aside) :is(a, button[aria-pressed]):is(:hover, :focus-visible, [aria-current="page"], [aria-current="location"], [aria-pressed="true"]) {
+:is(aside, .liquid-aside) :is(a:not([data-sidebar-logo]), button[aria-pressed]):is(:hover, :focus-visible, [aria-current="page"], [aria-current="location"], [aria-pressed="true"]) {
   color: hsl(var(--accent-foreground));
   background-color: hsl(var(--accent));
 }
@@ -487,4 +488,25 @@
   position: fixed;
   inset-inline: 0;
   margin-top: 0;
+}
+
+[data-floating-menu] [data-category-row]:is(:hover, :focus-within) {
+  background: transparent;
+}
+
+@keyframes category-open {
+  from { height: 0; }
+  to { height: var(--radix-collapsible-content-height); }
+}
+@keyframes category-close {
+  from { height: var(--radix-collapsible-content-height); }
+  to { height: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .category-children[data-state="open"] { animation: category-open 220ms ease-out; }
+  .category-children[data-state="closed"] { animation: category-close 220ms ease-in-out; }
+}
+
+button:disabled {
+  cursor: not-allowed;
 }

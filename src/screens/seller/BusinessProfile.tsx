@@ -70,7 +70,7 @@ export default function BusinessProfile() {
 
   return (
     <div className="animate-fade-in space-y-6">
-      <PageHeader title="Business Settings" subtitle={business.name} backTo={`/business/${targetBusinessId}`} className="" action={<SecondaryButton className="h-10" onClick={() => router.push(`/business/${targetBusinessId}/branches/new`)}><Plus className="mr-1 h-4 w-4" />Filial</SecondaryButton>} />
+      <PageHeader title="Biznes sozlamalari" subtitle={business.name} backTo={`/business/${targetBusinessId}`} className="" action={<SecondaryButton className="h-10" onClick={() => router.push(`/business/${targetBusinessId}/branches/new`)}><Plus className="mr-1 h-4 w-4" />Filial</SecondaryButton>} />
       <BusinessCredentials businessId={targetBusinessId} />
       <BusinessHeader business={business} branchCount={branches.length} />
       <Tabs

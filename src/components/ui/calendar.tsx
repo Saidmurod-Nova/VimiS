@@ -1,5 +1,6 @@
 import * as React from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
+import { uz } from "date-fns/locale/uz"
 import { DayPicker } from "react-day-picker"
 
 import { cn } from "@/lib/utils"
@@ -13,6 +14,7 @@ function Calendar({
 }) {
   return (
     (<DayPicker
+      locale={uz}
       showOutsideDays={showOutsideDays}
       className={cn("p-3", className)}
       classNames={{

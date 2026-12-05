@@ -52,7 +52,7 @@ export default function ProductDetail() {
   const canAdd = item && item.available && selectedBranchId;
 
   const doAdd = async (forceNew) => {
-    if (!selectedBranchId || !item) return;
+    if (!canAdd || adding) return;
     setAdding(true);
     try {
       const res = await addItem(productId, selectedBranchId, 1, { forceNew });
@@ -67,6 +67,7 @@ export default function ProductDetail() {
   const onAdd = () => doAdd(false);
   const onConfirmConflict = async () => {
     setConflictOpen(false);
+    if (!canAdd || adding) return;
     setAdding(true);
     try {
       await addItem(productId, selectedBranchId, 1, { forceNew: true });
@@ -79,7 +80,7 @@ export default function ProductDetail() {
   };
 
   return (
-    <div className="workspace-page animate-fade-in space-y-5">
+    <div className="workspace-page animate-fade-in space-y-5 pb-14 lg:pb-0">
       <PageHeader title={product.name} backTo={branchId ? `/branch/${branchId}/products` : business ? `/store/${business.store_id}` : "/"} />
 
       <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card lg:grid lg:grid-cols-2">

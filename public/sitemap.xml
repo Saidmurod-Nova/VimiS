@@ -3,6 +3,8 @@
   <url>
     <loc>https://vimis.netlify.app/</loc>
   </url>
+  <url><loc>https://vimis.netlify.app/categories</loc></url>
+  <url><loc>https://vimis.netlify.app/catalog</loc></url>
   <url>
     <loc>https://vimis.netlify.app/ai-info</loc>
   </url>

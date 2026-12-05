@@ -1,3 +1,4 @@
+import CategoryIcon from "@/components/vimi/CategoryIcon";
 import SidebarHighlight from "@/components/vimi/SidebarHighlight";
 import { useAdminChannel } from "@/lib/useAdminChannel";
 import { useTableRevision } from "@/lib/liveTables";
@@ -160,7 +161,7 @@ export default function AdminDashboard() {
     return (
         <div className="min-h-screen bg-background text-foreground lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
             <aside className="border-b border-border bg-sidebar px-5 py-5 lg:sticky lg:top-0 lg:h-dvh lg:self-start lg:overflow-y-auto lg:border-b-0 lg:border-r lg:px-4 lg:py-7">
-                <Link href="/" className="flex flex-col items-start gap-1 rounded-lg px-2 py-1">
+                <Link data-sidebar-logo="" href="/" className="flex flex-col items-start gap-1 rounded-lg px-2 py-1">
                     <img src="/vimis-logo.svg" alt="VimiS" className="h-8 w-auto" />
                     <span className="text-xs text-muted-foreground">Boshqaruv paneli</span>
                 </Link>
@@ -308,7 +309,7 @@ export default function AdminDashboard() {
                             ) : categories.map((category) => (
                                 <div key={category.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-4 py-3 last:border-b-0">
                                     <div className="flex min-w-0 items-center gap-3">
-                                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-lg">{category.icon || "•"}</span>
+                                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-lg"><CategoryIcon icon={category.icon} /></span>
                                         <div className="min-w-0">
                                             <span className="block truncate text-sm font-medium">{category.name}</span>
                                             {category.parent_id && (

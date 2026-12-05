@@ -10,7 +10,7 @@ const Pagination = ({
 }) => (
   <nav
     role="navigation"
-    aria-label="pagination"
+    aria-label="Sahifalar"
     className={cn("mx-auto flex w-full justify-center", className)}
     {...props} />
 )
@@ -56,12 +56,12 @@ const PaginationPrevious = ({
   ...props
 }) => (
   <PaginationLink
-    aria-label="Go to previous page"
+    aria-label="Oldingi sahifaga o‘tish"
     size="default"
     className={cn("gap-1 pl-2.5", className)}
     {...props}>
     <ChevronLeft className="h-4 w-4" />
-    <span>Previous</span>
+    <span>Oldingi</span>
   </PaginationLink>
 )
 PaginationPrevious.displayName = "PaginationPrevious"
@@ -71,11 +71,11 @@ const PaginationNext = ({
   ...props
 }) => (
   <PaginationLink
-    aria-label="Go to next page"
+    aria-label="Keyingi sahifaga o‘tish"
     size="default"
     className={cn("gap-1 pr-2.5", className)}
     {...props}>
-    <span>Next</span>
+    <span>Keyingi</span>
     <ChevronRight className="h-4 w-4" />
   </PaginationLink>
 )
@@ -90,7 +90,7 @@ const PaginationEllipsis = ({
     className={cn("flex h-9 w-9 items-center justify-center", className)}
     {...props}>
     <MoreHorizontal className="h-4 w-4" />
-    <span className="sr-only">More pages</span>
+    <span className="sr-only">Boshqa sahifalar</span>
   </span>
 )
 PaginationEllipsis.displayName = "PaginationEllipsis"

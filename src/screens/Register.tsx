@@ -103,7 +103,7 @@ export default function Register() {
 
   if (showOtp) {
     return (
-      <AuthLayout title="Emailni tasdiqlang" subtitle={`Biz ${email} ga kod yubordik`}>
+      <AuthLayout title="Elektron pochtangizni tasdiqlang" subtitle={`Biz ${email} ga kod yubordik`}>
         {error && <div className="mb-4 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
         <div className="mb-6 flex justify-center">
           <InputOTP maxLength={6} value={otpCode} onChange={setOtpCode} autoFocus autoComplete="one-time-code">
@@ -197,7 +197,7 @@ export default function Register() {
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">Elektron pochta</Label>
           <TextInput
             id="email"
             type="email"

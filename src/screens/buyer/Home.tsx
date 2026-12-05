@@ -1,3 +1,6 @@
+'use client';
+
+import CategoryIcon from "@/components/vimi/CategoryIcon";
 import useEmblaCarousel from "embla-carousel-react";
 import React, { useState } from "react";
 import { useRouter } from 'next/navigation';
@@ -25,6 +28,7 @@ function SectionHeader({ title, action = null }) {
 
 export default function Home() {
   const { stores, loading, connectStore, removeSavedStore, selectedLocation } = useBuyer();
+  const [openCategory, setOpenCategory] = useState("");
   const [categoryViewport] = useEmblaCarousel({ dragFree: true, align: "start" });
   const router = useRouter();
   const { toast } = useToast();
@@ -71,7 +75,7 @@ export default function Home() {
       {highlights.isError && <ErrorState title="Mashhur mahsulotlarni yuklab bo‘lmadi" onRetry={() => highlights.refetch()} />}
       <header className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-medium text-primary">VireonSpes Marketplace</p>
+          <p className="text-sm font-medium text-primary">VireonSpes savdo maydoni</p>
           <h1 className="mt-1 max-w-3xl font-display text-2xl font-semibold tracking-tight sm:text-3xl">
             Mahalliy do‘konlar va mahsulotlarni kashf eting
           </h1>
@@ -159,13 +163,28 @@ export default function Home() {
           <SectionHeader title="Kategoriyalar" />
           <div ref={categoryViewport} className="overflow-hidden">
             <div className="flex touch-pan-y select-none gap-2 cursor-grab active:cursor-grabbing">
-            {categories.map((c) => (
-              <button key={c.id} type="button" onClick={() => router.push(`/search?q=${encodeURIComponent(c.name)}`)} className="shrink-0 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition hover:bg-secondary active:scale-95">
-                {c.icon ? `${c.icon} ` : ""}{c.name}
-              </button>
-            ))}
+              {categories.filter(category => !category.parent_id).map(category => {
+                const hasChildren = categories.some(child => child.parent_id === category.id);
+                const open = openCategory === category.id;
+                return <button key={category.id} type="button" aria-expanded={hasChildren ? open : undefined}
+                  onClick={() => hasChildren ? setOpenCategory(open ? "" : category.id) : router.push("/catalog?categoryId=" + encodeURIComponent(category.id))}
+                  className="flex shrink-0 items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium hover:bg-accent">
+                  <CategoryIcon icon={category.icon} />{category.name}
+                  {hasChildren && <ChevronRight aria-hidden="true" className={"size-4 transition-transform " + (open ? "rotate-90" : "")} />}
+                </button>;
+              })}
             </div>
           </div>
+          {openCategory && categories.some(child => child.parent_id === openCategory) && (
+            <div className="flex flex-wrap gap-2">
+              {[categories.find(category => category.id === openCategory), ...categories.filter(child => child.parent_id === openCategory)].map(category => category && (
+                <button key={category.id} type="button" onClick={() => router.push("/catalog?categoryId=" + encodeURIComponent(category.id))}
+                  className="flex items-center gap-2 rounded-lg bg-secondary px-3 py-2 text-sm hover:bg-accent">
+                  <CategoryIcon icon={category.icon} />{category.id === openCategory ? "Hammasini ko‘rish" : category.name}
+                </button>
+              ))}
+            </div>
+          )}
         </section>
       )}
 

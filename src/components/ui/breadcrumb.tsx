@@ -8,7 +8,7 @@ const Breadcrumb = React.forwardRef<
   React.ElementRef<"nav">,
   React.ComponentPropsWithoutRef<"nav">
 >(
-  ({ ...props }, ref) => <nav ref={ref} aria-label="breadcrumb" {...props} />
+  ({ ...props }, ref) => <nav ref={ref} aria-label="Sahifa yo‘li" {...props} />
 )
 Breadcrumb.displayName = "Breadcrumb"
 
@@ -91,7 +91,7 @@ const BreadcrumbEllipsis = ({
     className={cn("flex h-9 w-9 items-center justify-center", className)}
     {...props}>
     <MoreHorizontal className="h-4 w-4" />
-    <span className="sr-only">More</span>
+    <span className="sr-only">Yana</span>
   </span>
 )
 BreadcrumbEllipsis.displayName = "BreadcrumbElipssis"

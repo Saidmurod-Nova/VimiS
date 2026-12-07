@@ -35,17 +35,17 @@ export default function ProductCard({
           )}
         </div>
         <div className="p-3.5">
-          <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-medium text-foreground">{name}</h3>
+          <h3 className="line-clamp-2 text-sm font-medium text-foreground">{name}</h3>
           {description && (
-            <p className="mt-1.5 line-clamp-2 min-h-[2.5rem] text-xs leading-5 text-muted-foreground">{description}</p>
+            <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">{description}</p>
           )}
           {(storeName || location) && (
-            <div className="mt-2 space-y-1">
+            <div className="mt-1.5 space-y-1">
               {storeName && <p className="flex items-center gap-1.5 truncate text-xs text-muted-foreground"><Store className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /><span className="truncate">{storeName}</span></p>}
               {location && <p className="flex items-center gap-1.5 truncate text-xs text-muted-foreground"><MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /><span className="truncate">{location}</span></p>}
             </div>
           )}
-          <div className="mt-3 flex items-end justify-between gap-2 border-t border-border/70 pt-2.5">
+          <div className="mt-2.5 flex items-end justify-between gap-2 border-t border-border/70 pt-2">
             <Price value={price} size="sm" />
             {availability && <div className="shrink-0">{availability}</div>}
           </div>

@@ -52,7 +52,9 @@ export async function getPublicProductSeoData(productId) {
     .maybeSingle();
   throwLookupError('Public product SEO lookup failed', productError);
   if (!product) return null;
-  const business = product.businesses?.[0];
+  const business = Array.isArray(product.businesses)
+    ? product.businesses[0]
+    : product.businesses;
   if (!business) return null;
   return {
     id: product.id,

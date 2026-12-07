@@ -115,7 +115,7 @@ export default function MarketplaceShell({ children }) {
             </Form>
           )}
           <div className="ml-auto flex shrink-0 items-center gap-2">
-            {isSupabaseMode && <span className="hidden sm:inline-flex"><NotificationBell /></span>}
+            {isSupabaseMode && <NotificationBell />}
             <PlatformAccountMenu experience="marketplace" />
           </div>
         </div>
@@ -124,7 +124,7 @@ export default function MarketplaceShell({ children }) {
         <SheetContent
           side="left"
           overlayClassName="bg-black/45 backdrop-blur-[2px]"
-          className="liquid-aside flex w-[min(20rem,85vw)] flex-col gap-0 border-r p-0 sm:max-w-sm"
+          className="liquid-aside fixed inset-y-3 left-3 flex h-[calc(100%-1.5rem)] w-[min(20rem,calc(100vw-1.5rem))] flex-col gap-0 rounded-2xl border border-border/70 p-0 shadow-2xl lg:inset-y-0 lg:left-0 lg:h-full lg:w-[min(20rem,85vw)] lg:rounded-r-2xl lg:rounded-l-none lg:border-y-0 lg:border-l-0 lg:shadow-xl"
         >
           <SheetHeader className="border-b border-white/10 px-5 pb-5 pt-6 text-left">
             <Link data-sidebar-logo="" href="/" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 pr-8">

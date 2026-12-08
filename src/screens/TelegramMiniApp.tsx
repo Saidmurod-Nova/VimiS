@@ -1,5 +1,6 @@
 'use client';
 import CategoryIcon from "@/components/vimi/CategoryIcon";
+import HoldToDeleteButton from "@/components/vimi/HoldToDeleteButton";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
@@ -375,10 +376,14 @@ export default function TelegramMiniApp({ botType }) {
                             onClick={() => runAction(item.cart_item_id, "update_cart", {
                               cart_action: "update", cart_item_id: item.cart_item_id, quantity: item.quantity + 1,
                             })} className="h-8 w-8 rounded-lg bg-secondary font-bold disabled:opacity-40">+</button>
-                          <button type="button" disabled={busy === item.cart_item_id}
-                            onClick={() => runAction(item.cart_item_id, "update_cart", {
+                          <HoldToDeleteButton
+                            disabled={busy === item.cart_item_id}
+                            ariaLabel={`${item.name} mahsulotini savatdan o‘chirish uchun bosib ushlab turing`}
+                            className="ml-auto min-h-8 rounded-lg px-2 text-xs font-semibold"
+                            onConfirm={() => runAction(item.cart_item_id, "update_cart", {
                               cart_action: "remove", cart_item_id: item.cart_item_id,
-                            })} className="ml-auto px-2 text-xs font-semibold text-destructive">O'chirish</button>
+                            })}
+                          >O'chirish</HoldToDeleteButton>
                         </div>
                       </div>
                       <p className="shrink-0 text-right text-xs font-bold">{money(item.subtotal)}</p>

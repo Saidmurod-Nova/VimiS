@@ -27,3 +27,7 @@ Node.js 22+ bilan VS Code terminalida `npm ci`, `npm run typecheck`, `npm run li
 4. Karusel ommaviy `public-marketplace` Broadcast kanalidan, shaxsiy ma’lumotlar `account:<user-id>` yopiq kanalidan foydalanadi. Realtime sozlamalarida public kanallar yoqilgan bo‘lishi kerak. Shaxsiy kanalning o‘qish siyosatini migratsiya yaratadi.
 5. Chrome’da `localhost` yoki HTTPS orqali saytni oching. Manzil tugmasi bosilganda saytga Location ruxsatini bering. Registratsiyani o‘zingiz nazorat qiladigan email bilan tekshiring, xatdagi kodni kiriting, hisobdan chiqib email va parol bilan qayta kiring.
 6. Admin va kuryer panellaridagi **Biznesga shaxsiy kirish** bo‘limida biriktirilgan biznesni tanlang. Parol o‘rnatilgach boshqa Supabase sessiyasida biznesga kirish uchun shu login-parol kerak. Ochilgan biznesdan o‘zingizga biriktirilgan boshqa biznesga rekvizitlarni nusxalash mumkin. Har bir ochilgan sessiya 8 soat amal qiladi.
+
+## Ko‘cha va mahallani aniqlash
+
+GPS orqali hudud aniqlanganda ko‘cha yoki mahalla ma’lumoti OpenStreetMap Nominatim’dan olinadi; koordinata ushbu xizmatga yuboriladi va natija OSM xarita qamroviga bog‘liq bo‘lgani uchun doim ham mavjud bo‘lmasligi yoki taxminiy chiqishi mumkin. Nominatim ma’lumotlari ko‘rsatilgan joyda OpenStreetMap attribution’i beriladi. Ommaviy Nominatim xizmati butun ilova bo‘yicha soniyasiga ko‘pi bilan bitta so‘rovga ruxsat beradi; trafik oshsa, o‘z proxy/cache’ingiz yoki tijoriy geokodlash xizmatidan foydalaning.

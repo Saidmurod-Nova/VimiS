@@ -3,6 +3,7 @@ import { uploadVimiImage } from "@/lib/supabaseStorage";
 import { Image } from "@/components/ui/image";
 import { Upload, Loader2, Package, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import HoldToDeleteButton from "./HoldToDeleteButton";
 
 export default function ProductImageUpload({ value, onChange, className = undefined }) {
   const [loading, setLoading] = useState(false);
@@ -30,14 +31,14 @@ export default function ProductImageUpload({ value, onChange, className = undefi
         {value ? (
           <>
             <Image src={value} alt="Mahsulot rasmi" fittingType="fill" className="h-full w-full" />
-            <button
-              type="button"
-              onClick={() => onChange("")}
-              aria-label="Rasmni o'chirish"
-              className="absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-background/90 text-foreground shadow-sm transition active:scale-95"
+            <HoldToDeleteButton
+              onConfirm={() => onChange("")}
+              ariaLabel="Mahsulot rasmini o‘chirish uchun bosib ushlab turing"
+              iconOnly
+              className="absolute right-2 top-2 h-8 w-8 min-h-8 rounded-full bg-background/90 p-0 text-foreground shadow-sm hover:bg-background"
             >
               <X className="h-4 w-4" aria-hidden="true" />
-            </button>
+            </HoldToDeleteButton>
           </>
         ) : (
           <div className="flex h-full w-full items-center justify-center">

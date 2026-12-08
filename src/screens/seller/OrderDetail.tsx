@@ -75,100 +75,106 @@ export default function OrderDetail() {
     <div className="workspace-page animate-fade-in space-y-5">
       <PageHeader title={`Buyurtma #${order.order_number}`} subtitle={order.branch_name} backTo={ordersPath} />
 
-      {/* Status + timeline */}
-      <div className="rounded-2xl border border-border bg-card p-4">
-        <div className="flex items-center justify-between">
-          <OrderStatusBadge status={status} />
-          <span className="text-xs text-muted-foreground">{new Date(order.created_date).toLocaleString("ru-RU")}</span>
-        </div>
-        {cancelled ? (
-          <div className="mt-4 flex items-center gap-2 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">
-            <AlertCircle className="h-4 w-4" />Buyurtma bekor qilindi{order.cancellation_reason ? `: ${order.cancellation_reason}` : ""}
+      <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
+        {/* Status + timeline */}
+        <div className="rounded-2xl border border-border bg-card p-4 lg:col-span-2">
+          <div className="flex items-center justify-between">
+            <OrderStatusBadge status={status} />
+            <span className="text-xs text-muted-foreground">{new Date(order.created_date).toLocaleString("ru-RU")}</span>
           </div>
-        ) : (
-          <div className="mt-4 flex items-center justify-between">
-            {steps.map((s, i) => {
-              const done = stepIndex >= 0 && i <= stepIndex;
-              return (
-                <React.Fragment key={s.key}>
-                  <div className="flex flex-col items-center gap-1">
-                    <span className={`inline-flex h-8 w-8 items-center justify-center rounded-full ${done ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}>
-                      <s.icon className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <span className="text-[10px] text-muted-foreground">{s.label}</span>
-                  </div>
-                  {i < steps.length - 1 && <span className={`h-0.5 flex-1 ${i < stepIndex ? "bg-primary" : "bg-border"}`} />}
-                </React.Fragment>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* Buyer + delivery */}
-      <div className="rounded-2xl border border-border bg-card p-4 space-y-2 text-sm">
-        <div className="flex items-center gap-2"><span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-secondary"><Package className="h-3.5 w-3.5" /></span><span className="font-medium">{order.buyer_name_snapshot || "Xaridor"}</span></div>
-        {order.buyer_phone_snapshot && <div className="flex items-center gap-2 text-muted-foreground"><Phone className="h-3.5 w-3.5" />{order.buyer_phone_snapshot}</div>}
-        {order.delivery_address && <div className="flex items-start gap-2 text-muted-foreground"><MapPin className="mt-0.5 h-3.5 w-3.5" />{order.delivery_address}</div>}
-        {deliveryDirectionsUrl && (
-          <a
-            href={deliveryDirectionsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-10 w-full items-center justify-center rounded-xl bg-secondary px-4 text-sm font-medium text-secondary-foreground transition hover:bg-secondary/80"
-          >
-            <Navigation2 className="mr-1.5 h-4 w-4" />
-            Google Xaritalarda yo'nalish olish
-          </a>
-        )}
-        {order.delivery_address && !deliveryDirectionsUrl && (
-          <p className="text-xs text-muted-foreground">Buyurtmada manzil koordinatasi yo‘q, yo‘nalishni ochib bo‘lmadi.</p>
-        )}
-        {order.notes && <div className="rounded-xl bg-secondary p-2 text-xs text-muted-foreground">Izoh: {order.notes}</div>}
-      </div>
-
-      {courier && (
-        <section className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4 dark:border-indigo-900 dark:bg-indigo-950/20">
-          <div className="flex items-center gap-2">
-            <BadgeCheck className="h-4 w-4 text-indigo-700 dark:text-indigo-300" aria-hidden="true" />
-            <h2 className="text-sm font-semibold">Biriktirilgan kuryer</h2>
-          </div>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="font-medium">{courier.name}</p>
-              <p className="mt-1 font-mono text-xs text-muted-foreground">Kuryer kodi: {courier.courier_code}</p>
+          {cancelled ? (
+            <div className="mt-4 flex items-center gap-2 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">
+              <AlertCircle className="h-4 w-4" />Buyurtma bekor qilindi{order.cancellation_reason ? `: ${order.cancellation_reason}` : ""}
             </div>
-            {courier.phone && (
-              <a href={`tel:${courier.phone}`} className="inline-flex h-10 items-center gap-2 rounded-xl bg-white px-3 text-sm font-medium text-indigo-800 shadow-sm transition hover:bg-indigo-100 dark:bg-indigo-950 dark:text-indigo-200 dark:hover:bg-indigo-900">
-                <Phone className="h-4 w-4" aria-hidden="true" />{courier.phone}
+          ) : (
+            <div className="mt-4 flex items-center justify-between">
+              {steps.map((s, i) => {
+                const done = stepIndex >= 0 && i <= stepIndex;
+                return (
+                  <React.Fragment key={s.key}>
+                    <div className="flex flex-col items-center gap-1">
+                      <span className={`inline-flex h-8 w-8 items-center justify-center rounded-full ${done ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}>
+                        <s.icon className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <span className="text-[10px] text-muted-foreground">{s.label}</span>
+                    </div>
+                    {i < steps.length - 1 && <span className={`h-0.5 flex-1 ${i < stepIndex ? "bg-primary" : "bg-border"}`} />}
+                  </React.Fragment>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-5">
+          {/* Buyer + delivery */}
+          <div className="space-y-2 rounded-2xl border border-border bg-card p-4 text-sm">
+            <div className="flex items-center gap-2"><span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-secondary"><Package className="h-3.5 w-3.5" /></span><span className="font-medium">{order.buyer_name_snapshot || "Xaridor"}</span></div>
+            {order.buyer_phone_snapshot && <div className="flex items-center gap-2 text-muted-foreground"><Phone className="h-3.5 w-3.5" />{order.buyer_phone_snapshot}</div>}
+            {order.delivery_address && <div className="flex items-start gap-2 text-muted-foreground"><MapPin className="mt-0.5 h-3.5 w-3.5" />{order.delivery_address}</div>}
+            {deliveryDirectionsUrl && (
+              <a
+                href={deliveryDirectionsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-10 w-full items-center justify-center rounded-xl bg-secondary px-4 text-sm font-medium text-secondary-foreground transition hover:bg-secondary/80"
+              >
+                <Navigation2 className="mr-1.5 h-4 w-4" />
+                Google Xaritalarda yo'nalish olish
               </a>
             )}
+            {order.delivery_address && !deliveryDirectionsUrl && (
+              <p className="text-xs text-muted-foreground">Buyurtmada manzil koordinatasi yo‘q, yo‘nalishni ochib bo‘lmadi.</p>
+            )}
+            {order.notes && <div className="rounded-xl bg-secondary p-2 text-xs text-muted-foreground">Izoh: {order.notes}</div>}
           </div>
-        </section>
-      )}
 
-      {/* Items */}
-      <div className="space-y-2">
-        <h2 className="font-display text-base font-semibold tracking-tight">Mahsulotlar</h2>
-        {(items || []).map((it, i) => (
-          <div key={i} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3">
-            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-secondary">
-              {it.image_url ? <Image src={it.image_url} alt={it.product_name} fittingType="fill" className="h-full w-full" /> : <Package className="h-4 w-4 text-muted-foreground" />}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium text-foreground">{it.product_name}</span>
-              <span className="block text-xs text-muted-foreground">{formatSoM(it.unit_price)} so'm × {it.quantity}</span>
-            </span>
-            <span className="text-right text-sm font-semibold tabular-nums">{formatSoM(it.subtotal)} so'm</span>
+          {courier && (
+            <section className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4 dark:border-indigo-900 dark:bg-indigo-950/20">
+              <div className="flex items-center gap-2">
+                <BadgeCheck className="h-4 w-4 text-indigo-700 dark:text-indigo-300" aria-hidden="true" />
+                <h2 className="text-sm font-semibold">Biriktirilgan kuryer</h2>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="font-medium">{courier.name}</p>
+                  <p className="mt-1 font-mono text-xs text-muted-foreground">Kuryer kodi: {courier.courier_code}</p>
+                </div>
+                {courier.phone && (
+                  <a href={`tel:${courier.phone}`} className="inline-flex h-10 items-center gap-2 rounded-xl bg-white px-3 text-sm font-medium text-indigo-800 shadow-sm transition hover:bg-indigo-100 dark:bg-indigo-950 dark:text-indigo-200 dark:hover:bg-indigo-900">
+                    <Phone className="h-4 w-4" aria-hidden="true" />{courier.phone}
+                  </a>
+                )}
+              </div>
+            </section>
+          )}
+        </div>
+
+        <div className="space-y-5">
+          {/* Items */}
+          <div className="space-y-2">
+            <h2 className="font-display text-base font-semibold tracking-tight">Mahsulotlar</h2>
+            {(items || []).map((it, i) => (
+              <div key={i} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3">
+                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-secondary">
+                  {it.image_url ? <Image src={it.image_url} alt={it.product_name} fittingType="fill" className="h-full w-full" /> : <Package className="h-4 w-4 text-muted-foreground" />}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-foreground">{it.product_name}</span>
+                  <span className="block text-xs text-muted-foreground">{formatSoM(it.unit_price)} so'm × {it.quantity}</span>
+                </span>
+                <span className="text-right text-sm font-semibold tabular-nums">{formatSoM(it.subtotal)} so'm</span>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
 
-      {/* Totals */}
-      <div className="rounded-2xl border border-border bg-card p-4 space-y-1.5 text-sm">
-        <div className="flex justify-between text-muted-foreground"><span>Mahsulotlar</span><span className="tabular-nums">{formatSoM(order.subtotal)} so'm</span></div>
-        <div className="flex justify-between text-muted-foreground"><span>Yetkazib berish</span><span className="tabular-nums">{formatSoM(order.delivery_fee || 0)} so'm</span></div>
-        <div className="flex justify-between border-t border-border pt-2 text-base font-semibold"><span>Jami</span><Price value={order.total} /></div>
+          {/* Totals */}
+          <div className="space-y-1.5 rounded-2xl border border-border bg-card p-4 text-sm">
+            <div className="flex justify-between text-muted-foreground"><span>Mahsulotlar</span><span className="tabular-nums">{formatSoM(order.subtotal)} so'm</span></div>
+            <div className="flex justify-between text-muted-foreground"><span>Yetkazib berish</span><span className="tabular-nums">{formatSoM(order.delivery_fee || 0)} so'm</span></div>
+            <div className="flex justify-between border-t border-border pt-2 text-base font-semibold"><span>Jami</span><Price value={order.total} /></div>
+          </div>
+        </div>
       </div>
 
       {/* Actions */}

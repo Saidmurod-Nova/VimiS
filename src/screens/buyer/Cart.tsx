@@ -4,10 +4,10 @@ import { Trash2, ShoppingBag, Loader2, ArrowRight, Store as StoreIcon, MapPin } 
 import PageHeader from "@/components/vimi/PageHeader";
 import Price from "@/components/vimi/Price";
 import QuantitySelector from "@/components/vimi/QuantitySelector";
-import { PrimaryButton, GhostButton } from "@/components/vimi/VimiButton";
+import { PrimaryButton } from "@/components/vimi/VimiButton";
 import { Image } from "@/components/ui/image";
 import { EmptyState, ErrorState, LoadingState } from "@/components/vimi/States";
-import ConfirmDialog from "@/components/vimi/ConfirmDialog";
+import HoldToDeleteButton from "@/components/vimi/HoldToDeleteButton";
 import { useCart } from "@/lib/CartContext";
 import { useToast } from "@/components/ui/use-toast";
 
@@ -16,8 +16,6 @@ export default function Cart() {
   const { toast } = useToast();
   const { cart, items, business, branch, subtotal, totalItems, loading, error, refresh, updateQuantity, removeItem, clearCart } = useCart();
   const [updatingId, setUpdatingId] = useState(null);
-  const [removeId, setRemoveId] = useState(null);
-  const [clearOpen, setClearOpen] = useState(false);
   const [clearing, setClearing] = useState(false);
 
   const onQty = async (item, qty) => {
@@ -29,15 +27,13 @@ export default function Cart() {
     finally { setUpdatingId(null); }
   };
 
-  const onRemove = async () => {
-    if (!removeId) return;
-    const id = removeId; setRemoveId(null);
+  const onRemove = async (id) => {
     try { await removeItem(id); toast({ title: "Mahsulot o'chirildi" }); }
     catch (e) { toast({ title: e?.response?.data?.error || "O'chirib bo'lmadi", variant: "destructive" }); }
   };
 
   const onClear = async () => {
-    setClearOpen(false); setClearing(true);
+    setClearing(true);
     try { await clearCart(); toast({ title: "Savat tozalandi" }); }
     catch (e) { toast({ title: e?.response?.data?.error || "Tozalab bo'lmadi", variant: "destructive" }); }
     finally { setClearing(false); }
@@ -88,9 +84,14 @@ export default function Cart() {
                       ) : (
                         <span className="text-xs text-muted-foreground">Zaxira: {it.stock}</span>
                       )}
-                      <button type="button" onClick={() => setRemoveId(it.cart_item_id)} aria-label="O'chirish" className="inline-flex h-9 w-9 items-center justify-center rounded-full text-destructive transition hover:bg-destructive/5 active:scale-95">
+                      <HoldToDeleteButton
+                        onConfirm={() => onRemove(it.cart_item_id)}
+                        ariaLabel={`${it.name} mahsulotini savatdan o‘chirish uchun bosib ushlab turing`}
+                        iconOnly
+                        className="h-9 w-9"
+                      >
                         <Trash2 className="h-4 w-4" />
-                      </button>
+                      </HoldToDeleteButton>
                     </div>
                   </span>
                   <span className="shrink-0 text-right"><Price value={it.subtotal} size="sm" /></span>
@@ -104,17 +105,20 @@ export default function Cart() {
             </div>
 
             <div className="flex items-center justify-between gap-3 lg:col-start-2 lg:row-start-3">
-              <GhostButton type="button" onClick={() => setClearOpen(true)} disabled={clearing} className="h-12 flex-1 gap-2">
+              <HoldToDeleteButton
+                onConfirm={onClear}
+                ariaLabel="Savatdagi barcha mahsulotlarni o‘chirish uchun bosib ushlab turing"
+                disabled={clearing}
+                className="h-12 flex-1 bg-transparent text-destructive hover:bg-destructive/5"
+              >
                 {clearing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}Savatni tozalash
-              </GhostButton>
+              </HoldToDeleteButton>
               <PrimaryButton onClick={goCheckout} disabled={anyUnavailable} className="h-12 flex-[1.4] gap-2">
                 Checkout <ArrowRight className="h-4 w-4" />
               </PrimaryButton>
             </div>
           </div>
 
-          <ConfirmDialog open={clearOpen} onOpenChange={setClearOpen} title="Savatni tozalash" description="Savatdagi barcha mahsulotlar o'chiriladi." confirmText="Tozalash" destructive onConfirm={onClear} />
-          <ConfirmDialog open={!!removeId} onOpenChange={(o) => !o && setRemoveId(null)} title="Mahsulotni o'chirish" description="Bu mahsulot savatdan olinadi." confirmText="O'chirish" destructive onConfirm={onRemove} />
         </>
       )}
     </div>

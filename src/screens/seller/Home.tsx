@@ -186,6 +186,7 @@ export default function Home() {
       <PageHeader
         title="Umumiy ko‘rinish"
         subtitle={selectedBusiness.name}
+        backTo="/business"
         action={<SecondaryButton className="h-10 shrink-0" onClick={() => router.push(`${businessPath}/analytics`)}><BarChart3 className="mr-2 h-4 w-4" />Tahlillar</SecondaryButton>}
       />
       {/* Dashboard filters */}

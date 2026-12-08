@@ -10,7 +10,6 @@ import { PrimaryButton } from "@/components/vimi/VimiButton";
 import SavedStoreCard from "@/components/vimi/SavedStoreCard";
 import ProductCard from "@/components/vimi/ProductCard";
 import LocationSheet from "@/components/vimi/LocationSheet";
-import ConfirmDialog from "@/components/vimi/ConfirmDialog";
 import { EmptyState, ErrorState, LoadingState } from "@/components/vimi/States";
 import { useBuyer } from "@/lib/BuyerContext";
 import { useMarketplace } from "@/lib/useMarketplace";
@@ -35,7 +34,6 @@ export default function Home() {
   const [storeCode, setStoreCode] = useState("");
   const [connecting, setConnecting] = useState(false);
   const [locOpen, setLocOpen] = useState(false);
-  const [removeId, setRemoveId] = useState(null);
   const { catalog, highlights } = useMarketplace();
   const { categories = [], products = [] } = catalog.data || {};
   const catalogError = catalog.error?.message;
@@ -57,11 +55,9 @@ export default function Home() {
     }
   };
 
-  const confirmRemove = async () => {
-    if (!removeId) return;
-    try { await removeSavedStore(removeId); toast({ title: "Do'kon o'chirildi" }); }
-    catch { toast({ title: "O'chirib bo'lmadi" }); }
-    finally { setRemoveId(null); }
+  const onRemoveStore = async (id) => {
+    try { await removeSavedStore(id); toast({ title: "Do'kon o'chirildi" }); }
+    catch { toast({ title: "O'chirib bo'lmadi", variant: "destructive" }); }
   };
 
   const locLabel = selectedLocation?.city || selectedLocation?.region || "Joylashuv tanlang";
@@ -124,7 +120,7 @@ export default function Home() {
               <SectionHeader title="So'nggi tashriflar" />
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
                 {recentlyVisited.slice(0, 10).map((e) => (
-                  <SavedStoreCard key={e.saved.id} entry={e} onView={() => router.push(`/store/${e.business.store_id}`)} onRemove={setRemoveId} className="w-full" />
+                  <SavedStoreCard key={e.saved.id} entry={e} onView={() => router.push(`/store/${e.business.store_id}`)} onRemove={onRemoveStore} className="w-full" />
                 ))}
               </div>
             </section>
@@ -150,7 +146,7 @@ export default function Home() {
             ) : (
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
                 {stores.items.map((e) => (
-                  <SavedStoreCard key={e.saved.id} entry={e} onView={() => router.push(`/store/${e.business.store_id}`)} onRemove={setRemoveId} className="w-full" />
+                  <SavedStoreCard key={e.saved.id} entry={e} onView={() => router.push(`/store/${e.business.store_id}`)} onRemove={onRemoveStore} className="w-full" />
                 ))}
               </div>
             )}
@@ -204,15 +200,6 @@ export default function Home() {
       </section>
 
       <LocationSheet open={locOpen} onOpenChange={setLocOpen} />
-      <ConfirmDialog
-        open={!!removeId}
-        onOpenChange={(o) => !o && setRemoveId(null)}
-        title="Do'konni o'chirish"
-        description="Bu do'kon saqlanganlar ro'yxatidan o'chiriladi. Do'konning o'zi va buyurtmalariga ta'sir etmaydi."
-        confirmText="O'chirish"
-        destructive
-        onConfirm={confirmRemove}
-      />
       </div>
     </>
   );

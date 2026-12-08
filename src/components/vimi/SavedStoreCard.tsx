@@ -4,6 +4,7 @@ import { Store, MapPin, Copy, Trash2, Sparkles, ChevronRight } from "lucide-reac
 import { cn } from "@/lib/utils";
 import Badge from "./Badge";
 import FavoriteButton from "./FavoriteButton";
+import HoldToDeleteButton from "./HoldToDeleteButton";
 import { useToast } from "@/components/ui/use-toast";
 
 // Card for a saved store relationship. Shows public business info, a new-products
@@ -16,12 +17,6 @@ export default function SavedStoreCard({ entry, onView, onRemove = undefined, sh
     e.preventDefault();
     e.stopPropagation();
     navigator.clipboard?.writeText(business.store_id).then(() => toast({ title: "ID nusxalandi", description: business.store_id }));
-  };
-
-  const remove = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    onRemove?.(saved.id);
   };
 
   return (
@@ -69,9 +64,14 @@ export default function SavedStoreCard({ entry, onView, onRemove = undefined, sh
           <Copy className="h-3.5 w-3.5" />ID nusxalash
         </button>
         {showRemove && (
-          <button type="button" onClick={remove} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-destructive transition hover:bg-destructive/5">
+          <HoldToDeleteButton
+            onConfirm={() => onRemove?.(saved.id)}
+            ariaLabel={`${business.name} do‘konini saqlanganlardan o‘chirish uchun bosib ushlab turing`}
+            ariaDescription="Faqat saqlanganlar ro‘yxatidan olib tashlanadi; do‘kon va buyurtmalarga ta’sir qilmaydi. O‘chirish uchun bosib ushlab turing."
+            className="min-h-8 gap-1.5 rounded-lg bg-transparent px-2.5 py-1.5 text-xs font-medium text-destructive hover:bg-destructive/5 hover:text-destructive"
+          >
             <Trash2 className="h-3.5 w-3.5" />O'chirish
-          </button>
+          </HoldToDeleteButton>
         )}
       </div>
     </div>

@@ -102,6 +102,44 @@ export default function CourierDashboard() {
         }
       />
 
+      <section
+        hidden={setupRequired}
+        aria-labelledby="new-orders-heading"
+        className="space-y-3 rounded-2xl border-2 border-primary/25 bg-primary/[0.04] p-4 shadow-sm ring-1 ring-primary/10 sm:p-5"
+      >
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h2 id="new-orders-heading" className="font-display text-lg font-semibold">Yangi buyurtmalar</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Qabul qilish uchun yangi yetkazib berishlar.</p>
+          </div>
+          <span className="shrink-0 rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
+            {isOnline ? `${available.length} ta` : "Oflayn"}
+          </span>
+        </div>
+        {loading ? (
+          <div role="status" className="rounded-xl border border-border bg-card px-5 py-8 text-center text-sm text-muted-foreground">Buyurtmalar yuklanmoqda…</div>
+        ) : error ? (
+          <div role="alert" className="rounded-xl border border-destructive/20 bg-card px-5 py-8 text-center">
+            <p className="text-sm text-destructive">{error}</p>
+            <button type="button" className="mt-3 text-sm font-medium underline" onClick={refresh}>Qayta urinish</button>
+          </div>
+        ) : !isOnline ? (
+          <div className="rounded-xl border border-dashed border-border bg-card px-5 py-8 text-center">
+            <p className="font-medium">Kuryerlik rejimi o‘chirilgan</p>
+            <p className="mt-1 text-sm text-muted-foreground">Yangi takliflarni ko‘rish uchun kuryerlik rejimini yoqing.</p>
+          </div>
+        ) : available.length ? (
+          <div className="grid gap-3 lg:grid-cols-2">
+            {available.map((delivery) => <DeliveryCard key={delivery.id} delivery={delivery} />)}
+          </div>
+        ) : (
+          <div className="rounded-xl border border-dashed border-border bg-card px-5 py-8 text-center">
+            <PackageCheck className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" />
+            <p className="mt-3 text-sm text-muted-foreground">Hozircha yangi buyurtmalar yo‘q.</p>
+          </div>
+        )}
+      </section>
+
       <BusinessCredentials onChange={refresh} />
       {!setupRequired && (
         <section aria-label="Buyurtmalar holati" className="no-scrollbar flex gap-2 overflow-x-auto">
@@ -246,35 +284,6 @@ export default function CourierDashboard() {
           </Button>
         </section>
       )}
-
-      <section hidden={setupRequired} className="space-y-3">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="font-display text-lg font-semibold">Yangi buyurtmalar</h2>
-          <span className="text-sm text-muted-foreground">{isOnline ? `${available.length} ta` : "Oflayn"}</span>
-        </div>
-        {loading ? (
-          <div role="status" className="rounded-2xl border border-border bg-card px-5 py-8 text-center text-sm text-muted-foreground">Buyurtmalar yuklanmoqda…</div>
-        ) : error ? (
-          <div role="alert" className="rounded-2xl border border-destructive/20 bg-card px-5 py-8 text-center">
-            <p className="text-sm text-destructive">{error}</p>
-            <button type="button" className="mt-3 text-sm font-medium underline" onClick={refresh}>Qayta urinish</button>
-          </div>
-        ) : !isOnline ? (
-          <div className="rounded-2xl border border-dashed border-border bg-card px-5 py-8 text-center">
-            <p className="font-medium">Kuryerlik rejimi o‘chirilgan</p>
-            <p className="mt-1 text-sm text-muted-foreground">Yangi takliflarni ko‘rish uchun kuryerlik rejimini yoqing.</p>
-          </div>
-        ) : available.length ? (
-          <div className="grid gap-3 lg:grid-cols-2">
-            {available.map((delivery) => <DeliveryCard key={delivery.id} delivery={delivery} />)}
-          </div>
-        ) : (
-          <div className="rounded-2xl border border-dashed border-border bg-card px-5 py-10 text-center">
-            <PackageCheck className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" />
-            <p className="mt-3 text-sm text-muted-foreground">Hozircha yangi buyurtmalar yo‘q.</p>
-          </div>
-        )}
-      </section>
 
       {!setupRequired && active.length > 0 && (
         <section className="space-y-3">

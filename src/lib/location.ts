@@ -12,6 +12,7 @@ export function haversineKm(a: Coordinates, b: Coordinates) {
 
 type Coordinates = { lat: number; lng: number };
 type GeoArea = { id: string; name: string; type: string; parent_id: string | null };
+type AddressDetails = { street: string; mahalla: string };
 
 const regionAliases = {
   "xorazm": "Xorazm viloyati",
@@ -78,6 +79,19 @@ async function reverseGeocode(coords: Coordinates) {
   return response.json();
 }
 
+async function reverseGeocodeAddress(coords: Coordinates): Promise<AddressDetails> {
+  const params = new URLSearchParams({
+    lat: String(coords.lat),
+    lon: String(coords.lng),
+  });
+  const response = await fetch(`/api/reverse-geocode?${params.toString()}`, {
+    headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok) throw new Error(`Ko‘cha yoki mahallani aniqlab bo‘lmadi: ${response.status}`);
+  return response.json();
+}
+
 async function findGeoArea(countryName: string, regionName: string, cityName: string) {
   const countries = await loadGeoAreas({ type: "country" });
   const country = countries.find((item) => normalizeName(item.name) === normalizeName(countryName)) || (["uz", "uzbekistan", "ozbekiston"].includes(normalizeName(countryName)) ? countries.find(item => ["uzbekistan", "ozbekiston"].includes(normalizeName(item.name))) : null);
@@ -114,6 +128,17 @@ async function findGeoArea(countryName: string, regionName: string, cityName: st
 // Reverse geocodes the coordinates through BigDataCloud, then maps the result
 // to the application's geo area hierarchy, keeping the GPS point when no address matches.
 export async function detectNearestLocation(coords: Coordinates) {
+  const addressDetailsPromise = queryClientInstance.fetchQuery({
+    queryKey: ["osm_reverse_address", Number(coords.lat.toFixed(5)), Number(coords.lng.toFixed(5))],
+    staleTime: 24 * 60 * 60 * 1000,
+    gcTime: 24 * 60 * 60 * 1000,
+    retry: false,
+    queryFn: () => reverseGeocodeAddress(coords),
+  }).catch((error) => {
+    console.warn("Ko‘cha yoki mahallani aniqlab bo‘lmadi.", error);
+    return { street: "", mahalla: "" };
+  });
+
   try {
     const geocoded = await reverseGeocode(coords);
     const regionName = geocoded.principalSubdivision
@@ -127,12 +152,18 @@ export async function detectNearestLocation(coords: Coordinates) {
     const area = await findGeoArea(geocoded.countryCode === "UZ" ? "uz" : countryName, regionName, cityName)
       .catch(() => null);
     if (regionName || cityName) {
+      const addressDetails = await addressDetailsPromise;
       return {
         address: geocoded.address || "",
         country: area?.country || countryName,
         region: area?.region || regionName,
         city: area?.city || cityName,
+<<<<<<< HEAD
         district: area && "district" in area ? area.district : "",
+=======
+        district: area?.city || cityName,
+        ...addressDetails,
+>>>>>>> ce7b3f374a1a6e8998a20977358d825e345e1b63
         geo_area_id: area?.geo_area_id || null,
         latitude: coords.lat,
         longitude: coords.lng,
@@ -142,7 +173,35 @@ export async function detectNearestLocation(coords: Coordinates) {
     console.error("Joylashuv API xatosi.", error);
   }
 
+<<<<<<< HEAD
   return {latitude:coords.lat, longitude:coords.lng, geo_area_id:null, address:"", country:"", region:"", city:"", district:""};
+=======
+  let branches;
+  const { data, error } = await requireSupabase().from("branches").select("*").eq("is_active", true).limit(200);
+  if (error) throw new Error(error.message || "Filiallarni yuklab bo‘lmadi.");
+  branches = data;
+  let best = null;
+  let bestD = Infinity;
+  for (const b of (branches || [])) {
+    const lat = Number(b.latitude);
+    const lng = Number(b.longitude);
+    if (b.latitude == null || b.longitude == null || String(b.latitude).trim() === "" || String(b.longitude).trim() === "" || !Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) continue;
+    const d = haversineKm(coords, { lat, lng });
+    if (d < bestD) { bestD = d; best = b; }
+  }
+  if (!best) return null;
+  const addressDetails = await addressDetailsPromise;
+  return {
+    latitude: coords.lat,
+    longitude: coords.lng,
+    geo_area_id: best.geo_area_id || null,
+    country: best.country || "",
+    region: best.region || "",
+    city: best.city || "",
+    district: best.district || "",
+    ...addressDetails,
+  };
+>>>>>>> ce7b3f374a1a6e8998a20977358d825e345e1b63
 }
 
 function geolocationError(error: GeolocationPositionError) {

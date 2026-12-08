@@ -61,6 +61,24 @@ export async function updateOrderStatusSupabase({
   return data;
 }
 
+export async function updateOrderDeliveryAddressSupabase({ orderId, addressId }) {
+  if (!orderId || !addressId) throw new Error('Buyurtma va manzil majburiy.');
+
+  const client = requireSupabase();
+  const { data: { user }, error: userError } = await client.auth.getUser();
+  if (userError || !user) {
+    throw new Error('Buyurtma manzilini o‘zgartirish uchun hisobingizga kiring.');
+  }
+
+  const { data, error } = await client.rpc('vimi_buyer_update_order_delivery_address', {
+    p_order_id: String(orderId),
+    p_address_id: String(addressId),
+  });
+  if (error) throw new Error(error.message || 'Yetkazib berish manzilini o‘zgartirib bo‘lmadi.');
+  if (!data?.ok) throw new Error('Yetkazib berish manzili o‘zgargani tasdiqlanmadi.');
+  return data;
+}
+
 export async function listBuyerOrders(userId: string) {
   const { data, error } = await requireSupabase().from('orders')
     .select('id,order_number,status,archived_at,total,subtotal,delivery_fee,item_count,business_name,branch_name,delivery_address,payment_method,created_at')

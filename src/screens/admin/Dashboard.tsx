@@ -12,6 +12,7 @@ import DataManager from "@/screens/admin/DataManager";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
+import HoldToDeleteButton from "@/components/vimi/HoldToDeleteButton";
 
 const EMPTY_CATEGORY = { name: "", icon: "", parentId: "", sortOrder: 0 };
 
@@ -109,7 +110,6 @@ export default function AdminDashboard() {
 
     /** @param {any} category */
     const removeCategory = async (category) => {
-        if (!window.confirm(`“${category.name}” kategoriyasini o‘chirasizmi?`)) return;
         try {
             await deleteAdminCategory(category.id);
             setCategories((current) => current.filter((item) => item.id !== category.id));
@@ -321,7 +321,13 @@ export default function AdminDashboard() {
                                     </div>
                                     <div className="flex gap-1">
                                         <Button type="button" variant="ghost" size="icon" aria-label={`${category.name} tahrirlash`} onClick={() => beginEdit(category)}><Pencil /></Button>
-                                        <Button type="button" variant="ghost" size="icon" aria-label={`${category.name} o‘chirish`} onClick={() => removeCategory(category)} className="text-destructive hover:text-destructive"><Trash2 /></Button>
+                                        <HoldToDeleteButton
+                                            onConfirm={() => removeCategory(category)}
+                                            ariaLabel={`${category.name} kategoriyasini o‘chirish uchun bosib ushlab turing`}
+                                            iconOnly
+                                        >
+                                            <Trash2 className="h-4 w-4" aria-hidden="true" />
+                                        </HoldToDeleteButton>
                                     </div>
                                 </div>
                             ))}

@@ -7,6 +7,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { Plus, Pencil, Trash2, Tag, Loader2, Check } from "lucide-react";
 import PageHeader from "@/components/vimi/PageHeader";
 import { PrimaryButton, IconButton } from "@/components/vimi/VimiButton";
+import HoldToDeleteButton from "@/components/vimi/HoldToDeleteButton";
 import { TextInput } from "@/components/vimi/VimiInput";
 import { LoadingState, EmptyState, ErrorState } from "@/components/vimi/States";
 
@@ -126,7 +127,13 @@ export default function Categories() {
                       <p className="text-xs text-muted-foreground">{count} mahsulot</p>
                     </div>
                     <IconButton icon={Pencil} label="Tahrirlash" onClick={() => { setEditingId(c.id); setEditName(c.name); }} />
-                    <IconButton icon={Trash2} label="O'chirish" onClick={() => remove(c)} />
+                    <HoldToDeleteButton
+                      onConfirm={() => remove(c)}
+                      ariaLabel={`${c.name} kategoriyasini o‘chirish uchun bosib ushlab turing`}
+                      iconOnly
+                    >
+                      <Trash2 className="h-5 w-5" aria-hidden="true" />
+                    </HoldToDeleteButton>
                   </>
                 )}
               </div>

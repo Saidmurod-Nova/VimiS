@@ -16,6 +16,13 @@ export default function LocationSheet({ open, onOpenChange }) {
   const [detecting, setDetecting] = useState(false);
   const [detectError, setDetectError] = useState("");
   const [detectedLocation, setDetectedLocation] = useState(null);
+  const selectedAddress = [
+    selectedLocation?.street,
+    selectedLocation?.mahalla,
+    selectedLocation?.district,
+    selectedLocation?.city,
+    selectedLocation?.region,
+  ].filter(Boolean);
 
   useEffect(() => {
     if (!open) setDetectedLocation(null);
@@ -34,7 +41,14 @@ export default function LocationSheet({ open, onOpenChange }) {
       }
       setDetectedLocation(loc);
       await setLocation(loc);
+<<<<<<< HEAD
       toast({ title: loc.city || loc.address ? "Joylashuv aniqlandi" : "Koordinatalar saqlandi. Ko‘cha aniqlanmadi.", description: [loc.address, loc.city, loc.region].filter(Boolean).join(", ") });
+=======
+      toast({
+        title: "Joylashuv aniqlandi",
+        description: [...new Set([loc.street, loc.mahalla, loc.district, loc.city, loc.region].filter(Boolean))].join(", "),
+      });
+>>>>>>> ce7b3f374a1a6e8998a20977358d825e345e1b63
     } catch (e) {
       setDetectError(e?.message || "Joylashuvni aniqlab bo‘lmadi. Hududni qo‘lda tanlang.");
     } finally {
@@ -55,7 +69,24 @@ export default function LocationSheet({ open, onOpenChange }) {
           {detecting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <LocateFixed className="mr-2 h-4 w-4" />}
           {detecting ? "Joylashuv aniqlanmoqda..." : "Joriy joylashuvni aniqlash"}
         </PrimaryButton>
+<<<<<<< HEAD
         {detectedLocation?.address && <p>{detectedLocation.address} · <a href="https://www.geoapify.com/">Geoapify</a> / © OpenStreetMap</p>}
+=======
+        {selectedAddress.length > 0 && (
+          <div className="rounded-xl border border-border bg-card px-4 py-3">
+            <p className="text-sm font-medium text-foreground">{[...new Set(selectedAddress)].join(", ")}</p>
+            {(selectedLocation?.street || selectedLocation?.mahalla) && (
+              <p className="mt-1 text-xs text-muted-foreground">
+                Ko‘cha yoki mahalla ma’lumoti{" "}
+                <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline">
+                  © OpenStreetMap contributors
+                </a>
+                {" "}xarita ma’lumotlariga asoslanadi.
+              </p>
+            )}
+          </div>
+        )}
+>>>>>>> ce7b3f374a1a6e8998a20977358d825e345e1b63
         {detectError && (
           <div role="alert" className="rounded-xl border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive">
             {detectError}

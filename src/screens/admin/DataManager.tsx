@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { isSupabaseMode, requireSupabase } from "@/lib/supabase";
 import { Plus, RefreshCw, Search, Trash2, Pencil, X, Filter, Layers3 } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
+import HoldToDeleteButton from "@/components/vimi/HoldToDeleteButton";
 
 type DataField = { key: string; label: string; type: string; options?: string[]; reference?: string; required?: boolean; defaultValue?: string | number | boolean };
 type DataTable = { key: string; entity?: string; label: string; title: string; search: string; supabaseOnly?: boolean; readOnly?: boolean; fields: DataField[] };
@@ -295,7 +296,6 @@ export default function DataManager() {
 
   const removeRow = async (row) => {
     const id = String(rowId(table, row));
-    if (!window.confirm(`Ushbu yozuvni o‘chirmoqchimisiz? Bog‘langan yozuvlar ham o‘chishi mumkin.`)) return;
     setDeleteId(id);
     try {
       const key = table.key === "courier_profiles" ? "user_id" : "id";
@@ -422,7 +422,15 @@ export default function DataManager() {
                         <td className="px-4 py-2 text-right">
                           {!table.readOnly && <div className="inline-flex gap-1">
                             <Button type="button" variant="ghost" size="icon" aria-label="Tahrirlash" onClick={() => openForm(row)}><Pencil /></Button>
-                            <Button type="button" variant="ghost" size="icon" aria-label="O‘chirish" disabled={deleteId === String(rowId(table, row))} onClick={() => removeRow(row)} className="text-destructive hover:text-destructive"><Trash2 /></Button>
+                            <HoldToDeleteButton
+                              onConfirm={() => removeRow(row)}
+                              ariaLabel={`${row[table.title] || rowId(table, row)} yozuvini o‘chirish uchun bosib ushlab turing`}
+                              ariaDescription="Bog‘langan yozuvlar ham o‘chishi mumkin. O‘chirish uchun bosib ushlab turing."
+                              disabled={deleteId === String(rowId(table, row))}
+                              iconOnly
+                            >
+                              <Trash2 className="h-4 w-4" aria-hidden="true" />
+                            </HoldToDeleteButton>
                           </div>}
                         </td>
                       </tr>

@@ -2,15 +2,16 @@ import { useAuth } from "@/lib/AuthContext";
 import { accountApi } from "@/lib/accountApi";
 import React, { useState } from "react";
 import { useRouter, useParams } from 'next/navigation';
-import { AlertCircle, CheckCircle2, Clock, ExternalLink, MapPin, Package, ShoppingBag, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, Clock, ExternalLink, Loader2, MapPin, Package, Pencil, ShoppingBag, X } from "lucide-react";
 
-import { updateOrderStatusSupabase } from "@/lib/supabaseOrders";
+import { updateOrderDeliveryAddressSupabase, updateOrderStatusSupabase } from "@/lib/supabaseOrders";
 import PageHeader from "@/components/vimi/PageHeader";
 import OrderStatusBadge from "@/components/vimi/OrderStatusBadge";
 import Price from "@/components/vimi/Price";
 import { Image } from "@/components/ui/image";
 import { EmptyState, ErrorState, LoadingState } from "@/components/vimi/States";
 import { PrimaryButton, SecondaryButton } from "@/components/vimi/VimiButton";
+import BottomSheet from "@/components/vimi/BottomSheet";
 import { useToast } from "@/components/ui/use-toast";
 import { formatSoM } from "@/lib/inventory";
 import { coordinatesNavigationUrl } from "@/lib/maps";
@@ -33,6 +34,12 @@ export default function BuyerOrderDetail() {
   const error = query.isError && "Buyurtma yuklanmadi.";
   const load = query.refetch;
   const loading = query.isLoading;
+  const [locationOpen, setLocationOpen] = useState(false);
+  const [selectedAddressId, setSelectedAddressId] = useState("");
+  const [savingAddress, setSavingAddress] = useState(false);
+  const addressesQuery = accountApi.useAddressesQuery(user?.id || "", {
+    skip: !user?.id || !locationOpen,
+  });
   const [acting, setActing] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
 
@@ -59,10 +66,28 @@ export default function BuyerOrderDetail() {
   const statusIndex = STEPS.findIndex((step) => step.key === order.status);
   const cancelled = order.status === "cancelled";
   const canCancel = order.status === "pending" || order.status === "accepted";
+  const canChangeDeliveryAddress = ["pending", "accepted", "preparing"].includes(order.status);
   const deliveryMapUrl = coordinatesNavigationUrl({
     latitude: order.delivery_latitude,
     longitude: order.delivery_longitude,
   });
+  const addresses = addressesQuery.currentData || [];
+  const selectedAddress = addresses.find((address) => String(address.id) === selectedAddressId);
+
+  const changeDeliveryAddress = async () => {
+    if (!selectedAddress || savingAddress) return;
+    setSavingAddress(true);
+    try {
+      await updateOrderDeliveryAddressSupabase({ orderId: id, addressId: selectedAddress.id });
+      toast({ title: "Yetkazib berish manzili yangilandi" });
+      setLocationOpen(false);
+      await load();
+    } catch (e) {
+      toast({ title: e?.message || "Manzilni o‘zgartirib bo‘lmadi", variant: "destructive" });
+    } finally {
+      setSavingAddress(false);
+    }
+  };
 
   return (
     <div className="workspace-page animate-fade-in space-y-5">
@@ -110,9 +135,20 @@ export default function BuyerOrderDetail() {
         <div className="flex justify-between text-muted-foreground"><span>Mahsulotlar</span><span>{formatSoM(order.subtotal)} so'm</span></div>
         <div className="flex justify-between text-muted-foreground"><span>Yetkazib berish</span><span>{formatSoM(order.delivery_fee || 0)} so'm</span></div>
         <div className="flex justify-between border-t border-border pt-3 text-base font-semibold"><span>Jami</span><Price value={order.total} /></div>
-        {order.delivery_address && <div className="border-t border-border pt-3">
+        {(order.delivery_address || canChangeDeliveryAddress) && <div className="border-t border-border pt-3">
           <p className="text-xs text-muted-foreground">Yetkazib berish manzili</p>
-          <p className="mt-1">{order.delivery_address}</p>
+          {order.delivery_address && <p className="mt-1">{order.delivery_address}</p>}
+          {canChangeDeliveryAddress && <SecondaryButton
+            type="button"
+            className="mt-3 h-10 w-full gap-2"
+            onClick={() => {
+              setSelectedAddressId("");
+              setLocationOpen(true);
+            }}
+          >
+            <Pencil className="h-4 w-4" aria-hidden="true" />
+            Manzilni o‘zgartirish
+          </SecondaryButton>}
           {deliveryMapUrl && <a
             href={deliveryMapUrl}
             target="_blank"
@@ -137,6 +173,64 @@ export default function BuyerOrderDetail() {
           </div>
         </div> : <SecondaryButton className="h-11 w-full text-destructive" onClick={() => setConfirmCancel(true)}>Buyurtmani bekor qilish</SecondaryButton>}
       </div>}
+
+      <BottomSheet open={locationOpen} onOpenChange={setLocationOpen} title="Yetkazib berish manzilini tanlang">
+        <div className="space-y-3">
+          {addressesQuery.isLoading ? (
+            <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              Manzillar yuklanmoqda...
+            </div>
+          ) : addressesQuery.isError ? (
+            <div className="space-y-3" role="alert">
+              <p className="text-sm text-destructive">{addressesQuery.error?.message || "Manzillarni yuklab bo‘lmadi."}</p>
+              <SecondaryButton type="button" className="h-10 w-full" onClick={() => addressesQuery.refetch()}>
+                Qayta urinish
+              </SecondaryButton>
+            </div>
+          ) : addresses.length === 0 ? (
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground">Avval yetkazib berish uchun manzil qo‘shing.</p>
+              <SecondaryButton type="button" className="h-10 w-full" onClick={() => router.push("/addresses/new")}>
+                Manzil qo‘shish
+              </SecondaryButton>
+            </div>
+          ) : (
+            <>
+              <div className="max-h-[45vh] space-y-2 overflow-y-auto">
+                {addresses.map((address) => (
+                  <button
+                    key={address.id}
+                    type="button"
+                    aria-pressed={selectedAddressId === String(address.id)}
+                    onClick={() => setSelectedAddressId(String(address.id))}
+                    className={`flex w-full items-start gap-3 rounded-xl border p-3 text-left transition ${
+                      selectedAddressId === String(address.id)
+                        ? "border-primary bg-primary/5"
+                        : "border-border bg-card hover:bg-secondary/60"
+                    }`}
+                  >
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium">{address.title || "Manzil"}</span>
+                      <span className="mt-0.5 block text-xs text-muted-foreground">{address.address}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <PrimaryButton
+                type="button"
+                className="h-11 w-full"
+                disabled={!selectedAddress || savingAddress}
+                onClick={changeDeliveryAddress}
+              >
+                {savingAddress && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
+                Manzilni saqlash
+              </PrimaryButton>
+            </>
+          )}
+        </div>
+      </BottomSheet>
     </div>
   );
 }

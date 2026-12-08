@@ -90,9 +90,13 @@ export function BuyerProvider({ children }) {
       const addressLabel =
         [
           ...new Set(
+<<<<<<< HEAD
             [area?.address, area?.district, area?.city, area?.region, area?.country].filter(
               Boolean,
             ),
+=======
+            [area?.street, area?.mahalla, area?.district, area?.city, area?.region, area?.country].filter(Boolean),
+>>>>>>> ce7b3f374a1a6e8998a20977358d825e345e1b63
           ),
         ].join(', ') ||
         `GPS: ${coords.lat.toFixed(6)}, ${coords.lng.toFixed(6)}`;

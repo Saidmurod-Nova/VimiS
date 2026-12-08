@@ -1,7 +1,7 @@
 import React from "react";
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { BriefcaseBusiness } from "lucide-react";
+import { ArrowLeft, BriefcaseBusiness } from "lucide-react";
 import { EmptyState, ErrorState, LoadingState } from "@/components/vimi/States";
 import { useAuth } from "@/lib/AuthContext";
 import { accountApi } from "@/lib/accountApi";
@@ -18,7 +18,20 @@ export default function BusinessAccessGate({ children }) {
   const current = access.currentData?.find(item => item.business_id === (businessId || id));
   if (access.isLoading) return <LoadingState className="" />;
   if (access.isError) return <ErrorState title="Biznesga kirishni tekshirib bo‘lmadi." onRetry={access.refetch} className="" />;
-  if (current?.configured && !current.unlocked) return <BusinessCredentials businessId={current.business_id} />;
+  if (current?.configured && !current.unlocked) {
+    return (
+      <div className="space-y-4">
+        <Link
+          href="/business"
+          className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-medium transition hover:bg-secondary"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Orqaga
+        </Link>
+        <BusinessCredentials businessId={current.business_id} />
+      </div>
+    );
+  }
   if (loading) return <LoadingState className="" />;
   if (error) return <ErrorState title={error} onRetry={refresh} className="" />;
   if (!business) {

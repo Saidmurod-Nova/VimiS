@@ -51,7 +51,7 @@ export default function Search() {
           value={query}
           onChange={(e) => { setParams(e.target.value ? { q: e.target.value } : {}, { replace: true }); }}
           placeholder="Do'kon yoki mahsulot qidiring"
-          className="h-12 w-full rounded-xl border-transparent bg-secondary/70 pl-11 pr-10 text-sm outline-none focus-visible:bg-background"
+          className="h-12 w-full rounded-xl border border-transparent bg-secondary/70 pl-11 pr-10 text-sm outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring"
         />
         {query && (
           <button type="button" onClick={() => { setParams({}, { replace: true }); }} aria-label="Tozalash" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">

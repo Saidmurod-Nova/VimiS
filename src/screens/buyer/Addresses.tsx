@@ -3,8 +3,8 @@ import { useRouter } from 'next/navigation';
 import { MapPin, Plus, Pencil, Trash2, Star, Loader2 } from "lucide-react";
 import PageHeader from "@/components/vimi/PageHeader";
 import { PrimaryButton, GhostButton } from "@/components/vimi/VimiButton";
+import HoldToDeleteButton from "@/components/vimi/HoldToDeleteButton";
 import { EmptyState, ErrorState, LoadingState } from "@/components/vimi/States";
-import ConfirmDialog from "@/components/vimi/ConfirmDialog";
 import { deleteAddress, saveAddress } from "@/lib/supabaseRelations";
 import { useAuth } from "@/lib/AuthContext";
 import { accountApi } from "@/lib/accountApi";
@@ -19,13 +19,11 @@ export default function Addresses() {
   const loading = query.isLoading;
   const error = query.isError && "Manzillar yuklanmadi";
   const load = query.refetch;
-  const [removeId, setRemoveId] = useState(null);
   const [removing, setRemoving] = useState(false);
   const [defaulting, setDefaulting] = useState(null);
 
-  const onRemove = async () => {
-    if (!removeId) return;
-    const id = removeId; setRemoveId(null); setRemoving(true);
+  const onRemove = async (id) => {
+    setRemoving(true);
     try {
       await deleteAddress(id);
       toast({ title: "Manzil o'chirildi" }); await load();
@@ -73,7 +71,15 @@ export default function Addresses() {
                     </GhostButton>
                   )}
                   <GhostButton type="button" onClick={() => router.push(`/addresses/${a.id}/edit`)} className="h-8 gap-1 px-2 text-xs"><Pencil className="h-3.5 w-3.5" />Tahrirlash</GhostButton>
-                  <GhostButton type="button" onClick={() => setRemoveId(a.id)} disabled={removing} className="h-8 gap-1 px-2 text-xs text-destructive"><Trash2 className="h-3.5 w-3.5" />O'chirish</GhostButton>
+                  <HoldToDeleteButton
+                    onConfirm={() => onRemove(a.id)}
+                    ariaLabel={`${a.title || "Manzil"}ni o‘chirish uchun bosib ushlab turing`}
+                    ariaDescription="Avvalgi buyurtmalarga ta’sir qilmaydi. O‘chirish uchun bosib ushlab turing."
+                    disabled={removing}
+                    className="h-8 min-h-8 gap-1 rounded-lg px-2 text-xs"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />O'chirish
+                  </HoldToDeleteButton>
                 </div>
               </div>
             ))}
@@ -82,7 +88,6 @@ export default function Addresses() {
         </>
       )}
 
-      <ConfirmDialog open={!!removeId} onOpenChange={(o) => !o && setRemoveId(null)} title="Manzilni o'chirish" description="Bu manzil o'chiriladi. Avvalgi buyurtmalarga ta'sir etmaydi." confirmText="O'chirish" destructive onConfirm={onRemove} />
     </div>
   );
 }

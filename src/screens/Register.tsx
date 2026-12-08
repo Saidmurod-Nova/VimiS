@@ -58,6 +58,27 @@ export default function Register() {
     setLoading(true);
     try {
       if (!isSupabaseConfigured) throw new Error("Supabase konfiguratsiyasi topilmadi.");
+
+      // Free DNS check: confirms that the email domain has a mail route.
+      // It cannot confirm that the individual mailbox exists.
+      const emailDomain = email.split("@")[1];
+      const domainResponse = await fetch("/api/auth/validate-email-domain", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ domain: emailDomain }),
+      });
+
+      if (domainResponse.status === 503) {
+        setError("Email domenini hozir tekshirib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.");
+        return;
+      }
+
+      const domainResult = await domainResponse.json();
+      if (!domainResponse.ok || !domainResult.valid) {
+        setError("Bu email domeni pochta qabul qilishga sozlanmagan yoki mavjud emas. Email manzilini tekshiring.");
+        return;
+      }
+
       const { data, error: signUpError } = await supabase.auth.signUp({
         email,
         password,

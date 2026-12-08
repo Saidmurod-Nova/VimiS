@@ -92,42 +92,6 @@ export default function Register() {
   };
 
   return (
-      <AuthLayout title="Elektron pochtangizni tasdiqlang" subtitle={`Biz ${email} ga kod yubordik`}>
-        {error && <div className="mb-4 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
-        <div className="mb-6 flex justify-center">
-          <InputOTP maxLength={6} value={otpCode} onChange={setOtpCode} autoFocus autoComplete="one-time-code">
-            <InputOTPGroup>
-              <InputOTPSlot index={0} />
-              <InputOTPSlot index={1} />
-              <InputOTPSlot index={2} />
-              <InputOTPSlot index={3} />
-              <InputOTPSlot index={4} />
-              <InputOTPSlot index={5} />
-            </InputOTPGroup>
-          </InputOTP>
-        </div>
-        <PrimaryButton className="h-12 w-full" onClick={handleVerify} disabled={loading || resending || otpCode.length < 6}>
-          {loading ? (
-            <>
-              <Loader2 className="mr-2 w-4 h-4 animate-spin" />
-              Tasdiqlanmoqda...
-            </>
-          ) : (
-            "Tasdiqlash"
-          )}
-        </PrimaryButton>
-        <p className="mt-4 text-center text-sm text-muted-foreground">
-          Kod kelmadi?{" "}
-          <button type="button" onClick={handleResend} disabled={loading || resending || secondsLeft > 0}
-            className="font-medium text-primary enabled:hover:underline disabled:text-muted-foreground">
-            {resending ? "Yuborilmoqda…" : secondsLeft > 0 ? `Qayta yuborish (${secondsLeft} soniya)` : "Qayta yuborish"}
-          </button>
-        </p>
-      </AuthLayout>
-    );
-  }
-
-  return (
     <AuthLayout
       title="Hisob yaratish"
       subtitle="Boshlash uchun ro'yxatdan o'ting"

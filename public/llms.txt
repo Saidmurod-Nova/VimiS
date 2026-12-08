@@ -1,12 +1,35 @@
 # VireonSpes
 
-VireonSpes (alternative name: VimiS) is a marketplace and business platform. Its interface is primarily in Uzbek.
+VireonSpes (alternative name: VimiS) is an Uzbek-language marketplace and business management platform.
 
-## What the site offers
+## Platform overview
 
-- Buyers can discover stores and products through the catalog, categories, and search.
-- Sellers can manage businesses, branches, products, and orders after signing in.
-- The platform includes courier delivery management, which requires signing in.
+- Buyers can discover products and stores through public catalog, category, and search pages.
+- Businesses can manage their business profile, branches, products, branch inventory, and orders after signing in.
+- Couriers can manage availability, working hours, service categories, and assigned delivery workflows when their account has the required access.
+
+## Buyer journey
+
+1. Browse the catalog or search for a product or store.
+2. Select a product and, where offered, a branch to check branch-specific availability.
+3. Add available products to the cart and choose or create a delivery address.
+4. Place the order and review its status in the signed-in account.
+
+The current checkout flow uses cash on delivery. A delivery address must have valid coordinates for route planning. Addresses can be entered or edited manually, selected on a map, or detected using device location.
+
+## Location information
+
+When device location is used, GPS coordinates are sent to OpenStreetMap Nominatim to look up available street or neighborhood (mahalla) details. Reverse-geocoded addresses can be approximate or unavailable when map coverage is incomplete. Users should verify and edit the address as needed.
+
+## Accounts and access
+
+- Public catalog, category, search, product, and store information may be viewed without signing in.
+- Account-specific actions such as cart, saved addresses, and order history require a signed-in account.
+- Business and courier tools require the appropriate account access; not every feature is available to every visitor.
+
+## Data freshness and AI usage
+
+This file and `/ai-info` provide static descriptions, not live catalog or order data. Product prices, branch inventory, availability, delivery coverage, and order status can change. Do not infer that a product is currently available or that an order or delivery is confirmed from this file. Check the live application for current details.
 
 ## Public pages
 
@@ -18,9 +41,4 @@ VireonSpes (alternative name: VimiS) is a marketplace and business platform. Its
 - Categories: https://vimis.netlify.app/categories
 - Search: https://vimis.netlify.app/search
 - About this site: https://vimis.netlify.app/ai-info
-
-## Notes
-
-- This description is static and can be read without signing in.
-- Product and store listings may change over time.
-- Do not assume that every feature or listing is available to every visitor.
+- Login: https://vimis.netlify.app/login

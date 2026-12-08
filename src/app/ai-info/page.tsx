@@ -7,7 +7,7 @@ import {
 } from '@/lib/seo';
 
 const description =
-  'VireonSpes — mahsulot va do‘konlarni topish, biznes hamda buyurtmalarni boshqarish uchun marketplace va biznes platformasi.';
+  'VireonSpes (VimiS) — o‘zbek tilidagi marketplace: do‘kon va mahsulot qidirish, savat, manzil, buyurtma hamda biznes va kuryer boshqaruvi.';
 
 export const metadata = createPageMetadata({
   title: 'VireonSpes haqida',

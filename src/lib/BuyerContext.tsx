@@ -6,9 +6,9 @@ import React, {
   useCallback,
   useRef,
 } from 'react';
-import { useDispatch, useSelector } from "react-redux";
-import { preferences, type State, type AppDispatch } from "./store";
-import { accountApi } from "./accountApi";
+import { useDispatch, useSelector } from 'react-redux';
+import { preferences, type State, type AppDispatch } from './store';
+import { accountApi } from './accountApi';
 import { isSupabaseMode, supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/AuthContext';
 import { getCurrentPosition, detectNearestLocation } from '@/lib/location';
@@ -19,8 +19,10 @@ const LOC_KEY = 'vimi:selectedLocation';
 
 export function BuyerProvider({ children }) {
   const { user, isAuthenticated, updateUser } = useAuth();
-  const selectedLocation = useSelector((state: State) => state.preferences.location);
-  const userId = user?.id || "";
+  const selectedLocation = useSelector(
+    (state: State) => state.preferences.location,
+  );
+  const userId = user?.id || '';
   const dispatch = useDispatch<AppDispatch>();
   const storeQuery = accountApi.useStoresQuery(userId, { skip: !userId });
   const stores = storeQuery.currentData || { items: [], favorites: [] };
@@ -28,9 +30,13 @@ export function BuyerProvider({ children }) {
   const refresh = useCallback(async () => {
     if (userId) await storeQuery.refetch();
   }, [userId, storeQuery.refetch]);
-  const setStores = useCallback(recipe => {
-    if (userId) dispatch(accountApi.util.updateQueryData("stores", userId, recipe));
-  }, [dispatch, userId]);
+  const setStores = useCallback(
+    (recipe) => {
+      if (userId)
+        dispatch(accountApi.util.updateQueryData('stores', userId, recipe));
+    },
+    [dispatch, userId],
+  );
   const [primaryLocationLoading, setPrimaryLocationLoading] = useState(
     Boolean(isAuthenticated && user),
   );
@@ -41,7 +47,11 @@ export function BuyerProvider({ children }) {
   useEffect(() => {
     let location = user?.selected_location || null;
     if (!userId) {
-      try { location = JSON.parse(localStorage.getItem(LOC_KEY) || 'null'); } catch { location = null; }
+      try {
+        location = JSON.parse(localStorage.getItem(LOC_KEY) || 'null');
+      } catch {
+        location = null;
+      }
     }
     dispatch(preferences.actions.selectLocation(location));
   }, [dispatch, userId, user?.selected_location]);
@@ -65,7 +75,7 @@ export function BuyerProvider({ children }) {
     }
 
     const request = (async () => {
-      const addresses = (await listAddresses());
+      const addresses = await listAddresses();
       const primary = addresses.find(
         (address) => address.title === 'Asosiy joylashuv',
       );
@@ -73,30 +83,44 @@ export function BuyerProvider({ children }) {
 
       if (primary) {
         if (!primary.is_default && !currentDefault) {
-          return (saveAddress({
-                ...primary,
-                addressId: primary.id,
-                isDefault: true,
-              }));
+          return saveAddress({
+            ...primary,
+            addressId: primary.id,
+            isDefault: true,
+          });
         }
         return primary;
       }
       if (currentDefault) return currentDefault;
 
       const saved = user.selected_location;
-      const savedCoords = typeof saved?.latitude === "number" && typeof saved?.longitude === "number";
-      const coords = savedCoords ? {lat: Number(saved.latitude), lng: Number(saved.longitude)} : await getCurrentPosition();
-      const area = savedCoords ? saved : await detectNearestLocation(coords).catch(() => null);
+      const savedCoords =
+        typeof saved?.latitude === 'number' &&
+        typeof saved?.longitude === 'number';
+      const coords = savedCoords
+        ? { lat: Number(saved.latitude), lng: Number(saved.longitude) }
+        : await getCurrentPosition();
+      const area = savedCoords
+        ? saved
+        : await detectNearestLocation(coords).catch(() => null);
       const addressLabel =
         [
           ...new Set(
-<<<<<<< HEAD
-            [area?.address, area?.district, area?.city, area?.region, area?.country].filter(
-              Boolean,
-            ),
-=======
-            [area?.street, area?.mahalla, area?.district, area?.city, area?.region, area?.country].filter(Boolean),
->>>>>>> ce7b3f374a1a6e8998a20977358d825e345e1b63
+            [
+              area?.address,
+              area?.district,
+              area?.city,
+              area?.region,
+              area?.country,
+            ].filter(Boolean),
+            [
+              area?.street,
+              area?.mahalla,
+              area?.district,
+              area?.city,
+              area?.region,
+              area?.country,
+            ].filter(Boolean),
           ),
         ].join(', ') ||
         `GPS: ${coords.lat.toFixed(6)}, ${coords.lng.toFixed(6)}`;
@@ -111,13 +135,13 @@ export function BuyerProvider({ children }) {
         } catch {}
       }
 
-      return (saveAddress({
-            title: 'Asosiy joylashuv',
-            address: addressLabel,
-            latitude: coords.lat,
-            longitude: coords.lng,
-            isDefault: true,
-          }));
+      return saveAddress({
+        title: 'Asosiy joylashuv',
+        address: addressLabel,
+        latitude: coords.lat,
+        longitude: coords.lng,
+        isDefault: true,
+      });
     })();
 
     primaryLocationRequestRef.current = { userId: user.id, promise: request };
@@ -250,7 +274,7 @@ export function BuyerProvider({ children }) {
           : prev;
       });
       try {
-        if (existing && "favorite_id" in existing) {
+        if (existing && 'favorite_id' in existing) {
           const { error } = await supabase
             .from('favorite_stores')
             .delete()

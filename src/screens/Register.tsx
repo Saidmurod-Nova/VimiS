@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from 'next/link';
 import { getAuthErrorMessage, isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { signInWithGoogleSupabase } from "@/lib/supabaseOAuth";
 import { Label } from "@/components/ui/label";
 import { User, Phone, Mail, Lock, Loader2 } from "lucide-react";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import AuthLayout from "@/components/AuthLayout";
 import GoogleIcon from "@/components/GoogleIcon";
 import { toast } from "@/components/ui/use-toast";
@@ -14,6 +15,7 @@ import { PrimaryButton, SecondaryButton } from "@/components/vimi/VimiButton";
 import { TextInput } from "@/components/vimi/VimiInput";
 import { formatUzbekPhone, isValidUzbekPhone, normalizeUzbekPhone } from "@/lib/phone";
 
+const resendDelay = 60_000;
 
 export default function Register() {
   const [fullName, setFullName] = useState("");
@@ -24,29 +26,34 @@ export default function Register() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showOtp, setShowOtp] = useState(false);
+  const [otpCode, setOtpCode] = useState("");
+
+  const [resendAt, setResendAt] = useState(0);
+  const [secondsLeft, setSecondsLeft] = useState(0);
+  const [resending, setResending] = useState(false);
+  const resendLock = useRef(false);
+
+  function startResendTimer() {
+    setResendAt(Date.now() + resendDelay);
+    setSecondsLeft(60);
+  }
+
+  useEffect(() => {
+    if (!resendAt) return;
+    const tick = () => {
+      const remaining = Math.max(0, Math.ceil((resendAt - Date.now()) / 1000));
+      setSecondsLeft(remaining);
+      if (!remaining) setResendAt(0);
+    };
+    const interval = window.setInterval(tick, 250);
+    return () => window.clearInterval(interval);
+  }, [resendAt]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-    const emailParts = email.split("@");
-    const validEmail =
-      email.length <= 254 &&
-      emailParts.length === 2 &&
-      emailParts[0].length > 0 &&
-      emailParts[0].length <= 64 &&
-      /^[A-Za-z0-9.!#$%&'*+/=?^_]+$/.test(emailParts[0]) &&
-      emailParts[1].length <= 253 &&
-      emailParts[1].split(".").every(
-        (label) =>
-          label.length > 0 &&
-          label.length <= 63 &&
-          /^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(label),
-      ) &&
-      emailParts[1].includes(".");
-    if (!validEmail) {
-      setError("Elektron pochta manzili formatini tekshiring.");
-      return;
-    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError("Elektron pochta manzilini to‘liq kiriting."); return; }
     if (password !== confirmPassword) {
       setError("Parollar mos kelmadi");
       return;
@@ -58,27 +65,6 @@ export default function Register() {
     setLoading(true);
     try {
       if (!isSupabaseConfigured) throw new Error("Supabase konfiguratsiyasi topilmadi.");
-
-      // Free DNS check: confirms that the email domain has a mail route.
-      // It cannot confirm that the individual mailbox exists.
-      const emailDomain = email.split("@")[1];
-      const domainResponse = await fetch("/api/auth/validate-email-domain", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ domain: emailDomain }),
-      });
-
-      if (domainResponse.status === 503) {
-        setError("Email domenini hozir tekshirib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.");
-        return;
-      }
-
-      const domainResult = await domainResponse.json();
-      if (!domainResponse.ok || !domainResult.valid) {
-        setError("Bu email domeni pochta qabul qilishga sozlanmagan yoki mavjud emas. Email manzilini tekshiring.");
-        return;
-      }
-
       const { data, error: signUpError } = await supabase.auth.signUp({
         email,
         password,
@@ -92,14 +78,55 @@ export default function Register() {
           if (profileError) throw profileError;
         window.location.assign(safeReturnTo());
       } else {
-        setError(
-          "Hisob yaratildi, lekin Supabase email tasdiqlashni talab qilyapti. Kod yuborilmasligi uchun Supabase Dashboard → Authentication → Sign In / Providers → Email bo‘limida Confirm email sozlamasini o‘chiring."
-        );
+        startResendTimer();
+        setShowOtp(true);
       }
     } catch (err) {
         setError(getAuthErrorMessage(err, "Ro‘yxatdan o‘tish amalga oshmadi. Ma’lumotlarni tekshirib qayta urinib ko‘ring."));
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleVerify = async () => {
+    setError("");
+    setLoading(true);
+    try {
+      const { data, error: verifyError } = await supabase.auth.verifyOtp({ email, token: otpCode, type: 'signup' });
+      if (verifyError) throw verifyError;
+      if (data.user) {
+        const { error: profileError } = await supabase.from('profiles')
+          .update({ full_name: fullName.trim(), phone: normalizeUzbekPhone(phone) })
+          .eq('id', data.user.id);
+        if (profileError) throw profileError;
+      }
+      window.location.assign(safeReturnTo());
+    } catch (err) {
+        setError(getAuthErrorMessage(err, "Tasdiqlash kodi noto‘g‘ri yoki muddati tugagan."));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResend = async () => {
+    if (resendLock.current || loading || Date.now() < resendAt) return;
+    resendLock.current = true;
+    setResending(true);
+    setError("");
+    try {
+      const { error: resendError } = await supabase.auth.resend({ type: 'signup', email });
+      if (resendError) {
+        if (resendError.status === 429) startResendTimer();
+        throw resendError;
+      }
+      setOtpCode("");
+      startResendTimer();
+      toast({ title: "Kod yuborildi", description: "Elektron pochtangizni tekshiring." });
+    } catch (err) {
+      setError(getAuthErrorMessage(err, "Kodni qayta yuborib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring."));
+    } finally {
+      resendLock.current = false;
+      setResending(false);
     }
   };
 
@@ -111,6 +138,43 @@ export default function Register() {
       setError(err?.message || "Google orqali kirish amalga oshmadi");
     }
   };
+
+  if (showOtp) {
+    return (
+      <AuthLayout title="Elektron pochtangizni tasdiqlang" subtitle={`Biz ${email} ga kod yubordik`}>
+        {error && <div className="mb-4 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
+        <div className="mb-6 flex justify-center">
+          <InputOTP maxLength={6} value={otpCode} onChange={setOtpCode} autoFocus autoComplete="one-time-code">
+            <InputOTPGroup>
+              <InputOTPSlot index={0} />
+              <InputOTPSlot index={1} />
+              <InputOTPSlot index={2} />
+              <InputOTPSlot index={3} />
+              <InputOTPSlot index={4} />
+              <InputOTPSlot index={5} />
+            </InputOTPGroup>
+          </InputOTP>
+        </div>
+        <PrimaryButton className="h-12 w-full" onClick={handleVerify} disabled={loading || resending || otpCode.length < 6}>
+          {loading ? (
+            <>
+              <Loader2 className="mr-2 w-4 h-4 animate-spin" />
+              Tasdiqlanmoqda...
+            </>
+          ) : (
+            "Tasdiqlash"
+          )}
+        </PrimaryButton>
+        <p className="mt-4 text-center text-sm text-muted-foreground">
+          Kod kelmadi?{" "}
+          <button type="button" onClick={handleResend} disabled={loading || resending || secondsLeft > 0}
+            className="font-medium text-primary enabled:hover:underline disabled:text-muted-foreground">
+            {resending ? "Yuborilmoqda…" : secondsLeft > 0 ? `Qayta yuborish (${secondsLeft} soniya)` : "Qayta yuborish"}
+          </button>
+        </p>
+      </AuthLayout>
+    );
+  }
 
   return (
     <AuthLayout

@@ -108,12 +108,6 @@ export function BuyerProvider({ children }) {
           ...new Set(
             [
               area?.address,
-              area?.district,
-              area?.city,
-              area?.region,
-              area?.country,
-            ].filter(Boolean),
-            [
               area?.street,
               area?.mahalla,
               area?.district,

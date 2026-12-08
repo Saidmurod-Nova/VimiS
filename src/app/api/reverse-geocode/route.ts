@@ -27,14 +27,23 @@ export async function GET(request: Request) {
     zoom: "18",
     "accept-language": "uz",
   });
-  const response = await fetch(`https://nominatim.openstreetmap.org/reverse?${params.toString()}`, {
-    headers: {
-      Accept: "application/json",
-      "User-Agent": "VimiS/1.0 (https://vimis.netlify.app)",
-    },
-    next: { revalidate: 86400 },
-    signal: AbortSignal.timeout(8000),
-  });
+  let response: Response;
+  try {
+    response = await fetch(`https://nominatim.openstreetmap.org/reverse?${params.toString()}`, {
+      headers: {
+        Accept: "application/json",
+        "User-Agent": "VimiS/1.0 (https://vimis.netlify.app)",
+      },
+      next: { revalidate: 86400 },
+      signal: AbortSignal.timeout(8000),
+    });
+  } catch (error) {
+    console.error("OpenStreetMap reverse geocoding request failed.", error);
+    return Response.json(
+      { error: "OpenStreetMap manzil xizmatiga ulanib bo‘lmadi." },
+      { status: 502 },
+    );
+  }
   if (!response.ok) {
     return Response.json(
       { error: "OpenStreetMap manzil ma’lumotini qaytarmadi." },

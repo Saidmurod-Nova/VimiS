@@ -244,6 +244,8 @@ export async function detectNearestLocation(coords: Coordinates) {
     longitude: coords.lng,
     geo_area_id: null,
     address: '',
+    street: '',
+    mahalla: '',
     country: '',
     region: '',
     city: '',

@@ -239,18 +239,6 @@ export async function detectNearestLocation(coords: Coordinates) {
     console.error('Joylashuv API xatosi.', error);
   }
 
-  return {
-    latitude: coords.lat,
-    longitude: coords.lng,
-    geo_area_id: null,
-    address: '',
-    street: '',
-    mahalla: '',
-    country: '',
-    region: '',
-    city: '',
-    district: '',
-  };
   let branches;
   const { data, error } = await requireSupabase()
     .from('branches')
@@ -283,12 +271,26 @@ export async function detectNearestLocation(coords: Coordinates) {
       best = b;
     }
   }
-  if (!best) return null;
+  if (!best) {
+    return {
+      latitude: coords.lat,
+      longitude: coords.lng,
+      geo_area_id: null,
+      address: '',
+      street: '',
+      mahalla: '',
+      country: '',
+      region: '',
+      city: '',
+      district: '',
+    };
+  }
   const addressDetails = await addressDetailsPromise;
   return {
     latitude: coords.lat,
     longitude: coords.lng,
     geo_area_id: best.geo_area_id || null,
+    address: '',
     country: best.country || '',
     region: best.region || '',
     city: best.city || '',

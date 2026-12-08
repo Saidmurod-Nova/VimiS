@@ -23,7 +23,7 @@ export default function Profile() {
   const [busyAction, setBusyAction] = useState("");
   const [sessionError, setSessionError] = useState("");
   const [confirmRevokeOthers, setConfirmRevokeOthers] = useState(false);
-  const locLabel = selectedLocation?.city || selectedLocation?.region || "Joylashuv tanlanmagan";
+  const locLabel = selectedLocation?.address || selectedLocation?.city || selectedLocation?.region || "Joylashuv tanlanmagan";
 
   const handleBusinessSelect = (businessId) => {
     router.push(`/business/${businessId}`);

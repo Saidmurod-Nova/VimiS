@@ -83,7 +83,7 @@ export default function Store({ initialBusiness = null }) {
       setSelectedBranchId(null);
       try {
         let b;
-        b = initialBusiness || await getPublicBusinessByStoreId(storeId);
+        b = await getPublicBusinessByStoreId(storeId);
         if (!b) {
           if (isCurrent) setNotFound(true);
           return;

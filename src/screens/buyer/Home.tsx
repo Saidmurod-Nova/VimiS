@@ -60,7 +60,7 @@ export default function Home() {
     catch { toast({ title: "O'chirib bo'lmadi", variant: "destructive" }); }
   };
 
-  const locLabel = selectedLocation?.city || selectedLocation?.region || "Joylashuv tanlang";
+  const locLabel = selectedLocation?.address || selectedLocation?.city || selectedLocation?.region || "Joylashuv tanlang";
   const recentlyVisited = stores.items.filter((i) => i.saved.last_visited_at).sort((a, b) => new Date(b.saved.last_visited_at).getTime() - new Date(a.saved.last_visited_at).getTime());
   const favorites = stores.favorites;
 

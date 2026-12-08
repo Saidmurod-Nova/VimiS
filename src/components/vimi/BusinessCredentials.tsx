@@ -1,3 +1,6 @@
+import { TextInput } from "@/components/vimi/VimiInput";
+import { Lock, User } from "lucide-react";
+import AuthLayout from '@/components/AuthLayout';
 import { useState, type FormEvent } from 'react';
 import { useDispatch } from 'react-redux';
 import { useAuth } from '@/lib/AuthContext';
@@ -33,9 +36,9 @@ function CredentialForm({ entry, entries, onChange }: { entry: BusinessAccess; e
   function submit(event: FormEvent) { event.preventDefault(); void act(locked ? 'unlock' : 'save'); }
   const input = 'mt-1 block w-full rounded-lg border border-input bg-background px-3 py-2';
   return <div className="space-y-4">
-    <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
-      <label className="text-sm">Shaxsiy login<input className={input} required minLength={3} maxLength={80} autoComplete="off" value={login} onChange={e=>setLogin(e.target.value)} /></label>
-      <label className="text-sm">Biznes paroli<input className={input} required minLength={locked ? undefined : 10} autoComplete={locked ? 'current-password' : 'new-password'} type="password" value={password} onChange={e=>setPassword(e.target.value)} /></label>
+    <form onSubmit={submit} className="grid gap-4">
+      <label className="text-sm">Shaxsiy login<TextInput icon={User} className="mt-1" required minLength={3} maxLength={80} autoComplete="username" value={login} onChange={e=>setLogin(e.target.value)} /></label>
+      <label className="text-sm">Biznes paroli<TextInput icon={Lock} className="mt-1" required minLength={locked ? undefined : 10} autoComplete={locked ? 'current-password' : 'new-password'} type="password" value={password} onChange={e=>setPassword(e.target.value)} /></label>
       <button disabled={busy} className="rounded-lg bg-primary px-4 py-2 text-primary-foreground">{locked ? 'Biznesga kirish' : 'Login va parolni saqlash'}</button>
       {!locked && entry.configured && <button type="button" disabled={busy} onClick={()=>void act('lock')} className="rounded-lg bg-secondary px-4 py-2">Biznesni qulflash</button>}
     </form>
@@ -57,6 +60,7 @@ export default function BusinessCredentials({ businessId, onChange }: {businessI
   const entry = entries.find(item => item.business_id === (businessId || choice)) || (!businessId && entries[0]);
   if (query.isError) return <button onClick={query.refetch} className="rounded-lg border p-3">Biznesga kirish sozlamalarini qayta yuklash</button>;
   if (!entry) return null;
+  if (businessId && entry.configured && !entry.unlocked) return <AuthLayout title="Biznesga kirish" subtitle={entry.business_name}><CredentialForm entry={entry} entries={entries} onChange={onChange} /></AuthLayout>;
   return <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
     <h2 className="font-semibold">Biznesga shaxsiy kirish</h2>
     {businessId ? <p>{entry.business_name}</p> : <label className="block text-sm">Biriktirilgan biznes

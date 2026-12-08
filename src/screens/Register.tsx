@@ -53,6 +53,7 @@ export default function Register() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError("Elektron pochta manzilini to‘liq kiriting."); return; }
     if (password !== confirmPassword) {
       setError("Parollar mos kelmadi");
       return;

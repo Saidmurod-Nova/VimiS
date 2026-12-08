@@ -3,10 +3,10 @@ import { updateBusiness } from "@/lib/supabaseCatalog";
 import CategorySelect from "../CategorySelect";
 import LogoUpload from "../LogoUpload";
 import { TextInput } from "../VimiInput";
-import { PrimaryButton, SecondaryButton } from "../VimiButton";
+import { PrimaryButton } from "../VimiButton";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/use-toast";
-import ConfirmDialog from "../ConfirmDialog";
+
 
 export default function SettingsTab({ business, onUpdated }) {
   const { toast } = useToast();
@@ -17,30 +17,24 @@ export default function SettingsTab({ business, onUpdated }) {
   const [logoUrl, setLogoUrl] = useState(business.logo_url || "");
   const [threshold, setThreshold] = useState(business.low_stock_threshold != null ? business.low_stock_threshold : 5);
   const [saving, setSaving] = useState(false);
-  const [confirmActive, setConfirmActive] = useState(false);
+  const [hours, setHours] = useState(!!business.hours_enabled);
+  const [start, setStart] = useState(business.opens_at?.slice(0,5) || "07:00");
+  const [end, setEnd] = useState(business.closes_at?.slice(0,5) || "21:00");
 
   const save = async (e) => {
     e.preventDefault();
+    if (hours && start === end) { toast({title:"Ochilish va yopilish vaqtlari turlicha bo‘lsin."}); return; }
     setSaving(true);
     try {
       const patch = {
         name: name.trim(), description, category_id: categoryId, category_name: categoryName, logo_url: logoUrl,
+        hours_enabled: hours, opens_at: start, closes_at: end,
         low_stock_threshold: Math.max(0, Number(threshold) || 0)
       };
       const updated = (await updateBusiness(business.id, patch));
       onUpdated(updated);
       toast({ title: "Sozlamalar saqlandi" });
     } catch { toast({ title: "Saqlanmadi", variant: "destructive" }); } finally { setSaving(false); }
-  };
-
-  const toggleActive = async () => {
-    setConfirmActive(false); setSaving(true);
-    try {
-      const patch = { is_active: !business.is_active };
-      const updated = (await updateBusiness(business.id, patch));
-      onUpdated(updated);
-      toast({ title: updated.is_active ? "Biznes faollashtirildi" : "Biznes faolsizlantirildi" });
-    } catch {} finally { setSaving(false); }
   };
 
   return (
@@ -55,18 +49,10 @@ export default function SettingsTab({ business, onUpdated }) {
           <TextInput type="number" min="0" value={threshold} onChange={(e) => setThreshold(e.target.value)} />
           <p className="text-xs text-muted-foreground">Zaxira shu chegaragacha kam bo‘lsa, boshqaruv panelida ogohlantirish ko‘rsatiladi.</p>
         </div>
+        <label className="flex items-center gap-2"><input type="checkbox" checked={hours} onChange={e => setHours(e.target.checked)} /> Ish vaqtini cheklash (o‘chirilsa, do‘kon 24/7 ishlaydi)</label>
+        {hours && <fieldset className="flex flex-wrap gap-4"><legend>Har kuni, Toshkent vaqti bilan</legend><label>Ochilish <input type="time" required value={start} onChange={e => setStart(e.target.value)} /></label><label>Yopilish <input type="time" required value={end} onChange={e => setEnd(e.target.value)} /></label></fieldset>}
         <PrimaryButton type="submit" className="h-12 w-full" disabled={saving}>{saving ? "Saqlanmoqda..." : "Sozlamalarni saqlash"}</PrimaryButton>
       </form>
-      <div className="rounded-2xl border border-border bg-card p-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-sm font-medium">Biznes holati</p>
-            <p className="text-xs text-muted-foreground">{business.is_active ? "Faol — xaridorlar buyurtma berishi mumkin" : "Faol emas — yangi buyurtmalar to'xtatilgan"}</p>
-          </div>
-          <SecondaryButton className="h-9" onClick={() => setConfirmActive(true)} disabled={saving}>{business.is_active ? "Faolsizlantirish" : "Faollashtirish"}</SecondaryButton>
-        </div>
-      </div>
-      <ConfirmDialog open={confirmActive} onOpenChange={setConfirmActive} title={business.is_active ? "Biznesni faolsizlantirmoqchimisiz?" : "Biznesni faollashtirmoqchimisiz?"} description={business.is_active ? "Xaridorlar yangi buyurtma berolmaydi. Tarixiy ma'lumotlar saqlanadi." : "Biznes yana xaridorlarga ochiladi."} confirmText={business.is_active ? "Faolsizlantirish" : "Faollashtirish"} destructive={business.is_active} onConfirm={toggleActive} />
     </div>
   );
 }

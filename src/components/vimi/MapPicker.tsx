@@ -6,7 +6,7 @@ import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 import { LocateFixed, Loader2, MapPin, RotateCcw } from "lucide-react";
 import { GhostButton, SecondaryButton } from "./VimiButton";
-import { getCurrentPosition } from "@/lib/location";
+import { getCurrentPosition, detectNearestLocation } from "@/lib/location";
 
 const icon = L.icon({
   iconUrl: markerIcon.src,
@@ -29,7 +29,7 @@ function MapViewUpdater({ position }) {
   return null;
 }
 
-export default function MapPicker({ value, onChange }) {
+export default function MapPicker({ value, onChange, onDetected = undefined }) {
   const defaultCenter = { lat: 41.3111, lng: 69.2406 };
   const [pos, setPos] = useState(value || null);
   const [locationError, setLocationError] = useState("");
@@ -45,7 +45,12 @@ export default function MapPicker({ value, onChange }) {
     setDetecting(true);
     setLocationError("");
     try {
-      set(await getCurrentPosition());
+      const point = await getCurrentPosition();
+      set(point);
+      if (onDetected) {
+        const place = await detectNearestLocation(point);
+        if (place) onDetected(place);
+      }
     } catch (error) {
       setLocationError(error?.message || "Joylashuv aniqlanmadi. Qayta urinib ko‘ring yoki xaritada nuqtani tanlang.");
     } finally {

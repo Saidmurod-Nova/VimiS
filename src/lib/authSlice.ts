@@ -5,6 +5,7 @@ export interface AuthProfile {
   email: string;
   full_name: string;
   phone: string;
+  confirmedPhone?: string;
   avatar: string;
   role: string;
   selected_location: Record<string, unknown> | null;

@@ -7,7 +7,7 @@ import { supabase } from './supabase';
 
 const tags = ['Cart', 'Stores', 'Addresses', 'Businesses', 'Access', 'Orders', 'Courier', 'Notifications', 'CourierAssignments'] as const;
 
-export function useAccountChannel(userId?: string) {
+export function useAccountChannel(userId?: string, refreshProfile?: () => void) {
   const dispatch = useDispatch<AppDispatch>();
   useEffect(() => {
     if (!supabase || !userId) return;
@@ -25,8 +25,9 @@ export function useAccountChannel(userId?: string) {
       }, 150);
     }
     const channel = supabase.channel('account:' + userId, { config: { private: true } });
+    channel.on('broadcast', {event:'Profile'}, () => refreshProfile?.());
     for (const tag of tags) channel.on('broadcast', { event: tag }, () => schedule(tag));
     channel.subscribe(status => { if (status === 'SUBSCRIBED') tags.forEach(schedule); });
     return () => { clearTimeout(timer); void supabase.removeChannel(channel); };
-  }, [dispatch, userId]);
+  }, [dispatch, userId, refreshProfile]);
 }

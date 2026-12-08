@@ -64,6 +64,7 @@ export default function TelegramMiniApp({ botType }) {
   const [selectedAddressId, setSelectedAddressId] = useState("");
   const [addressTitle, setAddressTitle] = useState("Uy");
   const [addressText, setAddressText] = useState("");
+  const [editPhone,setEditPhone] = useState(false);
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
   const [loading, setLoading] = useState(true);
@@ -394,7 +395,8 @@ export default function TelegramMiniApp({ botType }) {
                     <div className="flex items-center justify-between font-bold"><span>Jami</span><span>{money(data.cart.subtotal)}</span></div>
                     <label className="block space-y-1 text-sm font-medium">
                       <span>Telefon raqami</span>
-                      <input type="tel" autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)}
+                      {data.profile?.phone && !editPhone && <button type="button" onClick={() => setEditPhone(true)}>O‘zgartirish</button>}
+                      <input readOnly={!!data.profile?.phone && !editPhone} type="tel" autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)}
                         placeholder="+998 90 123 45 67" className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm" />
                     </label>
                     <div className="space-y-2">

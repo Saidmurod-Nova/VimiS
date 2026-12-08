@@ -1,3 +1,4 @@
+import EarlyOpening from "@/components/vimi/business/EarlyOpening";
 import { useTableRevision } from "@/lib/liveTables";
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from 'next/navigation';
@@ -19,7 +20,7 @@ import { formatSoM } from "@/lib/inventory";
 export default function Home() {
   const revision = useTableRevision("products", "branches", "branch_inventory", "Orders");
   const {
-    businesses,
+    businesses, refresh,
     loading: bizLoading,
     selectedBusiness,
     selectedBranchId: branchId,
@@ -189,7 +190,7 @@ export default function Home() {
         backTo="/business"
         action={<SecondaryButton className="h-10 shrink-0" onClick={() => router.push(`${businessPath}/analytics`)}><BarChart3 className="mr-2 h-4 w-4" />Tahlillar</SecondaryButton>}
       />
-      {/* Dashboard filters */}
+      <EarlyOpening business={selectedBusiness} refresh={refresh} />
       <div className="space-y-3">
         {!hasNoBranches && (
           <div className="flex flex-wrap items-center gap-2">

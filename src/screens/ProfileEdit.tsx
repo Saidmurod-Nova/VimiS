@@ -14,6 +14,7 @@ export default function ProfileEdit() {
   const router = useRouter();
   const { toast } = useToast();
   const [fullName, setFullName] = useState(user?.full_name || "");
+  const [editPhone,setEditPhone] = useState(!user?.phone);
   const [phone, setPhone] = useState(user?.phone || "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -65,7 +66,8 @@ export default function ProfileEdit() {
         </div>
         <div className="space-y-2">
           <Label htmlFor="profile-phone">Telefon raqami</Label>
-          <TextInput id="profile-phone" icon={Phone} type="tel" inputMode="tel" autoComplete="tel" placeholder="+998 90 123 45 67" value={phone} onChange={(e) => setPhone(formatUzbekPhone(e.target.value))} maxLength={17} required />
+          {!editPhone && <button type="button" className="text-sm text-primary" onClick={() => setEditPhone(true)}>O‘zgartirish</button>}
+          <TextInput readOnly={!editPhone} id="profile-phone" icon={Phone} type="tel" inputMode="tel" autoComplete="tel" placeholder="+998 90 123 45 67" value={phone} onChange={(e) => setPhone(formatUzbekPhone(e.target.value))} maxLength={17} required />
         </div>
         <div className="space-y-2">
           <Label htmlFor="profile-email">Elektron pochta</Label>

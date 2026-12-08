@@ -24,6 +24,7 @@ async function profileUser(user: User): Promise<AuthProfile> {
   return {
     id: user.id, email: user.email || '',
     full_name: profile.full_name || metadata.full_name || metadata.name || '',
+    confirmedPhone: user.phone_confirmed_at ? user.phone : '',
     phone: profile.phone || metadata.phone || '',
     avatar: profile.avatar || metadata.avatar_url || metadata.picture || '',
     role: profile.role || 'user', selected_location: profile.selected_location || null,

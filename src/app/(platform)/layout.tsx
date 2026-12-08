@@ -22,8 +22,8 @@ function isPublicSeoRoute(pathname: string | null) {
 }
 
 function Platform({ children }: { children: React.ReactNode }) {
-  const { isLoadingAuth, isLoadingPublicSettings, authError, user } = useAuth();
-  useAccountChannel(user?.id);
+  const { isLoadingAuth, isLoadingPublicSettings, authError, user, checkUserAuth } = useAuth();
+  useAccountChannel(user?.id, checkUserAuth);
   const segment = useSelectedLayoutSegment();
   const pathname = usePathname();
   const isMarketplaceRoute =

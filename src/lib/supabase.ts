@@ -25,7 +25,18 @@ export function getAuthErrorMessage(error, fallback = 'Xatolik yuz berdi.') {
   if (!error) return fallback;
   const message = typeof error === 'string' ? error : error.message || error.code || '';
   const normalized = String(message).toLowerCase();
-  if (error.status === 429 || error.code === 'over_email_send_rate_limit') return 'Xat yuborish limiti tugadi. Biroz kutib, qayta urinib ko‘ring.';
+  const details: Record<string, string> = {
+    email_address_invalid: 'Elektron pochta manzili yaroqsiz.',
+    email_address_not_authorized: 'Ushbu manzilga xat yuborishga ruxsat berilmagan.',
+    email_not_confirmed: 'Avval elektron pochtangizni tasdiqlang.',
+    otp_expired: 'Kod yaroqsiz yoki muddati tugagan. Yangi kod so‘rang.',
+    phone_exists: 'Telefon raqami boshqa hisobga biriktirilgan.',
+    sms_send_failed: 'SMS yuborilmadi. SMS provayder sozlamalarini tekshiring.',
+    over_sms_send_rate_limit: 'SMS yuborish limiti tugadi. Biroz kuting.',
+    user_banned: 'Bu hisobga kirish vaqtincha cheklangan.',
+  };
+  if (details[error.code]) return details[error.code];
+  if (error.status === 429 || error.code === 'over_email_send_rate_limit') return 'So‘rovlar limiti tugadi. Biroz kutib, qayta urinib ko‘ring.';
   if (normalized.includes('error sending confirmation email') || normalized.includes('error sending confirmation mail')) {
     return 'Tasdiqlash xatini yuborib bo‘lmadi. Administrator Supabase Auth jurnalidagi xatoni tekshirishi kerak.';
   }

@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
+import { useAuth } from "@/lib/AuthContext";
 import { useBusiness } from "@/lib/BusinessContext";
 import {
   createBusinessWithBranch,
@@ -20,9 +21,12 @@ const steps = ["Asosiy ma’lumot", "Aloqa", "Joylashuv", "Tekshirish"];
 
 function validateStep(step, values) {
   if (step === 0) {
+    if (values.login.trim().length < 3) return "Shaxsiy login kamida 3 belgidan iborat bo‘lsin.";
+    if (values.password.length < 10 || new TextEncoder().encode(values.password).length > 72) return "Parol kamida 10 belgi va ko‘pi bilan 72 bayt bo‘lsin.";
     if (!values.name.trim()) return "Biznes nomini kiriting.";
     if (!values.categoryId) return "Biznes kategoriyasini tanlang.";
   }
+  if (step === 1 && values.hoursEnabled && (!values.opensAt || !values.closesAt || values.opensAt === values.closesAt)) return "Ochilish va yopilish vaqtlarini to‘g‘ri kiriting.";
   if (step === 2) {
     if (!values.geo?.country || !values.geo?.region || !values.geo?.city || !values.geo?.geo_area_id) {
       return "Davlat, viloyat va shahar/tumanni tanlang.";
@@ -35,6 +39,10 @@ function validateStep(step, values) {
 }
 
 export default function BusinessCreate() {
+  const { user } = useAuth();
+  const saved = user?.selected_location;
+  const [editLocation, setEditLocation] = useState(!saved?.geo_area_id || typeof saved.latitude !== "number" || typeof saved.longitude !== "number");
+  const [editPhone, setEditPhone] = useState(false);
   const router = useRouter();
   const { refresh, rememberBusiness } = useBusiness();
   const { toast } = useToast();
@@ -45,11 +53,11 @@ export default function BusinessCreate() {
     categoryId: "",
     categoryName: "",
     logoUrl: "",
-    phone: "",
-    workingHours: "",
-    geo: null,
-    address: "",
-    coordinates: null,
+    login: "", password: "", phone: user?.phone || "",
+    hoursEnabled:false, opensAt:"07:00", closesAt:"21:00",
+    geo: saved || null,
+    address: String(saved?.address || ""),
+    coordinates: typeof saved?.latitude === "number" && typeof saved?.longitude === "number" ? {lat:saved.latitude, lng:saved.longitude} : null,
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -84,7 +92,7 @@ export default function BusinessCreate() {
     latitude: values.coordinates.lat,
     longitude: values.coordinates.lng,
     phone: values.phone.trim(),
-    working_hours: values.workingHours.trim(),
+    working_hours: values.hoursEnabled ? values.opensAt + " — " + values.closesAt : "24/7",
   });
 
   const finishCreation = async (business) => {
@@ -99,7 +107,8 @@ export default function BusinessCreate() {
 
   const submit = async (event) => {
     event.preventDefault();
-    const validationError = validateStep(0, values) || validateStep(2, values);
+    if (step < steps.length - 1) { goNext(); return; }
+    const validationError = validateStep(0, values) || validateStep(1, values) || validateStep(2, values);
     if (validationError) {
       setError(validationError);
       setStep(validationError.includes("joylashuv") || validationError.includes("viloyat") ? 2 : 0);
@@ -120,11 +129,11 @@ export default function BusinessCreate() {
         category_name: values.categoryName,
         logo_url: values.logoUrl,
         store_id: storeId,
-        is_active: true,
+        is_active: true, hours_enabled:values.hoursEnabled, opens_at:values.opensAt, closes_at:values.closesAt,
       };
 
       const result = await createBusinessWithBranch({
-        business: businessInput,
+        business: businessInput, login: values.login, password: values.password,
         branch: branchPayload(null),
       });
       await finishCreation(result.business);
@@ -187,6 +196,8 @@ export default function BusinessCreate() {
               />
               <p className="text-right text-xs text-muted-foreground">{values.name.length}/120</p>
             </div>
+            <label className="block text-sm">Shaxsiy biznes logini<input className="mt-1 block w-full rounded-lg border bg-background p-3" autoComplete="username" maxLength={80} value={values.login} onChange={e => update({login:e.target.value})} /></label>
+            <label className="block text-sm">Biznes paroli (kamida 10 belgi)<input className="mt-1 block w-full rounded-lg border bg-background p-3" type="password" autoComplete="new-password" value={values.password} onChange={e => update({password:e.target.value})} /></label>
             <CategorySelect
               value={values.categoryId}
               onChange={(categoryId, categoryName) => update({ categoryId, categoryName })}
@@ -223,6 +234,7 @@ export default function BusinessCreate() {
                 icon={null}
                 className=""
                 inputClassName=""
+                readOnly={!!user?.phone && !editPhone}
                 id="business-phone"
                 type="tel"
                 inputMode="tel"
@@ -232,20 +244,10 @@ export default function BusinessCreate() {
                 placeholder="+998 90 123 45 67"
                 maxLength={40}
               />
+              {user?.phone && !editPhone && <button type="button" className="text-sm text-primary" onClick={() => setEditPhone(true)}>O‘zgartirish</button>}
             </div>
-            <div className="space-y-2">
-              <label htmlFor="business-hours" className="text-sm font-medium">Ish vaqti <span className="text-muted-foreground">(ixtiyoriy)</span></label>
-              <TextInput
-                icon={null}
-                className=""
-                inputClassName=""
-                id="business-hours"
-                value={values.workingHours}
-                onChange={(event) => update({ workingHours: event.target.value })}
-                placeholder="Masalan: 09:00 — 18:00"
-                maxLength={120}
-              />
-            </div>
+            <label className="flex items-center gap-2"><input type="checkbox" checked={values.hoursEnabled} onChange={e => update({hoursEnabled:e.target.checked})} /> Kundalik ish vaqtini belgilash</label>
+            {values.hoursEnabled && <div className="flex flex-wrap gap-4"><label>Ochilish <input type="time" required value={values.opensAt} onChange={e => update({opensAt:e.target.value})}/></label><label>Yopilish <input type="time" required value={values.closesAt} onChange={e => update({closesAt:e.target.value})}/></label></div>}
           </section>
         )}
 
@@ -255,7 +257,8 @@ export default function BusinessCreate() {
               <h2 id="business-step-location" className="font-display text-lg font-semibold">Asosiy filial joylashuvi</h2>
               <p className="mt-1 text-sm text-muted-foreground">Birinchi filial biznes bilan birga yaratiladi. Keyin boshqa filiallarni qo‘shishingiz mumkin.</p>
             </div>
-            <GeoSelect onChange={(geo) => update({ geo })} />
+            {!editLocation ? <div>{[values.address, values.geo?.city].filter(Boolean).join(", ")} <button type="button" className="text-primary" onClick={() => setEditLocation(true)}>O‘zgartirish</button></div> : <>
+            <GeoSelect initialLocation={values.geo} onChange={(geo) => update({ geo })} />
             <div className="space-y-2">
               <label htmlFor="business-address" className="text-sm font-medium">Ko‘cha va uy manzili <span className="text-muted-foreground">(ixtiyoriy)</span></label>
               <TextInput
@@ -273,11 +276,12 @@ export default function BusinessCreate() {
             <div className="space-y-2">
               <p className="text-sm font-medium">Filial xaritadagi nuqtasi <span aria-hidden="true">*</span></p>
               <MapPicker
+                onDetected={place => update({geo:place, address:place.address || values.address})}
                 value={values.coordinates}
                 onChange={(coordinates) => update({ coordinates })}
               />
               <p className="text-xs text-muted-foreground">Xaritadagi nuqtani bosing yoki joylashuvingizni aniqlang.</p>
-            </div>
+            </div></>}
           </section>
         )}
 
@@ -292,7 +296,7 @@ export default function BusinessCreate() {
               <ReviewRow label="Kategoriya" value={values.categoryName} />
               <ReviewRow label="Tavsif" value={values.description || "Kiritilmagan"} />
               <ReviewRow label="Telefon" value={values.phone || "Kiritilmagan"} />
-              <ReviewRow label="Ish vaqti" value={values.workingHours || "Kiritilmagan"} />
+              <ReviewRow label="Ish vaqti" value={values.hoursEnabled ? values.opensAt + " — " + values.closesAt : "24/7"} />
               <ReviewRow
                 label="Joylashuv"
                 value={[values.geo?.city, values.geo?.region, values.geo?.country].filter(Boolean).join(", ")}

@@ -3,7 +3,7 @@
 import { useTableRevision } from "@/lib/liveTables";
 import React, { useEffect, useState } from "react";
 import { useRouter, useParams } from 'next/navigation';
-import { getBranch as getBranchSupabase } from "@/lib/supabaseCatalog";
+import { getBranch as getBranchSupabase, getPublicBusinessById } from "@/lib/supabaseCatalog";
 import { MapPin, Phone, Clock, Navigation2, AlertCircle } from "lucide-react";
 import PageHeader from "@/components/vimi/PageHeader";
 import StatusBadge from "@/components/vimi/StatusBadge";
@@ -15,17 +15,23 @@ import { openInMaps } from "@/lib/maps";
 import { Package } from "lucide-react";
 
 export default function BuyerBranch() {
-  const revision = useTableRevision("branches");
+  const revision = useTableRevision("branches","businesses");
   const { branchId } = useParams();
   const router = useRouter();
   const [branch, setBranch] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let current = true;
     (async () => {
-      try { setBranch((await getBranchSupabase(branchId))); }
-      catch {} finally { setLoading(false); }
+      try {
+        const record = await getBranchSupabase(branchId);
+        const owner = record?.is_active && await getPublicBusinessById(record.business_id);
+        if (current) setBranch(owner ? {...record, working_hours:owner.hours_enabled ? owner.opens_at.slice(0,5) + " — " + owner.closes_at.slice(0,5) : "24/7"} : null);
+      } catch { if (current) setBranch(null); }
+      finally { if (current) setLoading(false); }
     })();
+    return () => {current = false;};
   }, [branchId, revision]);
 
   if (loading) return <div className="space-y-4"><PageHeader title="Filial" backTo="/" /><LoadingState /></div>;

@@ -48,14 +48,14 @@ function CatalogSubscription() {
         dispatch(liveTables.actions.changed(tables));
         const has = (...names: string[]) => tables.includes('*') || names.some(name => tables.includes(name));
         const tags: Array<'Catalog'|'Highlights'|'Branch'|'Product'|'Search'> = [];
-        if (has('products','categories')) tags.push('Catalog');
+        if (has('products','categories','businesses','branches')) tags.push('Catalog');
         if (has('orders','order_items','categories','products','businesses','branches','branch_inventory')) tags.push('Highlights');
         if (has('branches','branch_inventory','businesses','products')) tags.push('Branch');
         if (has('branches','businesses','products')) tags.push('Product');
         if (has('products','businesses')) tags.push('Search');
         dispatch(marketplaceApi.util.invalidateTags(tags));
         if (tables.some(name => ['businesses','branches','*'].includes(name))) {
-          dispatch(accountApi.util.invalidateTags(['Businesses','Stores','Access']));
+          dispatch(accountApi.util.invalidateTags(['Businesses','Stores','Access','Cart']));
         }
       }, 250);
     };

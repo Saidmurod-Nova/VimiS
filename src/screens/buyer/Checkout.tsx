@@ -1,3 +1,4 @@
+import {useBusinessHours} from "@/lib/useBusinessHours";
 import React, { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -55,6 +56,7 @@ export default function Checkout() {
     || addresses.find(address => address.id === queryParams.get('selectedAddressId'))
     || addresses.find(address => address.is_default)
     || addresses[0];
+  const {closed} = useBusinessHours(business);
   const selectedAddr = selectedAddress?.id;
 
   const addAddress = () =>
@@ -99,7 +101,7 @@ export default function Checkout() {
       router.push('/orders');
     } catch (e) {
       toast({
-        title: e?.response?.data?.error || 'Buyurtma yaratilmadi',
+        title: e?.message || e?.response?.data?.error || 'Buyurtma yaratilmadi',
         variant: 'destructive',
       });
     } finally {
@@ -332,9 +334,10 @@ export default function Checkout() {
         </p>
       )}
 
+      {closed && <p role="status">Hozir ish vaqtimiz emas. Har kuni {business.opens_at.slice(0,5)} dan {business.closes_at.slice(0,5)} gacha ishlaymiz (Toshkent vaqti).</p>}
       <PrimaryButton
         onClick={placeOrder}
-        disabled={submitting || !selectedAddr || anyUnavailable}
+        disabled={closed || submitting || !selectedAddr || anyUnavailable}
         className="h-12 w-full gap-2"
       >
         {submitting ? (

@@ -34,7 +34,7 @@ export default function LocationSheet({ open, onOpenChange }) {
       }
       setDetectedLocation(loc);
       await setLocation(loc);
-      toast({ title: "Joylashuv aniqlandi", description: [loc.city, loc.region].filter(Boolean).join(", ") });
+      toast({ title: loc.city || loc.address ? "Joylashuv aniqlandi" : "Koordinatalar saqlandi. Ko‘cha aniqlanmadi.", description: [loc.address, loc.city, loc.region].filter(Boolean).join(", ") });
     } catch (e) {
       setDetectError(e?.message || "Joylashuvni aniqlab bo‘lmadi. Hududni qo‘lda tanlang.");
     } finally {
@@ -55,6 +55,7 @@ export default function LocationSheet({ open, onOpenChange }) {
           {detecting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <LocateFixed className="mr-2 h-4 w-4" />}
           {detecting ? "Joylashuv aniqlanmoqda..." : "Joriy joylashuvni aniqlash"}
         </PrimaryButton>
+        {detectedLocation?.address && <p>{detectedLocation.address} · <a href="https://www.geoapify.com/">Geoapify</a> / © OpenStreetMap</p>}
         {detectError && (
           <div role="alert" className="rounded-xl border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive">
             {detectError}

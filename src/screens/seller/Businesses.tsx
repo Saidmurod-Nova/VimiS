@@ -1,3 +1,4 @@
+import BusinessStatus from "@/components/vimi/business/BusinessStatus";
 import React, { useState } from "react";
 import Link from 'next/link';
 import { ArrowUpRight, Plus, Search, Store } from "lucide-react";
@@ -99,10 +100,11 @@ export default function Businesses() {
                 {business.description && (
                   <p className="line-clamp-2 text-sm text-muted-foreground">{business.description}</p>
                 )}
-                <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
                   {business.store_id ? (
                     <span className="truncate text-xs text-muted-foreground">ID: {business.store_id}</span>
                   ) : <span />}
+                  <BusinessStatus business={business} onChange={refresh} />
                   <Link
                     href={`/business/${business.id}`}
                     className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-3 text-sm font-medium text-primary-foreground transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"

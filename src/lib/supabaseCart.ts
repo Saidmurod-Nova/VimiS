@@ -26,7 +26,7 @@ export async function getCart() {
     .eq('user_id', userId)
     .eq('status', 'active')
     .maybeSingle();
-  console.log("getCart result:", { cart, cartError });
+
   if (cartError) throw new Error(cartError.message || 'Savat yuklanmadi.');
   if (!cart) {
     return { cart: null, items: [], business: null, branch: null, subtotal: 0, total_items: 0 };
@@ -34,7 +34,7 @@ export async function getCart() {
 
   const [{ data: itemsData, error: itemsError }, { data: businessData, error: businessError }, { data: branchData, error: branchError }] = await Promise.all([
     client.from('cart_items').select('id, product_id, quantity, created_at, products(name,image_url,price,category_name)').eq('cart_id', cart.id).order('created_at', { ascending: true }),
-    client.from('businesses').select('id,name,logo_url,store_id').eq('id', cart.business_id).maybeSingle(),
+    client.from('businesses').select('id,name,logo_url,store_id,hours_enabled,opens_at,closes_at,early_open_date').eq('id', cart.business_id).eq('is_active', true).maybeSingle(),
     client.from('branches').select('id,name,city,region,address').eq('id', cart.branch_id).maybeSingle(),
   ]);
 
@@ -42,6 +42,7 @@ export async function getCart() {
   if (businessError) throw new Error(businessError.message || 'Do‘kon ma’lumotlari yuklanmadi.');
   if (branchError) throw new Error(branchError.message || 'Filial ma’lumotlari yuklanmadi.');
 
+  if (!businessData) return { cart: null, items: [], business: null, branch: null, subtotal: 0, total_items: 0 };
   const productIds = (itemsData || []).map((row) => row.product_id);
   let inventoryByProduct = new Map();
   if (productIds.length > 0) {

@@ -71,7 +71,7 @@ export async function createBusiness(input) {
   return data;
 }
 
-export async function createBusinessWithBranch({ business, branch }) {
+export async function createBusinessWithBranch({ business, branch, login, password }) {
   const client = requireSupabase();
   const { data: { user }, error: userError } = await client.auth.getUser();
   if (userError || !user) throw new Error('Biznes yaratish uchun Supabase hisobiga kiring.');
@@ -82,7 +82,8 @@ export async function createBusinessWithBranch({ business, branch }) {
     throw new Error('Biznes joylashuvi uchun davlat, viloyat va shahar/tumanni tanlang.');
   }
 
-  const { data, error } = await client.rpc('vimi_create_business_with_branch', {
+  const { data, error } = await client.rpc('vimis_create_business_with_access', {
+    p_login: login, p_password: password, p_hours:business.hours_enabled, p_open:business.opens_at, p_close:business.closes_at,
     p_name: String(business.name).trim(),
     p_description: String(business.description || '').trim() || null,
     p_logo_url: String(business.logo_url || '').trim() || null,
@@ -112,7 +113,7 @@ export async function createBusinessWithBranch({ business, branch }) {
 export async function updateBusiness(businessId, patch) {
   const client = requireSupabase();
   if (!businessId) throw new Error('Biznes ID majburiy.');
-  const allowed = ['name','description','logo_url','category_id','category_name','is_active','low_stock_threshold'];
+  const allowed = ['name','description','logo_url','category_id','category_name','hours_enabled','opens_at','closes_at','low_stock_threshold'];
   const payload = Object.fromEntries(Object.entries(patch || {}).filter(([key]) => allowed.includes(key)));
   if (!Object.keys(payload).length) throw new Error('O‘zgartirish uchun maydon topilmadi.');
   const { data, error } = await client.from('businesses').update(payload).eq('id', String(businessId)).select('*').single();
@@ -158,11 +159,11 @@ export async function createBranch(input) {
 /** @param {{ businessId?: string, categoryId?: string, search?: string, includeInactive?: boolean, limit?: number }} options */
 export async function listProducts({ businessId, categoryId, search = '', includeInactive = false, limit = 100 }: {businessId?:string;categoryId?:string;search?:string;includeInactive?:boolean;limit?:number} = {}) {
   const client = requireSupabase();
-  let query = client.from('products').select('*').order('created_at', { ascending: false })
+  let query = client.from('products').select('*,businesses!inner(is_active)').order('created_at', { ascending: false })
     .limit(Math.min(Math.max(Number(limit) || 100, 1), 200));
   if (businessId) query = query.eq('business_id', String(businessId));
   if (categoryId) query = query.eq('category_id', String(categoryId));
-  if (!includeInactive) query = query.eq('is_active', true);
+  if (!includeInactive) query = query.eq('is_active', true).eq('businesses.is_active',true);
   const term = search.trim().replace(/[%_,]/g, ' ');
   if (term) query = query.ilike('name', `%${term}%`);
   const { data, error } = await query;
@@ -427,7 +428,7 @@ export async function searchPublicCatalog(query, { limit = 30 } = {}) {
 export async function listBuyerStores(userId: string) {
   const supabase = requireSupabase();
   const businessFields =
-    'id,name,description,logo_url,category_id,category_name,store_id,branches(id,name,country,region,city,district,is_active)';
+    'id,name,description,logo_url,category_id,category_name,store_id,is_active,branches(id,name,country,region,city,district,is_active)';
   const [savedResult, favoriteResult] = await Promise.all([
     supabase
       .from('saved_stores')
@@ -444,7 +445,7 @@ export async function listBuyerStores(userId: string) {
   if (favoriteResult.error) throw favoriteResult.error;
 
   const toStore = (row, isFavorite) => {
-    if (!row.business) return null;
+    if (!row.business?.is_active) return null;
     const branches = (row.business.branches || []).filter(
       (branch) => branch.is_active,
     );

@@ -1,3 +1,4 @@
+import { useAuth } from "@/lib/AuthContext";
 import React, { useEffect, useState } from "react";
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { MapPin, Loader2, ChevronDown, ChevronUp, Home, MapPinned, Star } from "lucide-react";
@@ -14,13 +15,16 @@ import { useToast } from "@/components/ui/use-toast";
 
 export default function AddressEdit() {
   const { id } = useParams();
+  const { user } = useAuth();
+  const saved = !id && user?.selected_location;
+  const [editing, setEditing] = useState(!saved?.address);
   const router = useRouter();
   const queryParams = useSearchParams();
   const { toast } = useToast();
   const returnTo = queryParams.get("returnTo") === "/checkout" ? "/checkout" : "/addresses";
   const [title, setTitle] = useState("");
-  const [address, setAddress] = useState("");
-  const [coords, setCoords] = useState(null);
+  const [address, setAddress] = useState(String(saved?.address || ""));
+  const [coords, setCoords] = useState(typeof saved?.latitude === "number" && typeof saved.longitude === "number" ? {lat:saved.latitude, lng:saved.longitude} : null);
   const [isDefault, setIsDefault] = useState(false);
   const [showMap, setShowMap] = useState(!id);
   const [loading, setLoading] = useState(!!id);
@@ -117,7 +121,8 @@ export default function AddressEdit() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="delivery-address">To‘liq manzil</Label>
-              <Textarea
+              {!editing && <button type="button" onClick={() => setEditing(true)}>O‘zgartirish</button>}
+              <Textarea readOnly={!editing}
                 id="delivery-address"
                 placeholder="Viloyat, shahar yoki tuman, ko‘cha, uy va xonadon"
                 value={address}
@@ -157,7 +162,7 @@ export default function AddressEdit() {
               {showMap ? <ChevronUp className="h-4 w-4" aria-hidden="true" /> : <ChevronDown className="h-4 w-4" aria-hidden="true" />}
             </button>
           </div>
-          {showMap && <div className="mt-4 border-t border-border pt-4"><MapPicker value={coords} onChange={setCoords} /></div>}
+          {showMap && <div className="mt-4 border-t border-border pt-4"><MapPicker onDetected={place => { if (place.address) setAddress(place.address); }} value={coords} onChange={setCoords} /></div>}
         </section>
 
         <section className="flex items-center justify-between gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">

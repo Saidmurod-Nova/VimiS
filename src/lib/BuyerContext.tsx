@@ -83,12 +83,14 @@ export function BuyerProvider({ children }) {
       }
       if (currentDefault) return currentDefault;
 
-      const coords = await getCurrentPosition();
-      const area = await detectNearestLocation(coords).catch(() => null);
+      const saved = user.selected_location;
+      const savedCoords = typeof saved?.latitude === "number" && typeof saved?.longitude === "number";
+      const coords = savedCoords ? {lat: Number(saved.latitude), lng: Number(saved.longitude)} : await getCurrentPosition();
+      const area = savedCoords ? saved : await detectNearestLocation(coords).catch(() => null);
       const addressLabel =
         [
           ...new Set(
-            [area?.district, area?.city, area?.region, area?.country].filter(
+            [area?.address, area?.district, area?.city, area?.region, area?.country].filter(
               Boolean,
             ),
           ),

@@ -1,3 +1,4 @@
+import { requireSupabase, getAuthErrorMessage } from "@/lib/supabase";
 import React, { useState } from 'react';
 
 import { MapPin, Phone, Loader2 } from 'lucide-react';
@@ -17,13 +18,17 @@ export default function ProfileSetupGate({ children }) {
   const { user, updateUser } = useAuth();
   const { setLocation } = useBuyer();
   const [phone, setPhone] = useState(() => formatUzbekPhone(user?.phone || ''));
+  const [code,setCode] = useState("");
+  const [sentTo,setSentTo] = useState("");
+  const [retryAt,setRetryAt] = useState(0);
+  const smsRequired = process.env.NEXT_PUBLIC_VERIFY_PHONE === "true";
   const [saving, setSaving] = useState(false);
   const [locationOpen, setLocationOpen] = useState(false);
   const [error, setError] = useState('');
 
   if (!user) return children;
 
-  const hasPhone = isValidUzbekPhone(user.phone);
+  const hasPhone = isValidUzbekPhone(user.phone) && (!smsRequired || normalizeUzbekPhone(user.phone) === user.confirmedPhone);
   const latitude = user.selected_location?.latitude;
   const longitude = user.selected_location?.longitude;
   const hasCoordinates =
@@ -50,9 +55,20 @@ export default function ProfileSetupGate({ children }) {
     }
     setSaving(true);
     try {
-      await updateUser({ phone: normalizeUzbekPhone(phone) });
+      const number = normalizeUzbekPhone(phone);
+      if (smsRequired && number !== user.confirmedPhone) {
+        const auth = requireSupabase().auth;
+        if (sentTo !== number) {
+          const {error} = await auth.updateUser({phone:number});
+          if (error) throw error;
+          setSentTo(number); setRetryAt(Date.now() + 60000); setCode(""); return;
+        }
+        const {error} = await auth.verifyOtp({phone:number,token:code,type:"phone_change"});
+        if (error) throw error;
+      }
+      await updateUser({ phone: number });
     } catch (saveError) {
-      setError(saveError?.message || 'Telefon raqamini saqlab bo‘lmadi.');
+      setError(getAuthErrorMessage(saveError, 'Telefon raqamini tasdiqlash yoki saqlash amalga oshmadi.'));
     } finally {
       setSaving(false);
     }
@@ -110,6 +126,18 @@ export default function ProfileSetupGate({ children }) {
                 required
               />
             </div>
+            {sentTo === normalizeUzbekPhone(phone) && <div className="space-y-2">
+              <label>SMS kodi<input className="block rounded border bg-background p-2" required inputMode="numeric" autoComplete="one-time-code" value={code} onChange={e => setCode(e.target.value)} /></label>
+              <button type="button" disabled={saving} onClick={async () => {
+                if (Date.now() < retryAt) {setError("Keyingi kodni 60 soniyadan keyin so‘rashingiz mumkin."); return;}
+                setSaving(true);
+                try {
+                  const {error} = await requireSupabase().auth.resend({type:"phone_change",phone:sentTo});
+                  if (error) throw error;
+                  setRetryAt(Date.now()+60000); setCode(""); setError("");
+                } catch(e) {setError(getAuthErrorMessage(e,"SMS yuborilmadi."));} finally {setSaving(false);}
+              }}>Kodni qayta yuborish</button>
+            </div>}
             <PrimaryButton
               type="submit"
               className="h-12 w-full"

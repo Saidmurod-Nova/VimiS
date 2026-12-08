@@ -54,6 +54,17 @@ export function loadGeoAreas(filters: Record<string, string>) {
 }
 
 async function reverseGeocode(coords: Coordinates) {
+  const key = process.env.NEXT_PUBLIC_GEOAPIFY_KEY;
+  if (key) {
+    const params = new URLSearchParams({lat:String(coords.lat), lon:String(coords.lng), format:"json", apiKey:key});
+    try {
+      const response = await fetch(`https://api.geoapify.com/v1/geocode/reverse?${params}`, {signal:AbortSignal.timeout(6000)});
+      const place = response.ok && (await response.json()).results?.[0];
+      if (place) return {principalSubdivision:place.state, locality:place.city || place.town || place.village || place.county,
+        countryName:place.country, countryCode:place.country_code?.toUpperCase(),
+        address:[place.street, place.housenumber].filter(Boolean).join(", ")};
+    } catch { /* City lookup below also works without a street result. */ }
+  }
   const params = new URLSearchParams({
     latitude: String(coords.lat),
     longitude: String(coords.lng),
@@ -95,13 +106,13 @@ async function findGeoArea(countryName: string, regionName: string, cityName: st
     country: country.name,
     region: region.name,
     city: city?.name || "",
-    geo_area_id: city?.id || region.id,
+    district: city?.type === "district" ? city.name : "",
+    geo_area_id: city?.id || null,
   };
 }
 
 // Reverse geocodes the coordinates through BigDataCloud, then maps the result
-// to the application's geo area hierarchy. Falls back to the nearest active
-// branch when the API or geo area match is unavailable.
+// to the application's geo area hierarchy, keeping the GPS point when no address matches.
 export async function detectNearestLocation(coords: Coordinates) {
   try {
     const geocoded = await reverseGeocode(coords);
@@ -117,10 +128,11 @@ export async function detectNearestLocation(coords: Coordinates) {
       .catch(() => null);
     if (regionName || cityName) {
       return {
+        address: geocoded.address || "",
         country: area?.country || countryName,
         region: area?.region || regionName,
         city: area?.city || cityName,
-        district: area?.city || cityName,
+        district: area && "district" in area ? area.district : "",
         geo_area_id: area?.geo_area_id || null,
         latitude: coords.lat,
         longitude: coords.lng,
@@ -130,34 +142,12 @@ export async function detectNearestLocation(coords: Coordinates) {
     console.error("Joylashuv API xatosi.", error);
   }
 
-  let branches;
-  const { data, error } = await requireSupabase().from("branches").select("*").eq("is_active", true).limit(200);
-  if (error) throw new Error(error.message || "Filiallarni yuklab bo‘lmadi.");
-  branches = data;
-  let best = null;
-  let bestD = Infinity;
-  for (const b of (branches || [])) {
-    const lat = Number(b.latitude);
-    const lng = Number(b.longitude);
-    if (b.latitude == null || b.longitude == null || String(b.latitude).trim() === "" || String(b.longitude).trim() === "" || !Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) continue;
-    const d = haversineKm(coords, { lat, lng });
-    if (d < bestD) { bestD = d; best = b; }
-  }
-  if (!best) return null;
-  return {
-    latitude: coords.lat,
-    longitude: coords.lng,
-    geo_area_id: best.geo_area_id || null,
-    country: best.country || "",
-    region: best.region || "",
-    city: best.city || "",
-    district: best.district || ""
-  };
+  return {latitude:coords.lat, longitude:coords.lng, geo_area_id:null, address:"", country:"", region:"", city:"", district:""};
 }
 
 function geolocationError(error: GeolocationPositionError) {
   const messages = {
-    1: "Joylashuvga ruxsat berilmadi. Brauzer sozlamalaridan ruxsat bering yoki hududni qo‘lda tanlang.",
+    1: "Joylashuvga ruxsat berilmadi. Manzil satri yonidagi sayt sozlamalarini oching, Joylashuv uchun Ruxsat berish yoki So‘rashni tanlang va yana urinib ko‘ring yoki hududni qo‘lda tanlang.",
     2: "Brauzer joylashuv xizmatidan koordinata olib bo‘lmadi. Qurilmada Location/GPS va internetni tekshiring yoki hududni qo‘lda tanlang.",
     3: "Joylashuvni aniqlash vaqti tugadi. Ochiqroq joyda qayta urinib ko‘ring yoki hududni qo‘lda tanlang.",
   };

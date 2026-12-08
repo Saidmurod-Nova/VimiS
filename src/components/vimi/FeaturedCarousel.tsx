@@ -9,7 +9,9 @@ const arrowClass = "absolute top-1/2 z-10 grid -translate-y-1/2 size-9 shrink-0 
 export default function FeaturedCarousel({ items }: { items: Highlight[] }) {
   const [ref, api] = useEmblaCarousel({ loop: true });
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const paused = hovered || focused;
   useEffect(() => {
     if (!api) return;
     const sync = () => setActive(api.selectedScrollSnap());
@@ -23,8 +25,8 @@ export default function FeaturedCarousel({ items }: { items: Highlight[] }) {
     return () => clearInterval(timer);
   }, [api, paused, items.length, active]);
   if (!items.length) return null;
-  return <section aria-label="Mashhur mahsulotlar" onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}
-    onFocus={() => setPaused(true)} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false); }}
+  return <section aria-label="Mashhur mahsulotlar" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
+    onFocus={() => setFocused(true)} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false); }}
     className="marketplace-hero relative w-full">
     {items.length > 1 && (
       <button type="button" aria-label="Oldingi mahsulot" className={arrowClass + ' left-2 sm:left-5'} onClick={() => api?.scrollPrev()}>

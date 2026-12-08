@@ -42,7 +42,9 @@ export default function ProductDetail({ initialProduct = null, initialBusiness =
   const [conflictOpen, setConflictOpen] = useState(false);
 
   if (loading) return <div className="space-y-4"><PageHeader title="Mahsulot" backTo={branchId ? `/branch/${branchId}/products` : "/"} /><LoadingState /></div>;
-  if (error) return <div className="space-y-4"><PageHeader title="Mahsulot" backTo={branchId ? `/branch/${branchId}/products` : "/"} /><ErrorState title={error} /></div>;
+  if (error) return <div className="space-y-4"><PageHeader title="Mahsulot" backTo={branchId ? `/branch/${branchId}/products` : "/"} /><ErrorState title={error} onRetry={details.refetch} /></div>;
+
+  if (!product) return <ErrorState title="Mahsulot topilmadi" onRetry={details.refetch} />;
 
   const item = (catalog?.items || []).find((i) => i.product_id === productId);
   const selectedBranch = branches.find((b) => b.id === selectedBranchId);
@@ -53,7 +55,7 @@ export default function ProductDetail({ initialProduct = null, initialBusiness =
     router.replace(`/branch/${v}/products/${productId}`);
   };
 
-  const canAdd = item && item.available && selectedBranchId;
+  const canAdd = item?.available && selectedBranchId && !catalogError;
 
   const doAdd = async (forceNew) => {
     if (!canAdd || adding) return;
@@ -69,19 +71,17 @@ export default function ProductDetail({ initialProduct = null, initialBusiness =
     }
   };
   const onAdd = () => doAdd(false);
-  const onConfirmConflict = async () => {
+  const onConfirmConflict = () => {
     setConflictOpen(false);
-    if (!canAdd || adding) return;
-    setAdding(true);
-    try {
-      await addItem(productId, selectedBranchId, 1, { forceNew: true });
-      toast({ title: "Savatga qo'shildi", description: item?.name });
-    } catch (e) {
-      toast({ title: e?.response?.data?.error || "Qo'shib bo'lmadi", variant: "destructive" });
-    } finally {
-      setAdding(false);
-    }
+    return doAdd(true);
   };
+
+  let availabilityText = "Filialni tanlang";
+  if (selectedBranchId) {
+    if (catalogLoading && !catalog) availabilityText = "Mavjudlik tekshirilmoqda…";
+    else if (catalogError) availabilityText = "Mavjudlikni tekshirib bo‘lmadi";
+    else availabilityText = "Mavjud emas";
+  }
 
   return (
     <div className="workspace-page animate-fade-in space-y-5 pb-14 lg:pb-0">
@@ -95,19 +95,21 @@ export default function ProductDetail({ initialProduct = null, initialBusiness =
           {product.category_name && <p className="text-xs text-muted-foreground">{product.category_name}</p>}
           <p className="text-xl font-semibold">{product.name}</p>
           {business && <button type="button" onClick={() => router.push(`/store/${business.store_id}`)} className="inline-flex items-center gap-1 text-xs text-primary">{business.name}</button>}
-          {item ? <Price value={item.effective_price} size="lg" /> : <p className="text-sm text-muted-foreground">{catalogLoading ? "Narx va mavjudlik yuklanmoqda…" : "Filial tanlang"}</p>}
+          {item ? <Price value={item.effective_price} size="lg" /> : <p className="text-sm text-muted-foreground">{availabilityText}</p>}
           {item && <AvailabilityBadge available={item.available} disabled={item.disabled} hasInventory={item.has_inventory} />}
           {product.description && <p className="whitespace-pre-line pt-1 text-sm text-muted-foreground">{product.description}</p>}
         </div>
       </div>
 
       <div className="space-y-2">
-        <Label>Filial</Label>
-        {branches.length === 0 ? (
+        <Label htmlFor="product-branch">Filial</Label>
+        {details.isFetching && !details.currentData ? (
+          <p role="status" className="text-sm text-muted-foreground">Filiallar yuklanmoqda…</p>
+        ) : branches.length === 0 ? (
           <p className="text-sm text-muted-foreground">Faol filiallar yo'q.</p>
         ) : (
           <Select value={selectedBranchId || ""} onValueChange={onBranchChange}>
-            <SelectTrigger className="h-12 rounded-xl bg-secondary/70"><SelectValue placeholder="Filialni tanlang" /></SelectTrigger>
+            <SelectTrigger id="product-branch" className="h-12 rounded-xl bg-secondary/70"><SelectValue placeholder="Filialni tanlang" /></SelectTrigger>
             <SelectContent>
               {branches.map((b) => (
                 <SelectItem key={b.id} value={b.id}>
@@ -127,7 +129,7 @@ export default function ProductDetail({ initialProduct = null, initialBusiness =
 
       {branches.length > 0 && (
         <PrimaryButton className="h-12 w-full" disabled={!canAdd || adding} onClick={onAdd}>
-          {adding ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Qo'shilmoqda...</> : !selectedBranchId ? "Filialni tanlang" : item ? (item.available ? "Savatga qo'shish" : "Mavjud emas") : "..."}
+          {adding ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Qo'shilmoqda...</> : canAdd ? "Savatga qo'shish" : availabilityText}
         </PrimaryButton>
       )}
 

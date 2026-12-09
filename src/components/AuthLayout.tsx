@@ -1,10 +1,24 @@
 import Link from "next/link";
-import React from "react";
+import React, { type ReactNode } from "react";
 import { ArrowLeft, Moon, Sun } from "lucide-react";
 import VimiLogo from "@/components/vimi/VimiLogo";
 import { useTheme } from "@/lib/ThemeContext";
 
-export default function AuthLayout({ title, subtitle, footer = undefined, backHref = undefined, children }) {
+type AuthLayoutProps = {
+  title: string;
+  subtitle?: string;
+  footer?: ReactNode;
+  backHref?: string;
+  children: ReactNode;
+};
+
+export default function AuthLayout({
+  title,
+  subtitle,
+  footer,
+  backHref,
+  children,
+}: AuthLayoutProps) {
   const { theme, toggleTheme } = useTheme();
 
   return (

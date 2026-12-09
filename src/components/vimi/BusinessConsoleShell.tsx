@@ -126,7 +126,7 @@ export default function BusinessConsoleShell({ children }) {
       )}
       <aside
         className={cn(
-          "liquid-aside business-console-sidebar fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col border-r px-3 py-4 text-sidebar-foreground transition-[width,transform,padding] duration-200 lg:inset-y-3 lg:left-3 lg:z-30 lg:translate-x-0 lg:rounded-2xl",
+          "liquid-aside business-console-sidebar fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col border-r px-3 py-4 text-sidebar-foreground transition-[width,transform,padding] motion-reduce:transition-none lg:inset-y-3 lg:left-3 lg:z-30 lg:translate-x-0 lg:rounded-2xl",
           sidebarOpen ? "translate-x-0" : "-translate-x-full",
           desktopSidebarOpen ? "lg:w-[272px]" : "lg:w-[76px]"
         )}
@@ -148,7 +148,7 @@ export default function BusinessConsoleShell({ children }) {
         </div>
 
         <div className={cn("business-brand-card mt-4 flex min-w-0 items-center gap-3 rounded-xl border p-3", !desktopSidebarOpen && "lg:justify-center lg:px-0")}>
-          <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-md bg-sidebar-accent">
+          <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-sidebar-accent">
             {selectedBusiness.logo_url
               ? <img src={selectedBusiness.logo_url} alt="" className="h-full w-full object-cover" />
               : <Store className="h-4 w-4 text-sidebar-foreground/70" aria-hidden="true" />}
@@ -191,7 +191,7 @@ export default function BusinessConsoleShell({ children }) {
           onToggleMobileNav={() => setSidebarOpen((open) => !open)}
           showBusinessSelector
         />
-        <main className="mx-auto w-full max-w-[1600px] px-4 pb-28 pt-5 sm:px-7 lg:px-10 lg:pb-10 lg:pt-6">
+        <main className="mx-auto w-full max-w-[1280px] px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-10 lg:pt-6">
           <nav aria-label="Sahifa yo‘li" className="business-console-breadcrumb mb-5 flex min-w-0 items-center gap-2 rounded-xl border px-3 py-2 text-sm text-muted-foreground">
             <Link href="/business" className="shrink-0 hover:text-foreground">Bizneslarim</Link>
             <span aria-hidden="true">/</span>

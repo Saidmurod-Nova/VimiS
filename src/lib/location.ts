@@ -15,6 +15,18 @@ export function haversineKm(a: Coordinates, b: Coordinates) {
 }
 
 type Coordinates = { lat: number; lng: number };
+type DetectedLocation = {
+  latitude: number;
+  longitude: number;
+  geo_area_id: string | null;
+  address?: string;
+  country: string;
+  region: string;
+  city: string;
+  district: string;
+  street?: string;
+  mahalla?: string;
+};
 type GeoArea = {
   id: string;
   name: string;
@@ -189,7 +201,9 @@ async function findGeoArea(
 
 // Reverse geocodes the coordinates through BigDataCloud, then maps the result
 // to the application's geo area hierarchy, keeping the GPS point when no address matches.
-export async function detectNearestLocation(coords: Coordinates) {
+export async function detectNearestLocation(
+  coords: Coordinates,
+): Promise<DetectedLocation> {
   const addressDetailsPromise = queryClientInstance
     .fetchQuery({
       queryKey: [

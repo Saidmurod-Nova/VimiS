@@ -4,21 +4,18 @@ import React, {
   useState,
   useEffect,
   useCallback,
-  useRef,
 } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { preferences, type State, type AppDispatch } from './store';
 import { accountApi } from './accountApi';
-import { isSupabaseMode, supabase } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/AuthContext';
-import { getCurrentPosition, detectNearestLocation } from '@/lib/location';
-import { listAddresses, saveAddress } from '@/lib/supabaseRelations';
 
 const BuyerContext = createContext(null);
 const LOC_KEY = 'vimi:selectedLocation';
 
 export function BuyerProvider({ children }) {
-  const { user, isAuthenticated, updateUser } = useAuth();
+  const { user, updateUser } = useAuth();
   const selectedLocation = useSelector(
     (state: State) => state.preferences.location,
   );
@@ -37,13 +34,6 @@ export function BuyerProvider({ children }) {
     },
     [dispatch, userId],
   );
-  const [primaryLocationLoading, setPrimaryLocationLoading] = useState(
-    Boolean(isAuthenticated && user),
-  );
-  const [primaryLocationError, setPrimaryLocationError] = useState('');
-  const primaryLocationAttemptedRef = useRef(null);
-  const primaryLocationRequestRef = useRef(null);
-
   useEffect(() => {
     let location = user?.selected_location || null;
     if (!userId) {
@@ -67,118 +57,6 @@ export function BuyerProvider({ children }) {
     },
     [dispatch, user, updateUser],
   );
-
-  const ensurePrimaryLocation = useCallback(async () => {
-    if (!user?.id) throw new Error('Joylashuvni saqlash uchun hisobga kiring.');
-    if (primaryLocationRequestRef.current?.userId === user.id) {
-      return primaryLocationRequestRef.current.promise;
-    }
-
-    const request = (async () => {
-      const addresses = await listAddresses();
-      const primary = addresses.find(
-        (address) => address.title === 'Asosiy joylashuv',
-      );
-      const currentDefault = addresses.find((address) => address.is_default);
-
-      if (primary) {
-        if (!primary.is_default && !currentDefault) {
-          return saveAddress({
-            ...primary,
-            addressId: primary.id,
-            isDefault: true,
-          });
-        }
-        return primary;
-      }
-      if (currentDefault) return currentDefault;
-
-      const saved = user.selected_location;
-      const savedCoords =
-        typeof saved?.latitude === 'number' &&
-        typeof saved?.longitude === 'number';
-      const coords = savedCoords
-        ? { lat: Number(saved.latitude), lng: Number(saved.longitude) }
-        : await getCurrentPosition();
-      const area = savedCoords
-        ? saved
-        : await detectNearestLocation(coords).catch(() => null);
-      const addressLabel =
-        [
-          ...new Set(
-            [
-              area?.address,
-              area?.district,
-              area?.city,
-              area?.region,
-              area?.country,
-            ].filter(Boolean),
-            [
-              area?.street,
-              area?.mahalla,
-              area?.district,
-              area?.city,
-              area?.region,
-              area?.country,
-            ].filter(Boolean),
-          ),
-        ].join(', ') ||
-        `GPS: ${coords.lat.toFixed(6)}, ${coords.lng.toFixed(6)}`;
-
-      if (!user.selected_location) {
-        try {
-          await setLocation({
-            ...(area || {}),
-            latitude: coords.lat,
-            longitude: coords.lng,
-          });
-        } catch {}
-      }
-
-      return saveAddress({
-        title: 'Asosiy joylashuv',
-        address: addressLabel,
-        latitude: coords.lat,
-        longitude: coords.lng,
-        isDefault: true,
-      });
-    })();
-
-    primaryLocationRequestRef.current = { userId: user.id, promise: request };
-    try {
-      return await request;
-    } finally {
-      if (primaryLocationRequestRef.current?.promise === request) {
-        primaryLocationRequestRef.current = null;
-      }
-    }
-  }, [setLocation, user]);
-
-  const initializePrimaryLocation = useCallback(async () => {
-    setPrimaryLocationLoading(true);
-    setPrimaryLocationError('');
-    try {
-      return await ensurePrimaryLocation();
-    } catch (error) {
-      setPrimaryLocationError(
-        error?.message || 'Asosiy joylashuvni aniqlab bo‘lmadi.',
-      );
-      throw error;
-    } finally {
-      setPrimaryLocationLoading(false);
-    }
-  }, [ensurePrimaryLocation]);
-
-  useEffect(() => {
-    if (!isAuthenticated || !user?.id) {
-      primaryLocationAttemptedRef.current = null;
-      setPrimaryLocationLoading(false);
-      return;
-    }
-    if (primaryLocationAttemptedRef.current === user.id) return;
-    primaryLocationAttemptedRef.current = user.id;
-    initializePrimaryLocation().catch(() => {});
-  }, [initializePrimaryLocation, isAuthenticated, user?.id]);
 
   const connectStore = useCallback(
     async (storeId) => {
@@ -331,9 +209,6 @@ export function BuyerProvider({ children }) {
         isFavorite,
         toggleFavorite,
         removeSavedStore,
-        primaryLocationLoading,
-        primaryLocationError,
-        ensurePrimaryLocation,
       }}
     >
       {children}

@@ -10,14 +10,9 @@ export default function AuthLayout({ title, subtitle, footer = undefined, childr
   return (
     <main className="auth-shell min-h-screen bg-background text-foreground">
       <div className="grid min-h-screen grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(500px,0.92fr)]">
-        <section className="relative flex min-h-[210px] flex-col justify-between overflow-hidden bg-[#1f4938] px-5 py-5 text-white sm:min-h-[250px] sm:px-10 sm:py-8 md:sticky md:top-0 md:h-screen md:min-h-screen md:px-12 md:py-12 xl:px-16 xl:py-16">
-          <img
-            src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1800&q=88"
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-[#102e24]/75" />
+        <section className="relative flex min-h-[210px] flex-col justify-between overflow-hidden bg-[#010614] px-5 py-5 text-white sm:min-h-[250px] sm:px-10 sm:py-8 md:sticky md:top-0 md:h-screen md:min-h-screen md:px-12 md:py-12 xl:px-16 xl:py-16">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_78%_28%,rgba(0,229,160,0.22),transparent_54%),radial-gradient(ellipse_at_12%_82%,rgba(0,214,160,0.12),transparent_58%),linear-gradient(135deg,#020A1E,#010614)]" />
+          <div className="absolute inset-0 opacity-40 [background-image:radial-gradient(1px_1px_at_18%_22%,white_40%,transparent_100%),radial-gradient(1px_1px_at_72%_68%,#00D6A0_40%,transparent_100%),radial-gradient(1px_1px_at_88%_18%,white_40%,transparent_100%)]" />
           <div className="relative z-10 flex items-center gap-3 text-sm font-semibold text-white/90">
             <span className="grid h-10 w-10 place-items-center rounded-lg border border-white/30 bg-white/10 text-lg font-bold">V</span>
             VireonSpes <span className="font-normal text-white/60">/</span> Yaqin bozor

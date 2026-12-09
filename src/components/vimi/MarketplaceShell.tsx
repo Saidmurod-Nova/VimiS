@@ -13,6 +13,7 @@ import NotificationBell from "@/components/vimi/NotificationBell";
 import PlatformAccountMenu from "@/components/vimi/PlatformAccountMenu";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { useAuth } from "@/lib/AuthContext";
 
 const navigation = [
   { to: "/", label: "Bosh sahifa", icon: Home, end: true },
@@ -73,12 +74,16 @@ function NavigationLink({ item, mobile = false, drawer = false, onClick = undefi
 export default function MarketplaceShell({ children }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { isAuthenticated, authChecked } = useAuth();
+  const { totalItems } = useCart();
+  const [menuOpen, setMenuOpen] = useState(false);
   const isHome = pathname === "/";
   function openSearch(value: string) {
     router.push(value ? "/search?" + new URLSearchParams({ q: value }) : "/search");
   }
-  const { totalItems } = useCart();
-  const [menuOpen, setMenuOpen] = useState(false);
+  if (isHome && (!authChecked || !isAuthenticated)) {
+    return <>{children}</>;
+  }
   const bottomNavigation = [
     { to: "/", label: "Bosh sahifa", icon: Home, end: true },
     { to: "/catalog", label: "Katalog", icon: LayoutGrid },

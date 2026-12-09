@@ -12,7 +12,14 @@ import CategorySelect from "@/components/vimi/CategorySelect";
 import GeoSelect from "@/components/vimi/GeoSelect";
 import LogoUpload from "@/components/vimi/LogoUpload";
 import dynamic from "next/dynamic";
-const MapPicker = dynamic(() => import("@/components/vimi/MapPicker"), { ssr: false });
+const MapPicker = dynamic(() => import("@/components/vimi/MapPicker"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-[280px] items-center justify-center rounded-2xl border border-border bg-muted/40 text-sm text-muted-foreground sm:h-[340px]">
+      Xaritani yuklash...
+    </div>
+  ),
+});
 import { TextInput } from "@/components/vimi/VimiInput";
 import { PrimaryButton, SecondaryButton } from "@/components/vimi/VimiButton";
 import { useToast } from "@/components/ui/use-toast";

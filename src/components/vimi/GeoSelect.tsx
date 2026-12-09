@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useState } from "react";
 import { loadGeoAreas } from "@/lib/location";
+import { queryClientInstance } from "@/lib/query-client";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 
@@ -49,7 +50,11 @@ export default function GeoSelect({ onChange, initialLocation = undefined }) {
         const list = await loadGeoAreas({ type: "country" });
         if (!active) return;
         setCountries(list || []);
-        if (list && list[0]) {
+        if (!list?.length) {
+          setError("Hududlar topilmadi. Supabase geo_areas ma’lumotlari va o‘qish ruxsatini tekshiring.");
+          return;
+        }
+        if (list[0]) {
           const countryName = initialLocation?.country?.trim().toLocaleLowerCase();
           const c = list.find((item) => item.name.trim().toLocaleLowerCase() === countryName) || list[0];
           setCountry(c.id);
@@ -128,7 +133,14 @@ export default function GeoSelect({ onChange, initialLocation = undefined }) {
       {error && (
         <div className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">
           <p role="alert">{error}</p>
-          <button type="button" className="mt-2 font-medium underline" onClick={() => setReloadKey((key) => key + 1)}>
+          <button
+            type="button"
+            className="mt-2 font-medium underline"
+            onClick={async () => {
+              await queryClientInstance.invalidateQueries({ queryKey: ["geo_areas"] });
+              setReloadKey((key) => key + 1);
+            }}
+          >
             Hududlarni qayta yuklash
           </button>
         </div>

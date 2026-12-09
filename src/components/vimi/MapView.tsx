@@ -1,17 +1,38 @@
-import React from "react";
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import React, { useEffect } from "react";
+import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 
+const iconUrl = typeof markerIcon === "string" ? markerIcon : markerIcon?.src;
+const shadowUrl = typeof markerShadow === "string" ? markerShadow : markerShadow?.src;
+
 const icon = L.icon({
-  iconUrl: markerIcon.src,
-  shadowUrl: markerShadow.src,
+  iconUrl,
+  shadowUrl,
   iconSize: [25, 41],
   iconAnchor: [12, 41],
   popupAnchor: [0, -34]
 });
+
+function MapReady() {
+  const map = useMap();
+  useEffect(() => {
+    const invalidate = () => map.invalidateSize({ pan: false });
+    const firstFrame = window.requestAnimationFrame(invalidate);
+    const secondFrame = window.requestAnimationFrame(() => window.requestAnimationFrame(invalidate));
+    const observer = new ResizeObserver(invalidate);
+    observer.observe(map.getContainer());
+
+    return () => {
+      window.cancelAnimationFrame(firstFrame);
+      window.cancelAnimationFrame(secondFrame);
+      observer.disconnect();
+    };
+  }, [map]);
+  return null;
+}
 
 export default function MapView({ branches, onSelect = undefined, className = "" }) {
   const points = branches.filter((b) => b.latitude && b.longitude);
@@ -32,6 +53,7 @@ export default function MapView({ branches, onSelect = undefined, className = ""
         scrollWheelZoom
         className="relative z-0 h-[360px] w-full overflow-hidden rounded-2xl border border-border"
       >
+        <MapReady />
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap" />
         {points.map((b) => (
           <Marker key={b.id} position={[b.latitude, b.longitude]} icon={icon} eventHandlers={{ click: () => onSelect?.(b) }}>

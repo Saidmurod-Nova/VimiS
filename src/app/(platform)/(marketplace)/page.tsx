@@ -1,4 +1,4 @@
-import Home from '@/screens/buyer/Home';
+import RootHome from '@/screens/buyer/RootHome';
 import StructuredData from '@/components/seo/StructuredData';
 import {
   createPageMetadata,
@@ -24,7 +24,7 @@ export default function Page() {
           description,
         })}
       />
-      <Home />
+      <RootHome />
     </>
   );
 }

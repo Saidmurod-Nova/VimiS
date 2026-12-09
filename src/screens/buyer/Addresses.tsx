@@ -1,0 +1,93 @@
+import React, { useState } from "react";
+import { useRouter } from 'next/navigation';
+import { MapPin, Plus, Pencil, Trash2, Star, Loader2 } from "lucide-react";
+import PageHeader from "@/components/vimi/PageHeader";
+import { PrimaryButton, GhostButton } from "@/components/vimi/VimiButton";
+import HoldToDeleteButton from "@/components/vimi/HoldToDeleteButton";
+import { EmptyState, ErrorState, LoadingState } from "@/components/vimi/States";
+import { deleteAddress, saveAddress } from "@/lib/supabaseRelations";
+import { useAuth } from "@/lib/AuthContext";
+import { accountApi } from "@/lib/accountApi";
+import { useToast } from "@/components/ui/use-toast";
+
+export default function Addresses() {
+  const router = useRouter();
+  const { toast } = useToast();
+  const {user} = useAuth();
+  const query = accountApi.useAddressesQuery(user?.id || "", { skip: !user?.id });
+  const addresses = query.currentData;
+  const loading = query.isLoading;
+  const error = query.isError && "Manzillar yuklanmadi";
+  const load = query.refetch;
+  const [removing, setRemoving] = useState(false);
+  const [defaulting, setDefaulting] = useState(null);
+
+  const onRemove = async (id) => {
+    setRemoving(true);
+    try {
+      await deleteAddress(id);
+      toast({ title: "Manzil o'chirildi" }); await load();
+    }
+    catch (e) { toast({ title: e?.response?.data?.error || "O'chirib bo'lmadi", variant: "destructive" }); }
+    finally { setRemoving(false); }
+  };
+
+  const setDefault = async (a) => {
+    setDefaulting(a.id);
+    try {
+      await saveAddress({ addressId: a.id, ...a, isDefault: true });
+      toast({ title: "Asosiy manzil belgilandi" });
+      await load();
+    } catch (e) {
+      toast({ title: e?.response?.data?.error || "Yangilanmadi", variant: "destructive" });
+    } finally {
+      setDefaulting(null);
+    }
+  };
+
+  return (
+    <div className="animate-fade-in space-y-5">
+      <PageHeader title="Manzillarim" backTo={-1} />
+
+      {loading ? <LoadingState /> : error ? <ErrorState title={error} onRetry={load} /> : !addresses || addresses.length === 0 ? (
+        <EmptyState icon={MapPin} title="Saqlangan manzillar yo'q" description="Yetkazib berish uchun manzil qo'shing." action={<PrimaryButton onClick={() => router.push("/addresses/new")} className="h-10 gap-2"><Plus className="h-4 w-4" />Manzil qo'shish</PrimaryButton>} />
+      ) : (
+        <>
+          <div className="space-y-3">
+            {addresses.map((a) => (
+              <div key={a.id} className="rounded-2xl border border-border bg-card p-4">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium">{a.title}</span>
+                  {a.is_default && <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">Asosiy</span>}
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">{a.address}</p>
+                {a.latitude != null && a.longitude != null && (
+                  <p className="mt-1 text-[10px] text-muted-foreground/70">{Number(a.latitude).toFixed(4)}, {Number(a.longitude).toFixed(4)}</p>
+                )}
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  {!a.is_default && (
+                    <GhostButton type="button" onClick={() => setDefault(a)} disabled={defaulting === a.id} className="h-8 gap-1 px-2 text-xs">
+                      {defaulting === a.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Star className="h-3.5 w-3.5" />}Asosiy qilish
+                    </GhostButton>
+                  )}
+                  <GhostButton type="button" onClick={() => router.push(`/addresses/${a.id}/edit`)} className="h-8 gap-1 px-2 text-xs"><Pencil className="h-3.5 w-3.5" />Tahrirlash</GhostButton>
+                  <HoldToDeleteButton
+                    onConfirm={() => onRemove(a.id)}
+                    ariaLabel={`${a.title || "Manzil"}ni o‘chirish uchun bosib ushlab turing`}
+                    ariaDescription="Avvalgi buyurtmalarga ta’sir qilmaydi. O‘chirish uchun bosib ushlab turing."
+                    disabled={removing}
+                    className="h-8 min-h-8 gap-1 rounded-lg px-2 text-xs"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />O'chirish
+                  </HoldToDeleteButton>
+                </div>
+              </div>
+            ))}
+          </div>
+          <PrimaryButton onClick={() => router.push("/addresses/new")} className="h-12 w-full gap-2"><Plus className="h-4 w-4" />Yangi manzil qo'shish</PrimaryButton>
+        </>
+      )}
+
+    </div>
+  );
+}

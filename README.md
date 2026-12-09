@@ -31,5 +31,3 @@ Node.js 22+ bilan VS Code terminalida `npm ci`, `npm run typecheck`, `npm run li
 ## Ko‘cha va mahallani aniqlash
 
 GPS orqali hudud aniqlanganda ko‘cha yoki mahalla ma’lumoti OpenStreetMap Nominatim’dan olinadi; koordinata ushbu xizmatga yuboriladi va natija OSM xarita qamroviga bog‘liq bo‘lgani uchun doim ham mavjud bo‘lmasligi yoki taxminiy chiqishi mumkin. Nominatim ma’lumotlari ko‘rsatilgan joyda OpenStreetMap attribution’i beriladi. Ommaviy Nominatim xizmati butun ilova bo‘yicha soniyasiga ko‘pi bilan bitta so‘rovga ruxsat beradi; trafik oshsa, o‘z proxy/cache’ingiz yoki tijoriy geokodlash xizmatidan foydalaning.
-
-Checkout ochilganda joriy GPS manzili bir martalik yetkazib berish manzili sifatida tanlanadi; saqlangan manzillar undan pastda ko‘rsatiladi va xohlasa tanlanishi mumkin. Bir martalik manzil profil manzillari ro‘yxatiga saqlanmaydi. Buning uchun `202612080002_checkout_temporary_address.sql` migratsiyasini Supabase’ga qo‘llang.

@@ -4,8 +4,7 @@ import { requireSupabase } from '@/lib/supabase';
  * Supabase RPC wrappers for order operations.
  *
  * These functions work only after:
- * 1) the Supabase schema and migration 003 are applied (plus migration
- *    202612080002 for one-time GPS checkout),
+ * 1) the Supabase schema and migration 003 are applied,
  * 2) the user is authenticated through Supabase,
  * 3) the cart/address data already exists in Supabase.
  *
@@ -30,53 +29,6 @@ export async function checkoutSupabase({
     p_cart_id: String(cartId),
     p_address_id: String(addressId),
     p_payment_method: paymentMethod,
-    p_notes: notes,
-  });
-  if (error) throw new Error(error.message || 'Buyurtma yaratilmadi.');
-  if (!data?.ok || !data?.order_id) {
-    throw new Error('Buyurtma yaratilgani tasdiqlanmadi.');
-  }
-  return data;
-}
-
-export async function checkoutWithLocationSupabase({
-  cartId,
-  address,
-  latitude,
-  longitude,
-  notes = '',
-}: {
-  cartId: string;
-  address: string;
-  latitude: number;
-  longitude: number;
-  notes?: string;
-}) {
-  if (!cartId || !address.trim()) {
-    throw new Error('Savat va yetkazib berish manzili majburiy.');
-  }
-  if (
-    !Number.isFinite(latitude) ||
-    latitude < -90 ||
-    latitude > 90 ||
-    !Number.isFinite(longitude) ||
-    longitude < -180 ||
-    longitude > 180
-  ) {
-    throw new Error('Joylashuv koordinatasi noto‘g‘ri.');
-  }
-
-  const client = requireSupabase();
-  const { data: { user }, error: userError } = await client.auth.getUser();
-  if (userError || !user) {
-    throw new Error('Buyurtma berish uchun Supabase hisobiga kiring.');
-  }
-
-  const { data, error } = await client.rpc('vimi_checkout_with_location', {
-    p_cart_id: String(cartId),
-    p_delivery_address: address.trim(),
-    p_latitude: latitude,
-    p_longitude: longitude,
     p_notes: notes,
   });
   if (error) throw new Error(error.message || 'Buyurtma yaratilmadi.');

@@ -20,12 +20,11 @@ function ThemeSync() {
   const { theme } = useTheme();
   const dispatch = useDispatch();
   useEffect(() => {
-    const saved = localStorage.getItem(key);
-    if (saved === 'dark' || saved === 'light') {
-      if (saved !== theme) {
-        dispatch(preferences.actions.selectTheme(saved));
-        return;
-      }
+    if (!theme) {
+      const saved = localStorage.getItem(key);
+      dispatch(preferences.actions.selectTheme(saved === 'dark' || saved === 'light'
+        ? saved : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+      return;
     }
     document.documentElement.classList.toggle('dark', theme === 'dark');
     localStorage.setItem(key, theme);

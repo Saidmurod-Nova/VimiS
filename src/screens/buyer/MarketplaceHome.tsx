@@ -197,23 +197,41 @@ export default function MarketplaceHome() {
         {categories.length > 0 && (
           <section className="space-y-3">
             <h2 className="text-sm font-semibold">Kategoriyalar</h2>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-start gap-3">
               {categories.filter((category) => !category.parent_id).map((category) => {
-                const hasChildren = categories.some((child) => child.parent_id === category.id);
+                const children = categories.filter((child) => child.parent_id === category.id);
+                const hasChildren = children.length > 0;
                 const open = openCategory === category.id;
                 return (
-                  <button
-                    key={category.id}
-                    type="button"
-                    onClick={() => hasChildren
-                      ? setOpenCategory(open ? '' : category.id)
-                      : router.push(`/catalog?categoryId=${encodeURIComponent(category.id)}`)}
-                    className="flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium hover:bg-accent"
-                  >
-                    <CategoryIcon icon={category.icon} />
-                    {category.name}
-                    {hasChildren && <ChevronRight className={`h-4 w-4 transition ${open ? 'rotate-90' : ''}`} />}
-                  </button>
+                  <div key={category.id} className="flex flex-col items-start gap-2">
+                    <button
+                      type="button"
+                      aria-expanded={hasChildren ? open : undefined}
+                      onClick={() => hasChildren
+                        ? setOpenCategory(open ? '' : category.id)
+                        : router.push(`/catalog?categoryId=${encodeURIComponent(category.id)}`)}
+                      className="flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent"
+                    >
+                      <CategoryIcon icon={category.icon} />
+                      {category.name}
+                      {hasChildren && <ChevronRight className={`h-4 w-4 transition-transform ${open ? 'rotate-90' : ''}`} />}
+                    </button>
+                    {open && hasChildren && (
+                      <div className="ml-3 flex flex-wrap gap-2 border-l-2 border-primary/25 py-1 pl-3">
+                        {children.map((child) => (
+                          <button
+                            key={child.id}
+                            type="button"
+                            onClick={() => router.push(`/catalog?categoryId=${encodeURIComponent(child.id)}`)}
+                            className="flex items-center gap-2 rounded-full border border-border bg-secondary/70 px-3 py-1.5 text-xs font-medium text-secondary-foreground transition-colors hover:border-primary/40 hover:bg-accent hover:text-accent-foreground"
+                          >
+                            <CategoryIcon icon={child.icon} />
+                            {child.name}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </div>

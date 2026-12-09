@@ -13,23 +13,24 @@ const key = 'vimi:theme';
 export function useTheme() {
   const dispatch = useDispatch();
   const storedTheme = useSelector((state: State) => state.preferences.theme);
-  const theme = storedTheme ?? 'light';
+  const theme = storedTheme ?? 'dark';
   return { theme, toggleTheme: () => dispatch(preferences.actions.toggleTheme()) };
 }
 
 function ThemeSync() {
-  const { theme } = useTheme();
+  const theme = useSelector((state: State) => state.preferences.theme);
   const dispatch = useDispatch();
 
+  // Load the saved preference before applying any theme to the document.
   useEffect(() => {
     const saved = localStorage.getItem(key);
-    const initialTheme = saved === 'dark' || saved === 'light'
-      ? saved
-      : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    const initialTheme = saved === 'dark' || saved === 'light' ? saved : 'dark';
     dispatch(preferences.actions.selectTheme(initialTheme));
   }, [dispatch]);
 
+  // Do not overwrite the saved preference while Redux is still uninitialized.
   useEffect(() => {
+    if (theme !== 'dark' && theme !== 'light') return;
     document.documentElement.classList.toggle('dark', theme === 'dark');
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;

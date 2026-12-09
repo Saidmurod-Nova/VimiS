@@ -242,7 +242,7 @@ export default function MarketplaceHome() {
                       aria-expanded={hasChildren ? open : undefined}
                       onClick={(event) => {
                         if (!hasChildren) {
-                          router.push(`/search?categoryId=${encodeURIComponent(category.id)}`);
+                          router.push(`/catalog?categoryId=${encodeURIComponent(category.id)}`);
                           return;
                         }
                         if (open) {
@@ -270,7 +270,7 @@ export default function MarketplaceHome() {
                     <button
                       key={child.id}
                       type="button"
-                      onClick={() => router.push(`/search?categoryId=${encodeURIComponent(child.id)}`)}
+                      onClick={() => router.push(`/catalog?categoryId=${encodeURIComponent(child.id)}`)}
                       className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-border bg-secondary/70 px-3 py-1.5 text-xs font-medium text-secondary-foreground transition-colors hover:border-primary/40 hover:bg-accent hover:text-accent-foreground"
                     >
                       <CategoryIcon icon={child.icon} />

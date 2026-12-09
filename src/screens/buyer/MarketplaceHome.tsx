@@ -31,6 +31,7 @@ export default function MarketplaceHome() {
   const [connecting, setConnecting] = useState(false);
   const [locationOpen, setLocationOpen] = useState(false);
   const [openCategory, setOpenCategory] = useState('');
+  const [closingCategory, setClosingCategory] = useState('');
   const [openCategoryOffset, setOpenCategoryOffset] = useState(0);
   const categoryStripRef = useRef<HTMLDivElement | null>(null);
   const categoryDragRef = useRef<{ startX: number; scrollLeft: number; dragging: boolean } | null>(null);
@@ -246,14 +247,17 @@ export default function MarketplaceHome() {
                           return;
                         }
                         if (open) {
+                          setClosingCategory(openCategory);
                           setOpenCategory('');
+                          window.setTimeout(() => setClosingCategory(''), 300);
                           return;
                         }
+                        setClosingCategory('');
                         setOpenCategory(category.id);
                         setOpenCategoryOffset(event.currentTarget.offsetLeft);
+                        const selectedButton = event.currentTarget;
                         requestAnimationFrame(() => {
                           const strip = categoryStripRef.current;
-                          const selectedButton = event.currentTarget as HTMLButtonElement;
                           if (!strip || !selectedButton) return;
                           const stripRect = strip.getBoundingClientRect();
                           const buttonRect = selectedButton.getBoundingClientRect();
@@ -279,7 +283,7 @@ export default function MarketplaceHome() {
                     className="flex w-max flex-nowrap items-center gap-2 py-0.5"
                     style={{ marginLeft: openCategoryOffset, transition: "transform 300ms ease, opacity 300ms ease", opacity: openCategory ? 1 : 0 }}
                   >
-                    {categories.filter((child) => child.parent_id === openCategory).map((child) => (
+                    {categories.filter((child) => child.parent_id === (openCategory || closingCategory)).map((child) => (
                       <button
                         key={child.id}
                         type="button"

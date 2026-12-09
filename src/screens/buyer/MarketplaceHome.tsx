@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
@@ -31,6 +31,8 @@ export default function MarketplaceHome() {
   const [connecting, setConnecting] = useState(false);
   const [locationOpen, setLocationOpen] = useState(false);
   const [openCategory, setOpenCategory] = useState('');
+  const categoryStripRef = useRef<HTMLDivElement | null>(null);
+  const categoryDragRef = useRef<{ startX: number; scrollLeft: number; dragging: boolean } | null>(null);
 
   const categories = catalog.data?.categories || [];
   const products = catalog.data?.products || [];
@@ -197,33 +199,66 @@ export default function MarketplaceHome() {
         {categories.length > 0 && (
           <section className="space-y-3">
             <h2 className="text-sm font-semibold">Kategoriyalar</h2>
-            <div className="flex flex-wrap items-start gap-3">
+            <div
+              ref={categoryStripRef}
+              className="category-scroll-strip flex w-full cursor-grab select-none items-center gap-3 overflow-x-auto overflow-y-hidden pb-2 active:cursor-grabbing"
+              onPointerDown={(event) => {
+                if (event.button !== 0) return;
+                const element = categoryStripRef.current;
+                if (!element) return;
+                categoryDragRef.current = {
+                  startX: event.clientX,
+                  scrollLeft: element.scrollLeft,
+                  dragging: false,
+                };
+              }}
+              onPointerMove={(event) => {
+                const drag = categoryDragRef.current;
+                const element = categoryStripRef.current;
+                if (!drag || !element || (event.buttons & 1) !== 1) return;
+                const distance = event.clientX - drag.startX;
+                if (Math.abs(distance) > 4) drag.dragging = true;
+                if (drag.dragging) element.scrollLeft = drag.scrollLeft - distance;
+              }}
+              onPointerUp={() => { categoryDragRef.current = null; }}
+              onPointerCancel={() => { categoryDragRef.current = null; }}
+              onPointerLeave={() => { if (categoryDragRef.current && !categoryDragRef.current.dragging) categoryDragRef.current = null; }}
+              onClickCapture={(event) => {
+                if (categoryDragRef.current?.dragging) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  categoryDragRef.current = null;
+                }
+              }}
+              role="region"
+              aria-label="Mahsulot kategoriyalari"
+            >
               {categories.filter((category) => !category.parent_id).map((category) => {
                 const children = categories.filter((child) => child.parent_id === category.id);
                 const hasChildren = children.length > 0;
                 const open = openCategory === category.id;
                 return (
-                  <div key={category.id} className="flex flex-col items-start gap-2">
+                  <div key={category.id} className="flex shrink-0 items-center gap-2">
                     <button
                       type="button"
                       aria-expanded={hasChildren ? open : undefined}
                       onClick={() => hasChildren
                         ? setOpenCategory(open ? '' : category.id)
                         : router.push(`/catalog?categoryId=${encodeURIComponent(category.id)}`)}
-                      className="flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent"
+                      className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent"
                     >
                       <CategoryIcon icon={category.icon} />
                       {category.name}
                       {hasChildren && <ChevronRight className={`h-4 w-4 transition-transform ${open ? 'rotate-90' : ''}`} />}
                     </button>
                     {open && hasChildren && (
-                      <div className="ml-3 flex flex-wrap gap-2 border-l-2 border-primary/25 py-1 pl-3">
+                      <div className="flex shrink-0 items-center gap-2 border-l-2 border-primary/25 py-1 pl-3">
                         {children.map((child) => (
                           <button
                             key={child.id}
                             type="button"
                             onClick={() => router.push(`/catalog?categoryId=${encodeURIComponent(child.id)}`)}
-                            className="flex items-center gap-2 rounded-full border border-border bg-secondary/70 px-3 py-1.5 text-xs font-medium text-secondary-foreground transition-colors hover:border-primary/40 hover:bg-accent hover:text-accent-foreground"
+                            className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-border bg-secondary/70 px-3 py-1.5 text-xs font-medium text-secondary-foreground transition-colors hover:border-primary/40 hover:bg-accent hover:text-accent-foreground"
                           >
                             <CategoryIcon icon={child.icon} />
                             {child.name}

@@ -697,3 +697,21 @@ html, body {
   background-color: hsl(var(--card));
   border-color: hsl(var(--input));
 }
+
+
+/* Horizontal category rail: keep every category on one line and allow drag scrolling. */
+.category-scroll-strip {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--muted-foreground) / .35) transparent;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+}
+.category-scroll-strip::-webkit-scrollbar { height: 5px; }
+.category-scroll-strip::-webkit-scrollbar-track { background: transparent; }
+.category-scroll-strip::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted-foreground) / .3);
+  border-radius: 9999px;
+}
+.category-scroll-strip::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / .55);
+}

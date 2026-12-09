@@ -4,7 +4,7 @@ import { ArrowLeft, Moon, Sun } from "lucide-react";
 import VimiLogo from "@/components/vimi/VimiLogo";
 import { useTheme } from "@/lib/ThemeContext";
 
-export default function AuthLayout({ title, subtitle, footer = undefined, backHref, children }) {
+export default function AuthLayout({ title, subtitle, footer = undefined, backHref = undefined, children }) {
   const { theme, toggleTheme } = useTheme();
 
   return (

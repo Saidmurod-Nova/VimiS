@@ -201,7 +201,7 @@ export default function MarketplaceHome() {
             <h2 className="text-sm font-semibold">Kategoriyalar</h2>
             <div
               ref={categoryStripRef}
-              className="category-scroll-strip flex w-full cursor-grab select-none items-center gap-3 overflow-x-auto overflow-y-hidden pb-2 active:cursor-grabbing"
+              className="category-scroll-strip flex w-full cursor-grab select-none items-start gap-3 overflow-x-auto overflow-y-hidden active:cursor-grabbing"
               onPointerDown={(event) => {
                 if (event.button !== 0) return;
                 const element = categoryStripRef.current;
@@ -238,13 +238,13 @@ export default function MarketplaceHome() {
                 const hasChildren = children.length > 0;
                 const open = openCategory === category.id;
                 return (
-                  <div key={category.id} className="flex shrink-0 items-center gap-2">
+                  <div key={category.id} className="flex shrink-0 flex-col items-start gap-2">
                     <button
                       type="button"
                       aria-expanded={hasChildren ? open : undefined}
                       onClick={() => hasChildren
                         ? setOpenCategory(open ? '' : category.id)
-                        : router.push(`/catalog?categoryId=${encodeURIComponent(category.id)}`)}
+                        : router.push(`/search?categoryId=${encodeURIComponent(category.id)}`)}
                       className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent"
                     >
                       <CategoryIcon icon={category.icon} />
@@ -252,12 +252,12 @@ export default function MarketplaceHome() {
                       {hasChildren && <ChevronRight className={`h-4 w-4 transition-transform ${open ? 'rotate-90' : ''}`} />}
                     </button>
                     {open && hasChildren && (
-                      <div className="flex shrink-0 items-center gap-2 border-l-2 border-primary/25 py-1 pl-3">
+                      <div className="ml-3 flex max-w-[min(80vw,520px)] flex-wrap items-center gap-2 border-l-2 border-primary/25 py-1 pl-3">
                         {children.map((child) => (
                           <button
                             key={child.id}
                             type="button"
-                            onClick={() => router.push(`/catalog?categoryId=${encodeURIComponent(child.id)}`)}
+                            onClick={() => router.push(`/search?categoryId=${encodeURIComponent(child.id)}`)}
                             className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-border bg-secondary/70 px-3 py-1.5 text-xs font-medium text-secondary-foreground transition-colors hover:border-primary/40 hover:bg-accent hover:text-accent-foreground"
                           >
                             <CategoryIcon icon={child.icon} />

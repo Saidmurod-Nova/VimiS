@@ -395,36 +395,38 @@ export async function getPublicBusinessById(businessId) {
 }
 
 /** Search public stores and products. Result shape is compatible with Search cards. */
-export async function searchPublicCatalog(query, { limit = 30 } = {}) {
-  const term = String(query || '').trim().replace(/[%_,]/g, ' ');
-  if (!term) return { businesses: [], products: [] };
+export async function searchPublicCatalog({ term: rawTerm = '', categoryId = '' } = {}, { limit = 30 } = {}) {
+  const term = String(rawTerm || '').trim().replace(/[%_,]/g, ' ');
+  const selectedId = String(categoryId || '').trim();
+  if (!term && !selectedId) return { businesses: [], products: [] };
   const client = requireSupabase();
   const safeLimit = Math.min(Math.max(Number(limit) || 30, 1), 60);
-  const [{ data: businesses, error: businessError }, { data: products, error: productError }] = await Promise.all([
-    client.from('businesses').select('id,name,description,logo_url,category_id,category_name,store_id,is_active')
-      .eq('is_active', true).or(`name.ilike.%${term}%,store_id.ilike.%${term}%`).limit(safeLimit),
-    client.from('products').select('id,business_id,name,description,image_url,price,category_name,is_active')
-      .eq('is_active', true).ilike('name', `%${term}%`).limit(safeLimit),
-  ]);
-  fail(businessError, 'Do‘konlarni qidirib bo‘lmadi.');
-  fail(productError, 'Mahsulotlarni qidirib bo‘lmadi.');
-  const bizRows = businesses || [];
-  const bizMap = new Map(bizRows.map((b) => [b.id, b]));
-  const productBusinessIds = [...new Set((products || []).map((p) => p.business_id))];
-  const missingIds = productBusinessIds.filter((id) => !bizMap.has(id));
-  if (missingIds.length) {
-    const { data: extra, error: extraError } = await client.from('businesses')
-      .select('id,name,description,logo_url,category_id,category_name,store_id,is_active')
-      .in('id', missingIds).eq('is_active', true);
-    fail(extraError, 'Mahsulot do‘konlarini yuklab bo‘lmadi.');
-    for (const b of (extra || [])) bizMap.set(b.id, b);
+  let categoryIds = [];
+  if (selectedId) {
+    const categories = await listPublicCategories();
+    const selected = categories.find((category) => String(category.id) === selectedId);
+    if (!selected) return { businesses: [], products: [] };
+    categoryIds = selected.parent_id ? [selectedId] : [selectedId, ...categories.filter((category) => String(category.parent_id) === selectedId).map((category) => String(category.id))];
   }
-  const visibleProducts = (products || []).filter((p) => bizMap.has(p.business_id)).map((p) => ({
-    ...p, product_id: p.id, business_name: bizMap.get(p.business_id)?.name || '', price: Number(p.price),
-  }));
+  let businessQuery = client.from('businesses').select('id,name,description,logo_url,category_id,category_name,store_id,is_active').eq('is_active', true).limit(safeLimit);
+  if (term) businessQuery = businessQuery.or(`name.ilike.%${term}%,store_id.ilike.%${term}%`);
+  if (categoryIds.length) businessQuery = businessQuery.in('category_id', categoryIds);
+  const { data: businesses, error: businessError } = await businessQuery;
+  fail(businessError, 'Do‘konlarni qidirib bo‘lmadi.');
+  const bizRows = businesses || [];
+  const bizMap = new Map(bizRows.map((business) => [business.id, business]));
+  const businessIds = bizRows.map((business) => business.id);
+  let products = [];
+  if (businessIds.length) {
+    let productQuery = client.from('products').select('id,business_id,name,description,image_url,price,category_name,is_active').eq('is_active', true).in('business_id', businessIds).limit(safeLimit);
+    if (term) productQuery = productQuery.ilike('name', `%${term}%`);
+    const { data, error } = await productQuery;
+    fail(error, 'Mahsulotlarni qidirib bo‘lmadi.');
+    products = data || [];
+  }
+  const visibleProducts = products.map((product) => ({ ...product, product_id: product.id, business_name: bizMap.get(product.business_id)?.name || '', price: Number(product.price) }));
   return { businesses: bizRows, products: visibleProducts };
 }
-
 export async function listBuyerStores(userId: string) {
   const supabase = requireSupabase();
   const businessFields =

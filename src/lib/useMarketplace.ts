@@ -47,9 +47,9 @@ export const marketplaceApi = createApi({
       },
       providesTags: ['Catalog'],
     }),
-    search: build.query<Awaited<ReturnType<typeof searchPublicCatalog>>, string>({
-      async queryFn(term) {
-        try { return { data: await searchPublicCatalog(term) }; }
+    search: build.query<Awaited<ReturnType<typeof searchPublicCatalog>>, { term?: string; categoryId?: string }>({
+      async queryFn(args) {
+        try { return { data: await searchPublicCatalog(args) }; }
         catch (error) { return queryError(error); }
       },
       providesTags: ['Search'],

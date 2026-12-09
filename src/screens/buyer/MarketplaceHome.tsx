@@ -31,6 +31,7 @@ export default function MarketplaceHome() {
   const [connecting, setConnecting] = useState(false);
   const [locationOpen, setLocationOpen] = useState(false);
   const [openCategory, setOpenCategory] = useState('');
+  const [openCategoryOffset, setOpenCategoryOffset] = useState(0);
   const categoryStripRef = useRef<HTMLDivElement | null>(null);
   const categoryDragRef = useRef<{ startX: number; scrollLeft: number; dragging: boolean } | null>(null);
 
@@ -201,16 +202,12 @@ export default function MarketplaceHome() {
             <h2 className="text-sm font-semibold">Kategoriyalar</h2>
             <div
               ref={categoryStripRef}
-              className="category-scroll-strip flex w-full cursor-grab select-none items-start gap-3 overflow-x-auto overflow-y-hidden active:cursor-grabbing"
+              className="category-scroll-strip flex w-full cursor-grab select-none flex-col gap-2 overflow-x-auto overflow-y-hidden active:cursor-grabbing"
               onPointerDown={(event) => {
                 if (event.button !== 0) return;
                 const element = categoryStripRef.current;
                 if (!element) return;
-                categoryDragRef.current = {
-                  startX: event.clientX,
-                  scrollLeft: element.scrollLeft,
-                  dragging: false,
-                };
+                categoryDragRef.current = { startX: event.clientX, scrollLeft: element.scrollLeft, dragging: false };
               }}
               onPointerMove={(event) => {
                 const drag = categoryDragRef.current;
@@ -233,42 +230,55 @@ export default function MarketplaceHome() {
               role="region"
               aria-label="Mahsulot kategoriyalari"
             >
-              {categories.filter((category) => !category.parent_id).map((category) => {
-                const children = categories.filter((child) => child.parent_id === category.id);
-                const hasChildren = children.length > 0;
-                const open = openCategory === category.id;
-                return (
-                  <div key={category.id} className="flex shrink-0 flex-col items-start gap-2">
+              <div className="flex w-max flex-nowrap items-center gap-3">
+                {categories.filter((category) => !category.parent_id).map((category) => {
+                  const children = categories.filter((child) => child.parent_id === category.id);
+                  const hasChildren = children.length > 0;
+                  const open = openCategory === category.id;
+                  return (
                     <button
+                      key={category.id}
                       type="button"
                       aria-expanded={hasChildren ? open : undefined}
-                      onClick={() => hasChildren
-                        ? setOpenCategory(open ? '' : category.id)
-                        : router.push(`/search?categoryId=${encodeURIComponent(category.id)}`)}
+                      onClick={(event) => {
+                        if (!hasChildren) {
+                          router.push(`/search?categoryId=${encodeURIComponent(category.id)}`);
+                          return;
+                        }
+                        if (open) {
+                          setOpenCategory('');
+                          return;
+                        }
+                        setOpenCategory(category.id);
+                        setOpenCategoryOffset(event.currentTarget.offsetLeft);
+                      }}
                       className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent"
                     >
                       <CategoryIcon icon={category.icon} />
                       {category.name}
                       {hasChildren && <ChevronRight className={`h-4 w-4 transition-transform ${open ? 'rotate-90' : ''}`} />}
                     </button>
-                    {open && hasChildren && (
-                      <div className="ml-3 flex max-w-[min(80vw,520px)] flex-wrap items-center gap-2 border-l-2 border-primary/25 py-1 pl-3">
-                        {children.map((child) => (
-                          <button
-                            key={child.id}
-                            type="button"
-                            onClick={() => router.push(`/search?categoryId=${encodeURIComponent(child.id)}`)}
-                            className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-border bg-secondary/70 px-3 py-1.5 text-xs font-medium text-secondary-foreground transition-colors hover:border-primary/40 hover:bg-accent hover:text-accent-foreground"
-                          >
-                            <CategoryIcon icon={child.icon} />
-                            {child.name}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
+              {openCategory && (
+                <div
+                  className="flex w-max flex-nowrap items-center gap-2"
+                  style={{ marginLeft: openCategoryOffset }}
+                >
+                  {categories.filter((child) => child.parent_id === openCategory).map((child) => (
+                    <button
+                      key={child.id}
+                      type="button"
+                      onClick={() => router.push(`/search?categoryId=${encodeURIComponent(child.id)}`)}
+                      className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-border bg-secondary/70 px-3 py-1.5 text-xs font-medium text-secondary-foreground transition-colors hover:border-primary/40 hover:bg-accent hover:text-accent-foreground"
+                    >
+                      <CategoryIcon icon={child.icon} />
+                      {child.name}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </section>
         )}

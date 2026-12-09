@@ -220,7 +220,7 @@ export default function MarketplaceHome() {
                 if (Math.abs(distance) > 4) drag.dragging = true;
                 if (drag.dragging) element.scrollLeft = drag.scrollLeft - distance;
               }}
-              onPointerUp={() => { categoryDragRef.current = null; }}
+              onPointerUp={() => { if (!categoryDragRef.current?.dragging) categoryDragRef.current = null; }}
               onPointerCancel={() => { categoryDragRef.current = null; }}
               onPointerLeave={() => { if (categoryDragRef.current && !categoryDragRef.current.dragging) categoryDragRef.current = null; }}
               onClickCapture={(event) => {

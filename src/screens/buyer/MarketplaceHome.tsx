@@ -251,17 +251,14 @@ export default function MarketplaceHome() {
                         }
                         setOpenCategory(category.id);
                         setOpenCategoryOffset(event.currentTarget.offsetLeft);
-                        const selectedRect = event.currentTarget.getBoundingClientRect();
                         requestAnimationFrame(() => {
                           const strip = categoryStripRef.current;
-                          if (!strip) return;
+                          const selectedButton = event.currentTarget as HTMLButtonElement;
+                          if (!strip || !selectedButton) return;
                           const stripRect = strip.getBoundingClientRect();
-                          const selectedCenter = selectedRect.left + selectedRect.width / 2;
-                          const viewportCenter = stripRect.left + stripRect.width / 2;
-                          strip.scrollTo({
-                            left: strip.scrollLeft + selectedCenter - viewportCenter,
-                            behavior: 'smooth',
-                          });
+                          const buttonRect = selectedButton.getBoundingClientRect();
+                          const targetLeft = strip.scrollLeft + buttonRect.left + buttonRect.width / 2 - (stripRect.left + stripRect.width / 2);
+                          strip.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
                         });
                       }}
                       className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent"
@@ -273,24 +270,30 @@ export default function MarketplaceHome() {
                   );
                 })}
               </div>
-              {openCategory && (
-                <div
-                  className="flex w-max flex-nowrap items-center gap-2"
-                  style={{ marginLeft: openCategoryOffset }}
-                >
-                  {categories.filter((child) => child.parent_id === openCategory).map((child) => (
-                    <button
-                      key={child.id}
-                      type="button"
-                      onClick={() => router.push(`/catalog?categoryId=${encodeURIComponent(child.id)}`)}
-                      className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-border bg-secondary/70 px-3 py-1.5 text-xs font-medium text-secondary-foreground transition-colors hover:border-primary/40 hover:bg-accent hover:text-accent-foreground"
-                    >
-                      <CategoryIcon icon={child.icon} />
-                      {child.name}
-                    </button>
-                  ))}
+              <div
+                aria-hidden={!openCategory}
+                className={"grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none " + (openCategory ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}
+              >
+                <div className="min-h-0 overflow-hidden">
+                  <div
+                    className="flex w-max flex-nowrap items-center gap-2 py-0.5"
+                    style={{ marginLeft: openCategoryOffset, transition: "transform 300ms ease, opacity 300ms ease", opacity: openCategory ? 1 : 0 }}
+                  >
+                    {categories.filter((child) => child.parent_id === openCategory).map((child) => (
+                      <button
+                        key={child.id}
+                        type="button"
+                        tabIndex={openCategory ? 0 : -1}
+                        onClick={() => router.push(`/catalog?categoryId=${encodeURIComponent(child.id)}`)}
+                        className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-border bg-secondary/70 px-3 py-1.5 text-xs font-medium text-secondary-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-accent hover:text-accent-foreground"
+                      >
+                        <CategoryIcon icon={child.icon} />
+                        {child.name}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              )}
+              </div>
             </div>
           </section>
         )}

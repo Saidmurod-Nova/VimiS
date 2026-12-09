@@ -2,7 +2,7 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const base = "rounded-lg font-medium transition-all duration-200 active:scale-[0.98]";
+const base = "rounded-xl font-semibold transition-all duration-150 ease-out active:scale-[0.98]";
 
 export function PrimaryButton({ className = undefined, ...props }) {
   return <Button className={cn(base, className)} {...props} />;

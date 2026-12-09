@@ -12,24 +12,43 @@ const key = 'vimi:theme';
 
 export function useTheme() {
   const dispatch = useDispatch();
-  const theme = useSelector((state: State) => state.preferences.theme);
+  const storedTheme = useSelector((state: State) => state.preferences.theme);
+  const theme = storedTheme ?? 'light';
   return { theme, toggleTheme: () => dispatch(preferences.actions.toggleTheme()) };
 }
 
 function ThemeSync() {
   const { theme } = useTheme();
   const dispatch = useDispatch();
+
   useEffect(() => {
-    if (!theme) {
-      const saved = localStorage.getItem(key);
-      dispatch(preferences.actions.selectTheme(saved === 'dark' || saved === 'light'
-        ? saved : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-      return;
-    }
+    const saved = localStorage.getItem(key);
+    const initialTheme = saved === 'dark' || saved === 'light'
+      ? saved
+      : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    dispatch(preferences.actions.selectTheme(initialTheme));
+  }, [dispatch]);
+
+  useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
     localStorage.setItem(key, theme);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#14201a' : '#f6faf7');
-  }, [dispatch, theme]);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute(
+      'content',
+      theme === 'dark' ? '#071c17' : '#f5faf7'
+    );
+  }, [theme]);
+
+  useEffect(() => {
+    const syncFromAnotherTab = (event: StorageEvent) => {
+      if (event.key !== key || (event.newValue !== 'dark' && event.newValue !== 'light')) return;
+      dispatch(preferences.actions.selectTheme(event.newValue));
+    };
+    window.addEventListener('storage', syncFromAnotherTab);
+    return () => window.removeEventListener('storage', syncFromAnotherTab);
+  }, [dispatch]);
+
   return null;
 }
 

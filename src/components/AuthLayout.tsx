@@ -1,14 +1,15 @@
 import Link from "next/link";
 import React from "react";
-import { Moon, Sun } from "lucide-react";
+import { ArrowLeft, Moon, Sun } from "lucide-react";
 import VimiLogo from "@/components/vimi/VimiLogo";
 import { useTheme } from "@/lib/ThemeContext";
 
-export default function AuthLayout({ title, subtitle, footer = undefined, children }) {
+export default function AuthLayout({ title, subtitle, footer = undefined, backHref, children }) {
   const { theme, toggleTheme } = useTheme();
 
   return (
     <main className="auth-shell relative flex min-h-screen items-center justify-center bg-background px-4 py-8 text-foreground sm:px-6">
+      {backHref && <div className="absolute left-4 top-4 z-10 sm:left-6 sm:top-6"><Link href={backHref} className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-medium text-foreground shadow-sm transition hover:bg-secondary"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Orqaga</Link></div>}
       <div className="absolute right-4 top-4 z-10 sm:right-6 sm:top-6">
         <button
           type="button"

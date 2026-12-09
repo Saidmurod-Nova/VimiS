@@ -52,7 +52,7 @@ function CredentialForm({ entry, entries, onChange }: { entry: BusinessAccess; e
   </div>;
 }
 
-export default function BusinessCredentials({ businessId, onChange }: {businessId?: string; onChange?: () => void}) {
+export default function BusinessCredentials({ businessId, onChange, backHref }: {businessId?: string; onChange?: () => void; backHref?: string}) {
   const { user } = useAuth();
   const query = accountApi.useAccessQuery(user?.id || '', {skip: !user});
   const [choice, setChoice] = useState('');
@@ -60,7 +60,7 @@ export default function BusinessCredentials({ businessId, onChange }: {businessI
   const entry = entries.find(item => item.business_id === (businessId || choice)) || (!businessId && entries[0]);
   if (query.isError) return <button onClick={query.refetch} className="rounded-lg border p-3">Biznesga kirish sozlamalarini qayta yuklash</button>;
   if (!entry) return null;
-  if (businessId && entry.configured && !entry.unlocked) return <AuthLayout title="Biznesga kirish" subtitle={entry.business_name}><CredentialForm entry={entry} entries={entries} onChange={onChange} /></AuthLayout>;
+  if (businessId && entry.configured && !entry.unlocked) return <AuthLayout title="Biznesga kirish" subtitle={entry.business_name} backHref={backHref}><CredentialForm entry={entry} entries={entries} onChange={onChange} /></AuthLayout>;
   return <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
     <h2 className="font-semibold">Biznesga shaxsiy kirish</h2>
     {businessId ? <p>{entry.business_name}</p> : <label className="block text-sm">Biriktirilgan biznes

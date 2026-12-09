@@ -415,16 +415,20 @@ export async function searchPublicCatalog({ term: rawTerm = '', categoryId = '' 
   fail(businessError, 'Do‘konlarni qidirib bo‘lmadi.');
   const bizRows = businesses || [];
   const bizMap = new Map(bizRows.map((business) => [business.id, business]));
-  const businessIds = bizRows.map((business) => business.id);
-  let products = [];
-  if (businessIds.length) {
-    let productQuery = client.from('products').select('id,business_id,name,description,image_url,price,category_name,is_active').eq('is_active', true).in('business_id', businessIds).limit(safeLimit);
-    if (term) productQuery = productQuery.ilike('name', `%${term}%`);
-    const { data, error } = await productQuery;
-    fail(error, 'Mahsulotlarni qidirib bo‘lmadi.');
-    products = data || [];
+  let productQuery = client.from('products').select('id,business_id,name,description,image_url,price,category_name,is_active').eq('is_active', true).limit(safeLimit);
+  if (term) productQuery = productQuery.ilike('name', `%${term}%`);
+  const { data: products, error: productError } = await productQuery;
+  fail(productError, 'Mahsulotlarni qidirib bo‘lmadi.');
+  const productBusinessIds = [...new Set((products || []).map((product) => product.business_id))];
+  const missingIds = productBusinessIds.filter((id) => !bizMap.has(id));
+  if (missingIds.length) {
+    let extraQuery = client.from('businesses').select('id,name,description,logo_url,category_id,category_name,store_id,is_active').in('id', missingIds).eq('is_active', true);
+    if (categoryIds.length) extraQuery = extraQuery.in('category_id', categoryIds);
+    const { data: extra, error: extraError } = await extraQuery;
+    fail(extraError, 'Mahsulot do‘konlarini yuklab bo‘lmadi.');
+    for (const business of (extra || [])) bizMap.set(business.id, business);
   }
-  const visibleProducts = products.map((product) => ({ ...product, product_id: product.id, business_name: bizMap.get(product.business_id)?.name || '', price: Number(product.price) }));
+  const visibleProducts = (products || []).filter((product) => bizMap.has(product.business_id)).map((product) => ({ ...product, product_id: product.id, business_name: bizMap.get(product.business_id)?.name || '', price: Number(product.price) }));
   return { businesses: bizRows, products: visibleProducts };
 }
 export async function listBuyerStores(userId: string) {

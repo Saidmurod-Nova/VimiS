@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VimiS parolingizni tiklang</title>
+</head>
+<body style="margin:0;background:#010614;color:#ffffff;font-family:Geist,Arial,sans-serif">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#010614">
+    <tr><td align="center" style="padding:32px 12px">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;background:#06122b;border:1px solid #103b48;border-top:4px solid #00d6a0;border-radius:16px">
+        <tr><td style="padding:28px 24px 16px">
+          <img src="{{ .SiteURL }}/Logo.png" width="40" height="40" alt="" style="vertical-align:middle">
+          <strong style="vertical-align:middle;margin-left:8px;color:#00e5a0;font-size:23px">VimiS</strong>
+          <h1 style="margin:28px 0 12px;font-size:28px;line-height:1.2;color:#ffffff">Parolingizni tiklang</h1>
+          <p style="margin:0;color:#a5b7c9;font-size:16px;line-height:1.6">Yangi parol o‘rnatish uchun ushbu kodni VimiS’dagi parolni tiklash oynasiga kiriting.</p>
+        </td></tr>
+        <tr><td style="padding:4px 24px 24px">
+          <div style="padding:20px 8px;text-align:center;background:#020a1e;border:1px solid #103b48;border-radius:12px">
+            <p style="margin:0 0 8px;color:#a5b7c9;font-size:14px">Bir martalik kod</p>
+            <strong id="confirmation-code" dir="ltr" style="-webkit-user-select:all;user-select:all;font-family:'Geist Mono',Consolas,monospace;font-size:34px;letter-spacing:5px;color:#00e5a0">{{ .Token }}</strong>
+          </div>
+          <div id="copy-controls" style="text-align:center"></div>
+          <p style="margin:14px 0 0;text-align:center;color:#a5b7c9;font-size:14px;line-height:1.5">
+            Telefonda kodni bosib turing va «Nusxalash»ni tanlang. Kompyuterda kodni ikki marta bosib belgilang va Ctrl+C (Mac’da ⌘C) bosing.
+          </p>
+        </td></tr>
+        <tr><td style="padding:18px 24px;border-top:1px solid #103b48;color:#a5b7c9;font-size:13px;line-height:1.6">
+          Kodni hech kimga bermang. Agar parolni tiklashni siz boshlamagan bo‘lsangiz, bu xatni e’tiborsiz qoldiring.
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>

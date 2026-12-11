@@ -28,6 +28,12 @@ export default function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    const invalidEmail = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    if (invalidEmail || !password) {
+      setError(invalidEmail && !password ? "Email manzilini to‘liq yozing va parolni kiriting." :
+        invalidEmail ? "Email manzilining formati noto‘g‘ri." : "Parolni kiriting.");
+      return;
+    }
     setLoading(true);
     try {
       if (!isSupabaseConfigured || !supabase) throw new Error("Supabase konfiguratsiyasi topilmadi.");
@@ -83,7 +89,7 @@ export default function Login() {
 
         {error && <div role="alert" className="border-l-2 border-destructive bg-destructive/5 px-4 py-3 text-sm text-destructive">{error}</div>}
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form noValidate onSubmit={handleSubmit} className="space-y-5">
           <div className="space-y-2">
             <label htmlFor="email" className="text-sm font-semibold text-foreground">Elektron pochta</label>
             <TextInput

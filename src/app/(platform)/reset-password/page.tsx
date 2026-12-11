@@ -1,4 +1,4 @@
-import ResetPassword from '@/screens/ResetPassword';
+import ForgotPassword from '@/screens/ForgotPassword';
 
 export const metadata = {
   title: 'Yangi parol o‘rnatish',
@@ -7,5 +7,5 @@ export const metadata = {
 };
 
 export default function Page() {
-  return <ResetPassword />;
+  return <ForgotPassword />;
 }

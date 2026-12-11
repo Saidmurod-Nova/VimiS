@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from 'next/link';
 import { getAuthErrorMessage, isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { signInWithGoogleSupabase } from "@/lib/supabaseOAuth";
@@ -17,7 +18,9 @@ import { formatUzbekPhone, isValidUzbekPhone, normalizeUzbekPhone } from "@/lib/
 
 const resendDelay = 60_000;
 
-export default function Register() {
+const pendingKey = "vimis:pending-signup";
+export default function Register({ step }: { step?: string }) {
+  const router = useRouter();
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [rawEmail, setEmail] = useState("");
@@ -34,7 +37,26 @@ export default function Register() {
   const [resending, setResending] = useState(false);
   const resendLock = useRef(false);
 
+  useEffect(() => {
+    if (!step) return;
+    try {
+      const pending = JSON.parse(sessionStorage.getItem(pendingKey) || "null");
+      if (pending?.step === step && typeof pending.email === "string") {
+        setEmail(pending.email);
+        setFullName(pending.fullName);
+        setPhone(pending.phone);
+        const until = Number(sessionStorage.getItem(step)) || pending.resendAt;
+        setResendAt(until);
+        setSecondsLeft(Math.max(0, Math.ceil((until - Date.now()) / 1000)));
+        setShowOtp(true);
+        return;
+      }
+    } catch { /* Return to registration if the saved step is unavailable. */ }
+    router.replace("/register" + window.location.search);
+  }, [step, router]);
+
   function startResendTimer() {
+    if (step) sessionStorage.setItem(step, String(Date.now() + resendDelay));
     setResendAt(Date.now() + resendDelay);
     setSecondsLeft(60);
   }
@@ -78,8 +100,11 @@ export default function Register() {
           if (profileError) throw profileError;
         window.location.assign(safeReturnTo());
       } else {
-        startResendTimer();
-        setShowOtp(true);
+        const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, "0")).join("");
+        const nextStep = "verificationspep=" + id;
+        sessionStorage.setItem(pendingKey, JSON.stringify({step: nextStep, email, fullName, phone, resendAt: Date.now() + resendDelay}));
+        const destination = safeReturnTo();
+        router.push("/register/" + nextStep + (destination === "/" ? "" : "?returnTo=" + encodeURIComponent(destination)));
       }
     } catch (err) {
         setError(getAuthErrorMessage(err, "Ro‘yxatdan o‘tish amalga oshmadi. Ma’lumotlarni tekshirib qayta urinib ko‘ring."));
@@ -100,6 +125,8 @@ export default function Register() {
           .eq('id', data.user.id);
         if (profileError) throw profileError;
       }
+      sessionStorage.removeItem(pendingKey);
+      if (step) sessionStorage.removeItem(step);
       window.location.assign(safeReturnTo());
     } catch (err) {
         setError(getAuthErrorMessage(err, "Tasdiqlash kodi noto‘g‘ri yoki muddati tugagan."));
@@ -139,7 +166,8 @@ export default function Register() {
     }
   };
 
-  if (showOtp) {
+  if (step && !showOtp) return <p role="status">Yuklanmoqda…</p>;
+  if (step && showOtp) {
     return (
       <AuthLayout backHref="/register" title="Elektron pochtangizni tasdiqlang" subtitle={`Biz ${email} ga kod yubordik`}>
         {error && <div className="mb-4 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
@@ -155,7 +183,7 @@ export default function Register() {
             </InputOTPGroup>
           </InputOTP>
         </div>
-        <PrimaryButton className="h-12 w-full" onClick={handleVerify} disabled={loading || resending || otpCode.length < 6}>
+        <PrimaryButton className="mt-4 h-12 w-full" onClick={handleVerify} disabled={loading || resending || otpCode.length < 6}>
           {loading ? (
             <>
               <Loader2 className="mr-2 w-4 h-4 animate-spin" />

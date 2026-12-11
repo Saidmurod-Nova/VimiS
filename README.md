@@ -1,35 +1,34 @@
 # VimiS
 
-VimiS — Next.js App Router va Supabase asosidagi marketplace. Marshrutlar va umumiy layoutlar `src/app/` ichida, ekran komponentlari `src/screens/` ichida joylashgan.
+VimiS marketplace ilovasining frontend qismi Rust va Leptos (WebAssembly) bilan ishlaydi. Backend, ma’lumotlar bazasi, autentifikatsiya, migratsiyalar va Edge Functions Supabase’da qoladi. `supabase/` katalogidagi mavjud migratsiyalar yangi frontend bilan birga saqlangan.
 
-## Lokal ishga tushirish
+## Talablar va sozlash
 
-Node.js 22 yoki yangiroq versiyada `npm ci` buyrug‘ini bajaring. Loyiha ildizidagi `.env.local` fayliga Supabase loyihangizning ochiq qiymatlarini yozing.
+Rust stable, `wasm32-unknown-unknown` target va Trunk o‘rnating:
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo install trunk
+```
+
+Loyiha ildizida `.env.local` yarating. Faqat Supabase URL va public/publishable kalitidan foydalaning; `service_role` kalitini brauzer ilovasiga qo‘ymang.
 
 ```dotenv
 NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable-key>
 ```
 
-`npm run dev` Turbopack bilan lokal serverni ishga tushiradi. Brauzerda http://localhost:3000 manzilini oching. Supabase Auth sozlamalarida lokal OAuth callback uchun `http://localhost:3000/auth/callback` manziliga ruxsat bering. Ma’lumotlar bazasi migratsiyalari va Edge Functions `supabase/` ichida.
+## Lokal ishga tushirish va production
 
-## Tekshirish va production
+```sh
+trunk serve --open
+trunk build --release
+```
 
-`npm run lint` va `npm run typecheck` kodni tekshiradi. Production uchun ochiq muhit qiymatlarini build oldidan sozlang, so‘ng `npm run build` va `npm start` buyruqlarini bajaring.
+Build statik saytni `dist/` ichida yaratadi. `dist/` papkasini Netlify yoki boshqa statik hostingga joylashtiring. Supabase Auth URL Configuration’da hosting domeni va callback manzillariga ruxsat bering.
 
-## Email, jonli yangilanishlar va biznesga kirish
+## Ma’lumotlar bazasi
 
-Node.js 22+ bilan VS Code terminalida `npm ci`, `npm run typecheck`, `npm run lint` va `npm run build` buyruqlarini bajaring. Lokal server uchun `npm run dev` ishlatiladi.
+`supabase/migrations/` dagi SQL’ni amaldagi Supabase loyihangizda saqlang. CLI bilan tekshirish/yuborish uchun README’ning avvalgi operatsion yo‘riqnomalari va Supabase CLI’dan foydalaning. Browser frontend faqat publishable kalit bilan ishlaydi; jadval ruxsatlari RLS siyosatlari bilan belgilanadi.
 
-1. Supabase CLI kerakli loyihaga ulanganini tekshiring. `npx supabase migration list --remote=vqlfxrcqvwknmxhnopbc` va `npx supabase db push --remote=vqlfxrcqvwknmxhnopbc --dry-run` kutilayotgan o‘zgarishlarni ko‘rsatadi. Ro‘yxat to‘g‘ri bo‘lsa, `npx supabase db push --remote=vqlfxrcqvwknmxhnopbc` orqali yuboring. Karusel, akkaunt yangilanishlari va shaxsiy biznes loginlari mos ravishda `202612040002`, `202612050001`, `202612050002` migratsiyalariga bog‘liq.
-2. Supabase Authentication sozlamalarida Email va Confirm email parametrlarini yoqing. Email OTP uzunligini **6** qiling. Email Templates ichidagi **Confirm signup** shabloniga [tasdiqlash xati](supabase/templates/confirmation.html) mazmunini qo‘ying.
-3. Supabase Authentication email sozlamalaridagi **Custom SMTP** bo‘limiga provayder bergan host, port, username, password va tasdiqlangan sender emailni kiriting. SMTP paroli Supabase’da saqlanadi. URL Configuration bo‘limida Site URL uchun haqiqiy saytni, Redirect URLs uchun lokal va production saytlardagi `/auth/callback` va `/reset-password` manzillarini kiriting.
-4. Karusel ommaviy `public-marketplace` Broadcast kanalidan, shaxsiy ma’lumotlar `account:<user-id>` yopiq kanalidan foydalanadi. Realtime sozlamalarida public kanallar yoqilgan bo‘lishi kerak. Shaxsiy kanalning o‘qish siyosatini migratsiya yaratadi.
-5. Chrome’da `localhost` yoki HTTPS orqali saytni oching. Manzil tugmasi bosilganda saytga Location ruxsatini bering. Registratsiyani o‘zingiz nazorat qiladigan email bilan tekshiring, xatdagi kodni kiriting, hisobdan chiqib email va parol bilan qayta kiring.
-6. Admin va kuryer panellaridagi **Biznesga shaxsiy kirish** bo‘limida biriktirilgan biznesni tanlang. Parol o‘rnatilgach boshqa Supabase sessiyasida biznesga kirish uchun shu login-parol kerak. Ochilgan biznesdan o‘zingizga biriktirilgan boshqa biznesga rekvizitlarni nusxalash mumkin. Har bir ochilgan sessiya 8 soat amal qiladi.
-
-## Ko‘cha va mahallani aniqlash
-
-GPS orqali hudud aniqlanganda ko‘cha yoki mahalla ma’lumoti OpenStreetMap Nominatim’dan olinadi; koordinata ushbu xizmatga yuboriladi va natija OSM xarita qamroviga bog‘liq bo‘lgani uchun doim ham mavjud bo‘lmasligi yoki taxminiy chiqishi mumkin. Nominatim ma’lumotlari ko‘rsatilgan joyda OpenStreetMap attribution’i beriladi. Ommaviy Nominatim xizmati butun ilova bo‘yicha soniyasiga ko‘pi bilan bitta so‘rovga ruxsat beradi; trafik oshsa, o‘z proxy/cache’ingiz yoki tijoriy geokodlash xizmatidan foydalaning.
-
-Checkout ochilganda joriy GPS manzili bir martalik yetkazib berish manzili sifatida tanlanadi; saqlangan manzillar undan pastda ko‘rsatiladi va xohlasa tanlanishi mumkin. Bir martalik manzil profil manzillari ro‘yxatiga saqlanmaydi. Buning uchun `202612080002_checkout_temporary_address.sql` migratsiyasini Supabase’ga qo‘llang.
+Leptos interfeysi Supabase katalogidagi faol mahsulotlarni qidiradi, email/parol orqali ro‘yxatdan o‘tish va kirishni bajaradi, kirish sessiyasini brauzerda saqlaydi. Kabinet xaridor buyurtmalari, egasi bo‘lgan bizneslar, admin biznes ro‘yxati va kuryer topshiriqlarini tegishli jadvallardan o‘qiydi. Xarid savati/checkout, mahsulot va filiallarni boshqarish, buyurtma holatini yangilash, kuryer topshiriqlarini qabul qilish va admin data manager oqimlari hali ko‘chirilmagan.

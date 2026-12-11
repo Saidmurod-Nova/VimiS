@@ -76,7 +76,7 @@ export default function Businesses() {
             {filteredBusinesses.map((business) => (
               <article
                 key={business.id}
-                className="surface-card flex min-h-40 flex-col justify-between gap-4 rounded-2xl p-4 transition duration-150 hover:border-primary/50 hover:shadow-[0_0_26px_rgb(0_229_160_/_0.12)]"
+                className="flex min-h-40 flex-col justify-between gap-4 rounded-xl border border-border bg-card p-4 transition hover:border-primary/30"
               >
                 <div className="flex min-w-0 items-center gap-4">
                   <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-secondary">
@@ -91,8 +91,8 @@ export default function Businesses() {
                     <span className="mt-1 block truncate text-sm text-muted-foreground">
                       {business.category_name || "Kategoriyasiz"}
                     </span>
-                    <span className={`mt-2 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${business.is_active ? "border-primary/20 bg-primary/10 text-primary" : "border-border bg-muted text-muted-foreground"}`}>
-                      <span className={`h-1.5 w-1.5 rounded-full ${business.is_active ? "bg-primary" : "bg-muted-foreground"}`} aria-hidden="true" />
+                    <span className={`mt-2 inline-flex items-center gap-1.5 text-xs font-medium ${business.is_active ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}`}>
+                      <span className={`h-1.5 w-1.5 rounded-full ${business.is_active ? "bg-emerald-500" : "bg-muted-foreground"}`} aria-hidden="true" />
                       {business.is_active ? "Faol" : "Nofaol"}
                     </span>
                   </span>

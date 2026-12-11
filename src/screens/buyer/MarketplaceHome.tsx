@@ -81,14 +81,14 @@ export default function MarketplaceHome() {
         <header className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-sm font-medium text-primary">VireonSpes savdo maydoni</p>
-            <h1 className="mt-1 max-w-3xl text-2xl font-semibold tracking-tight sm:text-3xl">
+            <h1 className="mt-1 max-w-3xl font-display text-2xl font-semibold tracking-tight sm:text-3xl">
               Mahalliy do‘konlar va mahsulotlarni kashf eting
             </h1>
           </div>
           <button
             type="button"
             onClick={() => setLocationOpen(true)}
-            className="inline-flex max-w-[40vw] items-center gap-1.5 rounded-full border border-border bg-card px-3 py-2 text-sm font-medium"
+            className="inline-flex max-w-[40vw] items-center gap-1.5 rounded-full bg-secondary px-3 py-2 text-sm font-medium text-foreground"
           >
             <MapPin className="h-4 w-4 text-primary" />
             <span className="truncate">{locationLabel}</span>
@@ -99,12 +99,12 @@ export default function MarketplaceHome() {
         <div className="grid gap-3 lg:grid-cols-[minmax(0,1.7fr)_minmax(300px,1fr)]">
           <button type="button" onClick={() => router.push('/search')} className="relative block w-full self-start">
             <SearchIcon className="absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-            <div className="flex h-12 w-full items-center rounded-xl border border-border bg-card pl-11 text-left text-muted-foreground">
+            <div className="flex h-12 w-full items-center rounded-lg border border-border bg-card pl-11 text-left text-muted-foreground transition hover:border-primary/40">
               Do‘kon yoki mahsulot qidirish
             </div>
           </button>
 
-          <div className="liquid-surface rounded-2xl border border-border p-4">
+          <div className="rounded-lg border border-border bg-card p-4">
             <p className="text-sm font-semibold">Do‘kon ID orqali kirish</p>
             <p className="mt-1 text-xs text-muted-foreground">Do‘kon ID sini kiriting va do‘konga o‘ting.</p>
             <form className="mt-3 flex gap-2" onSubmit={submitStoreCode}>

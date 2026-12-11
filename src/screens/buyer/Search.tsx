@@ -21,13 +21,16 @@ export default function Search() {
   const router = useRouter();
   const [params, setParams] = useQueryParams();
   const query = params.get("q") || "";
+  const categoryId = params.get("categoryId") || "";
+  const categoryCatalog = marketplaceApi.useCatalogQuery();
+  const selectedCategory = categoryCatalog.data?.categories?.find((category) => String(category.id) === categoryId);
   const [filter, setFilter] = useState("all");
   const [term, setTerm] = useState(query.trim());
   useEffect(() => {
     const timer = setTimeout(() => setTerm(query.trim()), 350);
     return () => clearTimeout(timer);
   }, [query]);
-  const result = marketplaceApi.useSearchQuery(term, { skip: !term });
+  const result = marketplaceApi.useSearchQuery({ term, categoryId }, { skip: !term && !categoryId });
   const data = result.currentData || { businesses: [], products: [] };
   const loading = term !== query.trim() || result.isFetching;
   const error = result.isError ? "Qidiruvda xatolik" : "";
@@ -37,6 +40,7 @@ export default function Search() {
   const showProducts = filter === "all" || filter === "products";
   const hasResults = counts.all > 0;
   const hasQuery = !!query.trim();
+  const hasCategory = !!categoryId;
 
   return (
     <div className="workspace-page animate-fade-in space-y-4">
@@ -60,7 +64,14 @@ export default function Search() {
         )}
       </div>
 
-      {hasQuery && (
+      {hasCategory && (
+        <div className="flex items-center justify-between rounded-xl border border-primary/20 bg-primary/5 px-3 py-2 text-sm">
+          <span className="min-w-0 truncate">Kategoriya: <strong>{selectedCategory?.name || "Tanlangan kategoriya"}</strong></span>
+          <button type="button" onClick={() => setParams(query.trim() ? { q: query } : {}, { replace: true })} className="ml-3 shrink-0 text-primary hover:underline">Tozalash</button>
+        </div>
+      )}
+
+      {(hasQuery || hasCategory) && (
         <div className="no-scrollbar flex gap-2 overflow-x-auto">
           {FILTERS.map((f) => (
             <button
@@ -78,8 +89,8 @@ export default function Search() {
         </div>
       )}
 
-      {!hasQuery ? (
-        <EmptyState icon={SearchIcon} title="Qidirishni boshlang" description="Do'kon nomi, ID yoki mahsulot nomini kiriting." />
+      {!hasQuery && !hasCategory ? (
+        <EmptyState icon={SearchIcon} title="Qidirishni boshlang" description="Do'kon nomi, ID, mahsulot yoki kategoriya bo'yicha qidiring." />
       ) : error ? (
         <ErrorState title={error} onRetry={() => result.refetch()} />
       ) : loading ? (

@@ -12,25 +12,44 @@ const key = 'vimi:theme';
 
 export function useTheme() {
   const dispatch = useDispatch();
-  const theme = useSelector((state: State) => state.preferences.theme);
+  const storedTheme = useSelector((state: State) => state.preferences.theme);
+  const theme = storedTheme ?? 'dark';
   return { theme, toggleTheme: () => dispatch(preferences.actions.toggleTheme()) };
 }
 
 function ThemeSync() {
-  const { theme } = useTheme();
+  const theme = useSelector((state: State) => state.preferences.theme);
   const dispatch = useDispatch();
+
+  // Load the saved preference before applying any theme to the document.
   useEffect(() => {
     const saved = localStorage.getItem(key);
-    if (saved === 'dark' || saved === 'light') {
-      if (saved !== theme) {
-        dispatch(preferences.actions.selectTheme(saved));
-        return;
-      }
-    }
+    const initialTheme = saved === 'dark' || saved === 'light' ? saved : 'dark';
+    dispatch(preferences.actions.selectTheme(initialTheme));
+  }, [dispatch]);
+
+  // Do not overwrite the saved preference while Redux is still uninitialized.
+  useEffect(() => {
+    if (theme !== 'dark' && theme !== 'light') return;
     document.documentElement.classList.toggle('dark', theme === 'dark');
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
     localStorage.setItem(key, theme);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#14201a' : '#f6faf7');
-  }, [dispatch, theme]);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute(
+      'content',
+      theme === 'dark' ? '#071c17' : '#f5faf7'
+    );
+  }, [theme]);
+
+  useEffect(() => {
+    const syncFromAnotherTab = (event: StorageEvent) => {
+      if (event.key !== key || (event.newValue !== 'dark' && event.newValue !== 'light')) return;
+      dispatch(preferences.actions.selectTheme(event.newValue));
+    };
+    window.addEventListener('storage', syncFromAnotherTab);
+    return () => window.removeEventListener('storage', syncFromAnotherTab);
+  }, [dispatch]);
+
   return null;
 }
 

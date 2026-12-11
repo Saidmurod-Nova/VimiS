@@ -35,6 +35,7 @@ export default function ForgotPassword() {
 
   return (
     <AuthLayout
+      backHref="/login"
       title="Parolni yangilash"
       subtitle="Elektron pochtangizga tiklash havolasini yuboramiz"
       footer={

@@ -593,3 +593,113 @@
 button:disabled {
   cursor: not-allowed;
 }
+
+
+/* Vimi unified theme: shared by marketplace, account menu, auth and workspaces. */
+:root:not(.dark) {
+  color-scheme: light;
+  --background: 150 18% 97%;
+  --foreground: 160 22% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 160 22% 12%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 160 22% 12%;
+  --primary: 163 82% 36%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 150 16% 92%;
+  --secondary-foreground: 160 22% 14%;
+  --muted: 150 12% 93%;
+  --muted-foreground: 158 10% 42%;
+  --accent: 155 28% 90%;
+  --accent-foreground: 163 72% 25%;
+  --border: 152 12% 84%;
+  --input: 152 12% 80%;
+  --ring: 163 82% 36%;
+  --vimi: 163 82% 36%;
+  --sidebar-background: 0 0% 100%;
+  --sidebar-foreground: 160 22% 12%;
+  --sidebar-accent: 155 28% 90%;
+  --sidebar-accent-foreground: 163 72% 25%;
+  --shadow-card: 0 2px 8px rgb(20 55 42 / .045), 0 12px 32px rgb(20 55 42 / .055);
+}
+:root.dark {
+  color-scheme: dark;
+  --background: 164 28% 5%;
+  --foreground: 150 18% 96%;
+  --card: 164 22% 9%;
+  --card-foreground: 150 18% 96%;
+  --popover: 164 22% 9%;
+  --popover-foreground: 150 18% 96%;
+  --primary: 163 86% 48%;
+  --primary-foreground: 164 35% 7%;
+  --secondary: 163 16% 15%;
+  --secondary-foreground: 150 18% 95%;
+  --muted: 163 14% 13%;
+  --muted-foreground: 153 10% 68%;
+  --accent: 163 22% 18%;
+  --accent-foreground: 153 70% 78%;
+  --border: 163 14% 21%;
+  --input: 163 14% 24%;
+  --ring: 163 86% 48%;
+  --vimi: 163 86% 48%;
+  --sidebar-background: 164 28% 7%;
+  --sidebar-foreground: 150 18% 95%;
+  --sidebar-accent: 163 22% 16%;
+  --sidebar-accent-foreground: 153 70% 82%;
+  --shadow-card: 0 2px 10px rgb(0 0 0 / .2), 0 14px 38px rgb(0 0 0 / .16);
+}
+html, body {
+  min-height: 100%;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+.marketplace-shell, .auth-shell, .app-workspace {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+:root:not(.dark) :is(.glass-nav, .liquid-bottom-nav, .liquid-aside, .liquid-surface, .account-menu) {
+  color: hsl(var(--foreground));
+  background: linear-gradient(145deg, rgb(255 255 255 / .94), hsl(var(--card) / .82));
+  border-color: hsl(var(--border) / .9);
+  box-shadow: 0 14px 38px rgb(20 55 42 / .09), inset 0 1px rgb(255 255 255 / .9);
+}
+:root.dark :is(.glass-nav, .liquid-bottom-nav, .liquid-aside, .liquid-surface, .account-menu) {
+  color: hsl(var(--foreground));
+  background:
+    radial-gradient(ellipse at 12% 0%, rgb(0 220 160 / .09), transparent 52%),
+    linear-gradient(145deg, rgb(13 37 30 / .96), rgb(7 22 18 / .94));
+  border-color: rgb(120 220 180 / .18);
+  box-shadow: 0 18px 48px rgb(0 0 0 / .32), inset 0 1px rgb(255 255 255 / .08);
+}
+:root:not(.dark) .auth-shell .surface-card {
+  background: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  border-color: hsl(var(--border));
+}
+:root.dark .auth-shell .surface-card {
+  background: linear-gradient(145deg, hsl(var(--card)), hsl(164 22% 7%));
+  color: hsl(var(--card-foreground));
+  border-color: hsl(var(--border));
+}
+:is(.account-menu, [data-radix-popper-content-wrapper] [role="menu"]) {
+  color: hsl(var(--popover-foreground));
+}
+:is(.account-menu, [data-radix-popper-content-wrapper] [role="menu"]) [role="menuitem"] {
+  color: inherit;
+}
+:root:not(.dark) :is(input, select, textarea) {
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--card));
+  border-color: hsl(var(--input));
+}
+:root.dark :is(input, select, textarea) {
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--card));
+  border-color: hsl(var(--input));
+}
+
+
+
+/* Horizontal category rail: drag-scroll without a visible scrollbar. */
+.category-scroll-strip { scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; touch-action: pan-x; }
+.category-scroll-strip::-webkit-scrollbar { display: none; width: 0; height: 0; }

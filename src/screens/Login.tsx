@@ -57,6 +57,7 @@ export default function Login() {
 
   return (
     <AuthLayout
+      backHref="/"
       title="Hisobingizga kiring"
       subtitle="Davom etish uchun elektron pochta manzilingiz va parolingizni kiriting."
       footer={

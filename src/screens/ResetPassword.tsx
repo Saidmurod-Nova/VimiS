@@ -40,6 +40,7 @@ export default function ResetPassword() {
 
   return (
     <AuthLayout
+      backHref="/login"
       title="Yangi parol"
       subtitle="Yangi parolingizni kiriting"
     >

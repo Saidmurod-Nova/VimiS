@@ -38,6 +38,10 @@ export default function Login() {
     try {
       if (!isSupabaseConfigured || !supabase) throw new Error("Supabase konfiguratsiyasi topilmadi.");
       const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
+      if (authError?.code === "email_not_confirmed") {
+        window.location.assign("/register?error=email_not_confirmed");
+        return;
+      }
       if (authError) throw authError;
       window.location.assign(returnTo);
     } catch (err) {

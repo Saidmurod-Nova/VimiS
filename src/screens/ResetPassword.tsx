@@ -26,13 +26,13 @@ export default function ResetPassword({email}: {email:string}) {
     try {
       if (!isSupabaseConfigured) throw new Error("Supabase konfiguratsiyasi topilmadi.");
       const {data} = await supabase.auth.getUser();
-      if (data.user?.email?.toLowerCase() !== email.toLowerCase()) { setError("Emailni kod orqali qaytadan tasdiqlang."); return; }
+      if (data.user?.email?.toLowerCase() !== email.toLowerCase()) { setError("Yangi tiklash havolasini so‘rang."); return; }
       const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
       if (updateError) throw updateError;
       await supabase.auth.signOut();
       window.location.assign("/login");
     } catch (err) {
-        setError(getAuthErrorMessage(err, "Parol yangilanmadi. Tiklash kodini tekshirib, qayta urinib ko‘ring."));
+        setError(getAuthErrorMessage(err, "Parol yangilanmadi. Tiklash havolasini tekshirib, qayta urinib ko‘ring."));
     } finally {
       setLoading(false);
     }
@@ -90,7 +90,7 @@ export default function ResetPassword({email}: {email:string}) {
               Yangilanmoqda...
             </>
           ) : (
-            "Parolni yangilash"
+            "Yangi parolni saqlash"
           )}
         </Button>
       </form>

@@ -7,7 +7,6 @@ import { getAuthErrorMessage, isSupabaseConfigured, supabase } from "@/lib/supab
 import { signInWithGoogleSupabase } from "@/lib/supabaseOAuth";
 import { Label } from "@/components/ui/label";
 import { User, Phone, Mail, Lock, Loader2 } from "lucide-react";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import AuthLayout from "@/components/AuthLayout";
 import GoogleIcon from "@/components/GoogleIcon";
 import { toast } from "@/components/ui/use-toast";
@@ -29,8 +28,7 @@ export default function Register({ step }: { step?: string }) {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [showOtp, setShowOtp] = useState(false);
-  const [otpCode, setOtpCode] = useState("");
+  const [waitingForLink, setWaitingForLink] = useState(false);
 
   const [resendAt, setResendAt] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(0);
@@ -38,7 +36,12 @@ export default function Register({ step }: { step?: string }) {
   const resendLock = useRef(false);
 
   useEffect(() => {
-    if (!step) return;
+    if (!step) {
+      if (new URLSearchParams(window.location.search).get("error") === "email_not_confirmed") {
+        setError("Hisobingizni tasdiqlash uchun qayta ro‘yxatdan o‘ting.");
+      }
+      return;
+    }
     try {
       const pending = JSON.parse(sessionStorage.getItem(pendingKey) || "null");
       if (pending?.step === step && typeof pending.email === "string") {
@@ -48,7 +51,7 @@ export default function Register({ step }: { step?: string }) {
         const until = Number(sessionStorage.getItem(step)) || pending.resendAt;
         setResendAt(until);
         setSecondsLeft(Math.max(0, Math.ceil((until - Date.now()) / 1000)));
-        setShowOtp(true);
+        setWaitingForLink(true);
         return;
       }
     } catch { /* Return to registration if the saved step is unavailable. */ }
@@ -113,28 +116,6 @@ export default function Register({ step }: { step?: string }) {
     }
   };
 
-  const handleVerify = async () => {
-    setError("");
-    setLoading(true);
-    try {
-      const { data, error: verifyError } = await supabase.auth.verifyOtp({ email, token: otpCode, type: 'signup' });
-      if (verifyError) throw verifyError;
-      if (data.user) {
-        const { error: profileError } = await supabase.from('profiles')
-          .update({ full_name: fullName.trim(), phone: normalizeUzbekPhone(phone) })
-          .eq('id', data.user.id);
-        if (profileError) throw profileError;
-      }
-      sessionStorage.removeItem(pendingKey);
-      if (step) sessionStorage.removeItem(step);
-      window.location.assign(safeReturnTo());
-    } catch (err) {
-        setError(getAuthErrorMessage(err, "Tasdiqlash kodi noto‘g‘ri yoki muddati tugagan."));
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleResend = async () => {
     if (resendLock.current || loading || Date.now() < resendAt) return;
     resendLock.current = true;
@@ -146,11 +127,10 @@ export default function Register({ step }: { step?: string }) {
         if (resendError.status === 429) startResendTimer();
         throw resendError;
       }
-      setOtpCode("");
       startResendTimer();
-      toast({ title: "Kod yuborildi", description: "Elektron pochtangizni tekshiring." });
+      toast({ title: "Havola yuborildi", description: "Elektron pochtangizni tekshiring." });
     } catch (err) {
-      setError(getAuthErrorMessage(err, "Kodni qayta yuborib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring."));
+      setError(getAuthErrorMessage(err, "Havolani qayta yuborib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring."));
     } finally {
       resendLock.current = false;
       setResending(false);
@@ -166,35 +146,13 @@ export default function Register({ step }: { step?: string }) {
     }
   };
 
-  if (step && !showOtp) return <p role="status">Yuklanmoqda…</p>;
-  if (step && showOtp) {
+  if (step && !waitingForLink) return <p role="status">Yuklanmoqda…</p>;
+  if (step && waitingForLink) {
     return (
-      <AuthLayout backHref="/register" title="Elektron pochtangizni tasdiqlang" subtitle={`Biz ${email} ga kod yubordik`}>
+      <AuthLayout backHref="/register" title="Elektron pochtangizni tasdiqlang" subtitle={`${email} manziliga yuborilgan xatni oching va “Emailni tasdiqlash” tugmasini bosing.`}>
         {error && <div className="mb-4 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
-        <div className="mb-6 flex justify-center">
-          <InputOTP maxLength={6} value={otpCode} onChange={setOtpCode} autoFocus autoComplete="one-time-code">
-            <InputOTPGroup>
-              <InputOTPSlot index={0} />
-              <InputOTPSlot index={1} />
-              <InputOTPSlot index={2} />
-              <InputOTPSlot index={3} />
-              <InputOTPSlot index={4} />
-              <InputOTPSlot index={5} />
-            </InputOTPGroup>
-          </InputOTP>
-        </div>
-        <PrimaryButton className="mt-4 h-12 w-full" onClick={handleVerify} disabled={loading || resending || otpCode.length < 6}>
-          {loading ? (
-            <>
-              <Loader2 className="mr-2 w-4 h-4 animate-spin" />
-              Tasdiqlanmoqda...
-            </>
-          ) : (
-            "Tasdiqlash"
-          )}
-        </PrimaryButton>
         <p className="mt-4 text-center text-sm text-muted-foreground">
-          Kod kelmadi?{" "}
+          Xat kelmadi?{" "}
           <button type="button" onClick={handleResend} disabled={loading || resending || secondsLeft > 0}
             className="font-medium text-primary enabled:hover:underline disabled:text-muted-foreground">
             {resending ? "Yuborilmoqda…" : secondsLeft > 0 ? `Qayta yuborish (${secondsLeft} soniya)` : "Qayta yuborish"}

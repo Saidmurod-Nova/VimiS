@@ -1,4 +1,4 @@
-import ForgotPassword from '@/screens/ForgotPassword';
+import EmailLink from '@/screens/EmailLink';
 
 export const metadata = {
   title: 'Yangi parol o‘rnatish',
@@ -7,5 +7,5 @@ export const metadata = {
 };
 
 export default function Page() {
-  return <ForgotPassword />;
+  return <EmailLink type="recovery" />;
 }

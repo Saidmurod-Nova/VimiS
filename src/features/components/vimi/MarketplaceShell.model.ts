@@ -1,3 +1,4 @@
+import { useFooterTabs } from '@/lib/hooks/useFooterTabs';
 import { isSupabaseMode } from '@/lib/supabase/supabase';
 import { useScreenFields } from '@/lib/store/hooks/useScreenFields';
 import { usePathname, useRouter } from 'next/navigation';
@@ -24,7 +25,9 @@ export function useMarketplaceShellModel({ children }) {
   function openSearch(value: string) {
     router.push(value ? '/search?' + new URLSearchParams({ q: value }) : '/search');
   }
-  if (isHome && (!authChecked || !isAuthenticated)) {
+  const showShell = !isHome || (authChecked && isAuthenticated);
+  const tabs = useFooterTabs(showShell);
+  if (!showShell) {
     return { variant: 0 as const, children };
   }
   const bottomNavigation = [
@@ -36,6 +39,7 @@ export function useMarketplaceShellModel({ children }) {
   ];
 
   return {
+    ...tabs,
     isSupabaseMode,
     variant: 1 as const,
     children,

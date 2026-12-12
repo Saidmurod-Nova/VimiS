@@ -707,3 +707,28 @@ html, body {
 /* Horizontal category rail: drag-scroll without a visible scrollbar. */
 .category-scroll-strip { scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; touch-action: pan-x; }
 .category-scroll-strip::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* Keep the public home available to non-scripted clients during session restoration. */
+.session-wait { display: grid; }
+.session-pending-landing { display: none; }
+@media (scripting: none) {
+  .session-wait { display: none; }
+  .session-pending-landing { display: block; }
+}
+.marketplace-tabs[data-hidden="true"] {
+  transform: translateY(110%);
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .marketplace-tabs {
+    transition: transform 360ms cubic-bezier(.22, 1, .36, 1), opacity 240ms ease;
+  }
+  body > main, .landing-home > main, .marketplace-shell > main, .auth-shell {
+    animation: vimis-enter 420ms ease-out;
+  }
+  @keyframes vimis-enter {
+    from { opacity: 0; translate: 0 10px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+}

@@ -2,7 +2,7 @@ import { isSupabaseMode } from '@/lib/supabase/supabase';
 import { useScreenFields } from '@/lib/store/hooks/useScreenFields';
 import { usePrivateField } from '@/lib/hooks/usePrivateField';
 import { useDraft } from '@/lib/store/hooks/useDraft';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/providers/AuthContext';
 import { useBuyer } from '@/lib/providers/BuyerContext';
@@ -33,22 +33,32 @@ export function useProfileModel() {
     router.push(`/business/${businessId}`);
   };
 
+  const revision = useRef(0);
   const loadSessions = async () => {
+    const current = ++revision.current;
     updateView({ loadingSessions: true });
     updateView({ sessionError: '' });
     try {
       const result = await listUserSessions();
-      setSessions(result.sessions || []);
+      if (current === revision.current) setSessions(result.sessions);
     } catch (error) {
-      updateView({ sessionError: error?.message || 'Qurilmalar ro‘yxatini yuklab bo‘lmadi.' });
+      if (current === revision.current) updateView({ sessionError: error?.message || 'Qurilmalar ro‘yxatini yuklab bo‘lmadi.' });
     } finally {
-      updateView({ loadingSessions: false });
+      if (current === revision.current) updateView({ loadingSessions: false });
     }
   };
 
   useEffect(() => {
-    loadSessions();
-  }, []);
+    setSessions([]);
+    if (!user?.id) return;
+    void loadSessions();
+    const refresh = () => { if (!document.hidden) void loadSessions(); };
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      ++revision.current;
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [user?.id]);
 
   const onRevokeSession = async (sessionId) => {
     updateView({ busyAction: sessionId });
@@ -83,6 +93,7 @@ export function useProfileModel() {
     businessesLoading,
     sessions,
     loadingSessions,
+    loadSessions,
     busyAction,
     sessionError,
     confirmRevokeOthers,

@@ -21,6 +21,7 @@ import {
   Shirt,
   PackageCheck,
 } from 'lucide-react';
+import SiteFooter from '@/components/vimi/SiteFooter';
 import VimiLogo from '@/components/vimi/VimiLogo';
 
 const navItems = [
@@ -47,7 +48,7 @@ export default function Home() {
   const model = useHomeModel();
   const { theme, toggleTheme } = model;
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="landing-home min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-50 border-b border-border/80 bg-background/90 backdrop-blur-xl">
         <div className="mx-auto flex h-20 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
           <Link href="/" aria-label="VireonSpes bosh sahifasi" className="shrink-0">
@@ -363,49 +364,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-border bg-card/40 py-10">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            <div>
-              <VimiLogo />
-              <p className="mt-3 max-w-xs text-sm text-muted-foreground">
-                VireonSpes ekotizimi tarkibidagi zamonaviy marketplace va biznes boshqaruv platformasi.
-              </p>
-            </div>
-            <div>
-              <h2 className="font-semibold">Platforma</h2>
-              <div className="mt-3 flex flex-col gap-2 text-sm text-muted-foreground">
-                <Link href="#platforma-haqida" className="hover:text-primary">
-                  Platforma haqida
-                </Link>
-                <Link href="/catalog" className="hover:text-primary">
-                  Katalog
-                </Link>
-                <Link href="#kategoriyalar" className="hover:text-primary">
-                  Kategoriyalar
-                </Link>
-                <Link href="#biznes" className="hover:text-primary">
-                  Biznes uchun
-                </Link>
-              </div>
-            </div>
-            <div>
-              <h2 className="font-semibold">Hisob</h2>
-              <div className="mt-3 flex flex-col gap-2 text-sm text-muted-foreground">
-                <Link href="/login" className="hover:text-primary">
-                  Kirish
-                </Link>
-                <Link href="/register" className="hover:text-primary">
-                  Ro‘yxatdan o‘tish
-                </Link>
-              </div>
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">VimiS — VireonSpes. Barcha huquqlar himoyalangan.</p>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

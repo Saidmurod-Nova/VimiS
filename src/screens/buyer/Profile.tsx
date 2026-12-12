@@ -112,7 +112,7 @@ export default function Profile() {
 
           {sessionError && (
             <p role="alert" className="text-sm text-destructive">
-              {sessionError}
+              {sessionError} <button type="button" className="ml-2 font-medium text-primary underline" onClick={model.loadSessions} disabled={loadingSessions || !!busyAction}>Qayta urinish</button>
             </p>
           )}
 
@@ -122,7 +122,7 @@ export default function Profile() {
               <div className="flex items-center gap-2 py-3 text-sm text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin" /> Yuklanmoqda
               </div>
-            ) : sessions.length === 0 ? (
+            ) : sessionError && !sessions.length ? null : sessions.length === 0 ? (
               <p className="py-2 text-sm text-muted-foreground">Faol qurilmalar topilmadi.</p>
             ) : (
               <ul className="divide-y divide-border">
@@ -135,7 +135,7 @@ export default function Profile() {
                         {session.isCurrent ? ' · Joriy qurilma' : ''}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        Oxirgi faollik: {new Date(session.last_seen_at).toLocaleString()}
+                        Sessiya yangilangan vaqt · {session.last_seen_at}
                       </p>
                     </div>
                     {!session.isCurrent && (

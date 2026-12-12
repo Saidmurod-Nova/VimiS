@@ -33,6 +33,15 @@ export const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
+    sessionRestored(state, {payload}: PayloadAction<AuthProfile>) {
+      if (state.user?.id !== payload.id) {
+        state.user = payload;
+        state.isLoadingAuth = true;
+      }
+      state.isAuthenticated = true;
+      state.authChecked = true;
+      state.authError = null;
+    },
     update(state, action: PayloadAction<Partial<AuthState>>) {
       Object.assign(state, action.payload);
     },

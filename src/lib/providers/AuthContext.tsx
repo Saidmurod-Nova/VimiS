@@ -4,7 +4,6 @@ import type { User } from '@supabase/supabase-js';
 import { authSlice, type AuthProfile } from '@/lib/store/slices/authSlice';
 import type { State } from '@/lib/store/store';
 import { requireSupabase, supabase, getAuthErrorMessage } from '@/lib/supabase/supabase';
-import { registerCurrentSession } from '@/lib/auth/userSessions';
 
 type ProfileUpdates = Partial<Pick<AuthProfile, 'full_name' | 'phone' | 'avatar' | 'selected_location'>>;
 type Actions = {
@@ -19,8 +18,11 @@ const AuthContext = createContext<Actions | null>(null);
 async function profileUser(user: User): Promise<AuthProfile> {
   const { data, error } = await requireSupabase().from('profiles').select('*').eq('id', user.id).maybeSingle();
   if (error) throw error;
-  const profile = data || {};
-  const metadata = user.user_metadata;
+  return buildProfile(user, data || {});
+}
+
+function buildProfile(user: User, profile: Partial<AuthProfile> = {}): AuthProfile {
+  const metadata = user.user_metadata || {};
   return {
     id: user.id, email: user.email || '',
     full_name: profile.full_name || metadata.full_name || metadata.name || '',
@@ -43,7 +45,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const { data, error } = await requireSupabase().auth.getSession();
       if (error) throw error;
-      const profile = data.session ? await profileUser(data.session.user) : null;
+      if (request !== generation.current) return;
+      if (data.session) {
+        // Start marketplace queries while resolving profile fields and role.
+        dispatch(authSlice.actions.sessionRestored(buildProfile(data.session.user)));
+      }
+      const profile = data.session ? await profileUser(data.session.user).catch(() => buildProfile(data.session.user)) : null;
       if (request === generation.current) update({ user: profile, isAuthenticated: !!profile, authError: null });
     } catch (error) {
       if (request === generation.current) update({
@@ -53,7 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       if (request === generation.current) update({ authChecked: true, isLoadingAuth: false, isLoadingPublicSettings: false });
     }
-  }, [update]);
+  }, [dispatch, update]);
 
   const checkAppState = useCallback(async () => {
     update({ appPublicSettings: supabase ? { provider: 'supabase' } : null });
@@ -62,11 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
-    let registration = Promise.resolve();
     const subscription = supabase?.auth.onAuthStateChange((event, session) => {
-      if (session?.refresh_token) {
-        registration = registration.then(() => registerCurrentSession(session.refresh_token)).catch(() => {});
-      }
       if (event === 'INITIAL_SESSION') return;
       ++generation.current;
       clearTimeout(timer);

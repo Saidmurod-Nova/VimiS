@@ -11,6 +11,7 @@ export default [
     files: [
       "src/components/**/*.{ts,tsx}",
       "src/screens/**/*.{ts,tsx}",
+      "src/features/**/*.{ts,tsx}",
       "src/Layout.tsx",
     ],
     ignores: ["src/lib/**/*", "src/components/ui/**/*"],
@@ -59,6 +60,33 @@ export default [
         { ignore: ["cmdk-input-wrapper", "toast-close"] },
       ],
       "react-hooks/rules-of-hooks": "error",
+    },
+  },
+  {
+    files: ["src/screens/**/*.tsx", "src/components/{vimi,courier}/**/*.tsx"],
+    rules: {
+      "no-restricted-imports": ["error", {
+        patterns: [{ group: ["@/lib/supabase/*", "@/lib/store/*", "@/lib/api/*", "react-redux"],
+          message: "Connect the feature model to Redux and pass its result to the view." }],
+      }],
+      "no-restricted-syntax": ["error",
+        { selector: "CallExpression[callee.name=/^use(State|Effect|Reducer|Draft|ScreenFields|Dispatch|Selector)$/]",
+          message: "Move state and effects to the feature model." },
+        { selector: "JSXAttribute[name.name=/^on[A-Z]/] > JSXExpressionContainer > ArrowFunctionExpression",
+          message: "Pass a named handler from the feature model." },
+      ],
+    },
+  },
+  {
+    files: ["src/lib/store/**/*.ts", "src/features/**/*.{ts,tsx}"],
+    languageOptions: { parser: tsParser },
+    plugins: { "react-hooks": pluginReactHooks },
+    rules: {
+      "react-hooks/rules-of-hooks": "error",
+      "no-restricted-syntax": ["error", {
+        selector: "CallExpression[callee.name='useState'], CallExpression[callee.property.name='useState']",
+        message: "Keep serializable feature state in Redux.",
+      }],
     },
   },
 ];

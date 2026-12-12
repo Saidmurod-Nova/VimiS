@@ -1,42 +1,23 @@
-import React, { useState } from "react";
-import { ExternalLink, Loader2, MessageCircle, Send } from "lucide-react";
-import { PrimaryButton } from "@/components/vimi/VimiButton";
-import { isSupabaseConfigured, isSupabaseMode } from "@/lib/supabase";
-import { createTelegramLink } from "@/lib/telegramBots";
+import { useTelegramBotsModel } from '@/features/screens/TelegramBots.model';
+import { ExternalLink, Loader2, MessageCircle, Send } from 'lucide-react';
+import { PrimaryButton } from '@/components/vimi/VimiButton';
 
 const bots = [
   {
-    type: "buyer",
-    title: "Xaridor boti",
-    description: "Shaxsiy buyurtmalaringiz va holat yangilanishlari.",
+    type: 'buyer',
+    title: 'Xaridor boti',
+    description: 'Shaxsiy buyurtmalaringiz va holat yangilanishlari.',
   },
   {
-    type: "seller",
-    title: "Sotuvchi boti",
-    description: "Siz egalik qiladigan bizneslarning yangi buyurtmalari.",
+    type: 'seller',
+    title: 'Sotuvchi boti',
+    description: 'Siz egalik qiladigan bizneslarning yangi buyurtmalari.',
   },
 ];
 
 export default function TelegramBots() {
-  const [links, setLinks] = useState({});
-  const [busy, setBusy] = useState("");
-  const [error, setError] = useState("");
-
-  const onCreateLink = async (type) => {
-    setBusy(type);
-    setError("");
-    setLinks((current) => ({ ...current, [type]: null }));
-    try {
-      const link = await createTelegramLink(type);
-      setLinks((current) => ({ ...current, [type]: link }));
-    } catch (linkError) {
-      setError(linkError?.message || "Telegram havolasini yaratib bo'lmadi.");
-    } finally {
-      setBusy("");
-    }
-  };
-
-  if (!isSupabaseMode || !isSupabaseConfigured) {
+  const model = useTelegramBotsModel();
+  if (model.variant === 0) {
     return (
       <section className="space-y-3">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Telegram botlari</h1>
@@ -46,7 +27,7 @@ export default function TelegramBots() {
       </section>
     );
   }
-
+  const { links, busy, error } = model;
   return (
     <section className="animate-fade-in space-y-6">
       <div>
@@ -56,12 +37,19 @@ export default function TelegramBots() {
         </p>
       </div>
 
-      {error && <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
+      {error && (
+        <p
+          role="alert"
+          className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
+        >
+          {error}
+        </p>
+      )}
 
       <div className="space-y-4">
         {bots.map((bot) => {
           const link = links[bot.type];
-          const Icon = bot.type === "buyer" ? MessageCircle : Send;
+          const Icon = bot.type === 'buyer' ? MessageCircle : Send;
           return (
             <article key={bot.type} className="space-y-4 rounded-2xl border border-border bg-card p-4">
               <div className="flex items-start gap-3">
@@ -74,9 +62,9 @@ export default function TelegramBots() {
                 </div>
               </div>
 
-              <PrimaryButton type="button" className="h-10" disabled={!!busy} onClick={() => onCreateLink(bot.type)}>
+              <PrimaryButton type="button" className="h-10" disabled={!!busy} onClick={model.onClickBot(bot)}>
                 {busy === bot.type && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-                {busy === bot.type ? "Havola yaratilmoqda..." : "Telegramni bog'lash"}
+                {busy === bot.type ? 'Havola yaratilmoqda...' : "Telegramni bog'lash"}
               </PrimaryButton>
 
               {link && (

@@ -590,8 +590,12 @@
   .category-children[data-state="closed"] { animation: category-close 220ms ease-in-out; }
 }
 
-button:disabled {
-  cursor: not-allowed;
+button:disabled, input[type="submit"]:disabled {
+  pointer-events: auto;
+}
+
+button:disabled, button:disabled *, input[type="submit"]:disabled {
+  cursor: not-allowed !important;
 }
 
 

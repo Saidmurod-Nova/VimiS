@@ -1,31 +1,30 @@
-import React from "react";
+import { useBusinessAccessGateModel } from '@/features/components/vimi/BusinessAccessGate.model';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
-import { BriefcaseBusiness } from "lucide-react";
-import { EmptyState, ErrorState, LoadingState } from "@/components/vimi/States";
-import { useAuth } from "@/lib/AuthContext";
-import { accountApi } from "@/lib/accountApi";
-import BusinessCredentials from "./BusinessCredentials";
-import { useBusiness } from "@/lib/BusinessContext";
+import { BriefcaseBusiness } from 'lucide-react';
+import { EmptyState, ErrorState, LoadingState } from '@/components/vimi/States';
+import BusinessCredentials from './BusinessCredentials';
 
-export default function BusinessAccessGate({ children }) {
-  const { id, businessId } = useParams();
-  const { businesses, loading, error, refresh } = useBusiness();
-  const business = businesses.find((item) => item.id === (businessId || id));
-
-  const { user } = useAuth();
-  const access = accountApi.useAccessQuery(user?.id || "", { skip: !user, pollingInterval: 60000, refetchOnMountOrArgChange: true });
-  const current = access.currentData?.find(item => item.business_id === (businessId || id));
-  if (access.isLoading) return <LoadingState className="" />;
-  if (access.isError) return <ErrorState title="Biznesga kirishni tekshirib bo‘lmadi." onRetry={access.refetch} className="" />;
-  if (current?.configured && !current.unlocked) {
-    return (
-      <BusinessCredentials businessId={current.business_id} backHref="/business" />
-    );
+export default function BusinessAccessGate(inputProps: Parameters<typeof useBusinessAccessGateModel>[0]) {
+  const model = useBusinessAccessGateModel(inputProps);
+  if (model.variant === 0) {
+    return <LoadingState className="" />;
   }
-  if (loading) return <LoadingState className="" />;
-  if (error) return <ErrorState title={error} onRetry={refresh} className="" />;
-  if (!business) {
+  if (model.variant === 1) {
+    const { access } = model;
+    return <ErrorState title="Biznesga kirishni tekshirib bo‘lmadi." onRetry={access.refetch} className="" />;
+  }
+  if (model.variant === 2) {
+    const { businessId, current } = model;
+    return <BusinessCredentials businessId={current.business_id} backHref="/business" />;
+  }
+  if (model.variant === 3) {
+    return <LoadingState className="" />;
+  }
+  if (model.variant === 4) {
+    const { error, refresh } = model;
+    return <ErrorState title={error} onRetry={refresh} className="" />;
+  }
+  if (model.variant === 5) {
     return (
       <EmptyState
         icon={BriefcaseBusiness}
@@ -40,5 +39,6 @@ export default function BusinessAccessGate({ children }) {
       />
     );
   }
+  const { children } = model;
   return children;
 }

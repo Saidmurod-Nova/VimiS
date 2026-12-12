@@ -8,8 +8,8 @@ import {
   createPageMetadata,
   createWebPageSchema,
   isIndexableDescription,
-} from '@/lib/seo';
-import { getPublicStoreSeoData } from '@/lib/seo-data';
+} from '@/lib/seo/seo';
+import { getPublicStoreSeoData } from '@/lib/seo/seo-data';
 
 async function getStore(params) {
   const { storeId } = await params;

@@ -1,5 +1,5 @@
 import ProductDetail from '@/screens/buyer/ProductDetail';
-import { createPageMetadata } from '@/lib/seo';
+import { createPageMetadata } from '@/lib/seo/seo';
 
 export async function generateMetadata({ params }) {
   const { productId } = await params;

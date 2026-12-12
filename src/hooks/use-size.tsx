@@ -1,7 +1,10 @@
-import * as React from "react"
+import { useScreenFields } from "@/lib/store/hooks/useScreenFields";
+import * as React from "react";
 
 export function useSize(ref) {
-  const [size, setSize] = React.useState(null)
+  const [{ size }, { size: setSize }] = useScreenFields("useSize", {
+    size: null,
+  });
 
   // useLayoutEffect (not useEffect): the initial measurement must land before
   // the browser paints, so consumers can render their real content on the

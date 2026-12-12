@@ -6,7 +6,7 @@ import {
   SITE_NAME,
   SITE_URL,
   createSiteSchema,
-} from '@/lib/seo';
+} from '@/lib/seo/seo';
 import '@/index.css';
 
 export const metadata = {

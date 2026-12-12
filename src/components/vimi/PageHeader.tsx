@@ -1,19 +1,19 @@
-import React from "react";
-import { useRouter } from 'next/navigation';
-import { ArrowLeft } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { IconButton } from "./VimiButton";
+import { usePageHeaderModel } from '@/features/components/vimi/PageHeader.model';
+import { ArrowLeft } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { IconButton } from './VimiButton';
 
-export default function PageHeader({ title, subtitle = "", action = null, backTo = null, className = "" }) {
-  const router = useRouter();
+export default function PageHeader(inputProps: Parameters<typeof usePageHeaderModel>[0]) {
+  const model = usePageHeaderModel(inputProps);
+  const { title, subtitle, action, backTo, className } = model;
   return (
-    <div className={cn("workspace-page-header", className)}>
+    <div className={cn('workspace-page-header', className)}>
       <div className="flex min-w-0 flex-1 items-start gap-3">
         {backTo && (
           <IconButton
             icon={ArrowLeft}
             label="Orqaga"
-            onClick={() => router.push(backTo)}
+            onClick={model.onClickIconButton}
             className="mt-0.5 h-9 w-9 shrink-0 rounded-lg border border-border bg-card hover:bg-secondary"
           />
         )}

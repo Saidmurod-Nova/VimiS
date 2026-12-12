@@ -1,17 +1,22 @@
-import React from "react";
-import { useRouter } from 'next/navigation';
-import { ChevronRight } from "lucide-react";
-import { formatSoM } from "@/lib/inventory";
-import { EmptyState } from "../States";
+import { useBranchComparisonModel } from '@/features/components/vimi/seller/BranchComparison.model';
+import { ChevronRight } from 'lucide-react';
+import { formatSoM } from '@/lib/business/inventory';
+import { EmptyState } from '../States';
 
 // Branch comparison table shown only when "All branches" is selected and the
 // business has more than one authorized branch. All branches compared over the
 // SAME selected period using consistent metric definitions.
-export default function BranchComparison({ branches, businessId }) {
-  const router = useRouter();
-  if (!branches || branches.length === 0) {
-    return <EmptyState title="Taqqoslash uchun filiallar yo'q" description="Bitta filialli bizneslar uchun taqqoslash ko'rsatilmaydi." />;
+export default function BranchComparison(inputProps: Parameters<typeof useBranchComparisonModel>[0]) {
+  const model = useBranchComparisonModel(inputProps);
+  if (model.variant === 0) {
+    return (
+      <EmptyState
+        title="Taqqoslash uchun filiallar yo'q"
+        description="Bitta filialli bizneslar uchun taqqoslash ko'rsatilmaydi."
+      />
+    );
   }
+  const { branches } = model;
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
@@ -41,7 +46,7 @@ export default function BranchComparison({ branches, businessId }) {
               <td className="px-2 py-3 text-right">
                 <button
                   type="button"
-                  onClick={() => router.push(`/business/${businessId}/branches/${b.branchId}`)}
+                  onClick={model.onClickBusiness(b)}
                   className="inline-flex items-center text-primary"
                 >
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />

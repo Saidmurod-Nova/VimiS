@@ -1,38 +1,20 @@
-import React, { useRef, useState } from "react";
-import { uploadVimiImage } from "@/lib/supabaseStorage";
-import { Image } from "@/components/ui/image";
-import { Upload, Loader2, Package, X } from "lucide-react";
-import { cn } from "@/lib/utils";
-import HoldToDeleteButton from "./HoldToDeleteButton";
+import { useProductImageUploadModel } from '@/features/components/vimi/ProductImageUpload.model';
+import { Image } from '@/components/ui/image';
+import { Upload, Loader2, Package, X } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import HoldToDeleteButton from './HoldToDeleteButton';
 
-export default function ProductImageUpload({ value, onChange, className = undefined }) {
-  const [loading, setLoading] = useState(false);
-  const inputRef = useRef(null);
-
-  const handle = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setLoading(true);
-    try {
-      const { publicUrl } = await uploadVimiImage(file, "products");
-      onChange(publicUrl);
-    } catch (error) {
-      console.error("Rasm yuklash xatosi:", error);
-      window.alert(error?.message || "Rasmni yuklab bo'lmadi.");
-    } finally {
-      setLoading(false);
-      if (inputRef.current) inputRef.current.value = "";
-    }
-  };
-
+export default function ProductImageUpload(inputProps: Parameters<typeof useProductImageUploadModel>[0]) {
+  const model = useProductImageUploadModel(inputProps);
+  const { value, onChange, className, loading, inputRef, handle } = model;
   return (
-    <div className={cn("space-y-2", className)}>
+    <div className={cn('space-y-2', className)}>
       <div className="relative aspect-square w-full max-w-[200px] overflow-hidden rounded-2xl border border-border bg-secondary">
         {value ? (
           <>
             <Image src={value} alt="Mahsulot rasmi" fittingType="fill" className="h-full w-full" />
             <HoldToDeleteButton
-              onConfirm={() => onChange("")}
+              onConfirm={model.onConfirmHoldToDeleteButton}
               ariaLabel="Mahsulot rasmini o‘chirish uchun bosib ushlab turing"
               iconOnly
               className="absolute right-2 top-2 h-8 w-8 min-h-8 rounded-full bg-background/90 p-0 text-foreground shadow-sm hover:bg-background"
@@ -48,16 +30,25 @@ export default function ProductImageUpload({ value, onChange, className = undefi
       </div>
       <button
         type="button"
-        onClick={() => inputRef.current?.click()}
+        onClick={model.onClickButton}
         disabled={loading}
         className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-sm font-medium transition active:scale-95 disabled:opacity-60"
       >
         {loading ? (
-          <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />Yuklanmoqda...</>
+          <>
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            Yuklanmoqda...
+          </>
         ) : value ? (
-          <><Upload className="h-4 w-4" aria-hidden="true" />Rasmni almashtirish</>
+          <>
+            <Upload className="h-4 w-4" aria-hidden="true" />
+            Rasmni almashtirish
+          </>
         ) : (
-          <><Upload className="h-4 w-4" aria-hidden="true" />Rasm yuklash</>
+          <>
+            <Upload className="h-4 w-4" aria-hidden="true" />
+            Rasm yuklash
+          </>
         )}
       </button>
       <p className="text-xs text-muted-foreground">PNG yoki JPG. Kvadrat rasm tavsiya etiladi.</p>

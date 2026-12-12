@@ -4,7 +4,7 @@ import {
   createBreadcrumbSchema,
   createPageMetadata,
   createWebPageSchema,
-} from '@/lib/seo';
+} from '@/lib/seo/seo';
 
 const description =
   'VireonSpes (VimiS) — o‘zbek tilidagi marketplace: do‘kon va mahsulot qidirish, savat, manzil, buyurtma hamda biznes va kuryer boshqaruvi.';

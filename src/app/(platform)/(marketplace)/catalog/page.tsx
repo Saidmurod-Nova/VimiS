@@ -6,7 +6,7 @@ import {
   createBreadcrumbSchema,
   createPageMetadata,
   createWebPageSchema,
-} from '@/lib/seo';
+} from '@/lib/seo/seo';
 
 const description =
   'Mahsulotlarni VireonSpes marketplace katalogida ko‘ring va do‘konlar bo‘yicha toping.';

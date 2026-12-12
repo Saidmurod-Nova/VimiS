@@ -1,7 +1,7 @@
 import {
   SITE_URL,
-} from '@/lib/seo';
-import { getIndexablePublicListings } from '@/lib/seo-data';
+} from '@/lib/seo/seo';
+import { getIndexablePublicListings } from '@/lib/seo/seo-data';
 
 export const dynamic = 'force-dynamic';
 

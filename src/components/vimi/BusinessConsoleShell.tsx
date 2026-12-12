@@ -1,24 +1,15 @@
-import SidebarHighlight from "@/components/vimi/SidebarHighlight";
-import React, { useState } from "react";
+import {
+  useBusinessBottomTabNavModel,
+  useBusinessConsoleShellModel,
+} from '@/features/components/vimi/BusinessConsoleShell.model';
+import SidebarHighlight from '@/components/vimi/SidebarHighlight';
 import Link from 'next/link';
 import NavLink from '@/components/NavLink';
-import { usePathname } from 'next/navigation';
-import {
-  BarChart3,
-  BriefcaseBusiness,
-  LayoutDashboard,
-  Package,
-  Users,
-  Settings,
-  ShoppingBag,
-  Store,
-  X,
-} from "lucide-react";
-import { motion, useReducedMotion } from "framer-motion";
-import AppHeader from "@/components/vimi/AppHeader";
-import VimiLogo from "@/components/vimi/VimiLogo";
-import { useBusiness } from "@/lib/BusinessContext";
-import { cn } from "@/lib/utils";
+import { BriefcaseBusiness, Store, X } from 'lucide-react';
+import { motion } from 'framer-motion';
+import AppHeader from '@/components/vimi/AppHeader';
+import VimiLogo from '@/components/vimi/VimiLogo';
+import { cn } from '@/lib/utils';
 
 function ConsoleLink({ to, label, icon: Icon, end = false, onClick, compact = false }) {
   return (
@@ -27,32 +18,34 @@ function ConsoleLink({ to, label, icon: Icon, end = false, onClick, compact = fa
       end={end}
       onClick={onClick}
       title={compact ? label : undefined}
-      className={cn(
-        "flex items-center px-3",
-        compact && "lg:w-11 lg:justify-center lg:px-0"
-      )}
+      className={cn('flex items-center px-3', compact && 'lg:w-11 lg:justify-center lg:px-0')}
     >
       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-      <span className={compact ? "lg:hidden" : undefined}>{label}</span>
+      <span className={compact ? 'lg:hidden' : undefined}>{label}</span>
     </NavLink>
   );
 }
 
-function BusinessBottomTabNav({ items }) {
-  const shouldReduceMotion = useReducedMotion();
-
+function BusinessBottomTabNav(inputProps: Parameters<typeof useBusinessBottomTabNavModel>[0]) {
+  const model = useBusinessBottomTabNavModel(inputProps);
+  const { items, shouldReduceMotion } = model;
   return (
-    <nav aria-label="Biznes mobil navigatsiyasi" className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-2 lg:hidden">
+    <nav
+      aria-label="Biznes mobil navigatsiyasi"
+      className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-2 lg:hidden"
+    >
       <div className="liquid-bottom-nav mx-auto flex max-w-xl items-stretch justify-around rounded-full px-2 py-1.5 text-sidebar-foreground">
         {items.map(({ to, label, icon: Icon, end }) => (
           <NavLink
             key={to}
             to={to}
             end={end}
-            className={({ isActive }) => cn(
-              "relative isolate flex min-h-12 flex-1 flex-col items-center justify-center gap-1 rounded-full px-1 text-[10px] font-medium transition-colors",
-              isActive ? "text-primary-foreground" : "text-muted-foreground"
-            )}
+            className={({ isActive }) =>
+              cn(
+                'relative isolate flex min-h-12 flex-1 flex-col items-center justify-center gap-1 rounded-full px-1 text-[10px] font-medium transition-colors',
+                isActive ? 'text-primary-foreground' : 'text-muted-foreground',
+              )
+            }
           >
             {({ isActive }) => (
               <>
@@ -60,7 +53,12 @@ function BusinessBottomTabNav({ items }) {
                   <motion.span
                     layoutId="business-mobile-active-tab"
                     className="absolute inset-0 z-0 rounded-full bg-primary"
-                    transition={{ type: "spring", stiffness: 420, damping: 34, duration: shouldReduceMotion ? 0 : undefined }}
+                    transition={{
+                      type: 'spring',
+                      stiffness: 420,
+                      damping: 34,
+                      duration: shouldReduceMotion ? 0 : undefined,
+                    }}
                     aria-hidden="true"
                   />
                 )}
@@ -75,45 +73,22 @@ function BusinessBottomTabNav({ items }) {
   );
 }
 
-function currentSection(pathname, businessId) {
-  const suffix = pathname.slice(`/business/${businessId}`.length).split("/").filter(Boolean);
-  if (suffix[0] === "products") return suffix[1] === "categories" ? "Kategoriyalar" : "Mahsulotlar";
-  if (suffix[0] === "orders") return "Buyurtmalar";
-  if (suffix[0] === "customers") return "Mijozlar";
-  if (suffix[0] === "analytics") return "Tahlillar";
-  if (suffix[0] === "settings") return "Sozlamalar";
-  if (suffix[0] === "branches") return "Filiallar";
-  if (suffix[0] === "telegram") return "Telegram";
-  return "Umumiy ko‘rinish";
-}
-
-export default function BusinessConsoleShell({ children }) {
-  const pathname = usePathname();
-  const { selectedBusiness } = useBusiness();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
-
-  if (!selectedBusiness) return null;
-
-  const base = `/business/${selectedBusiness.id}`;
-  const section = currentSection(pathname, selectedBusiness.id);
-  const isOverview = pathname === base;
-  const consoleItems = [
-    { to: base, label: "Umumiy ko‘rinish", icon: LayoutDashboard, end: true },
-    { to: `${base}/products`, label: "Mahsulotlar", icon: Package, end: true },
-    { to: `${base}/products/categories`, label: "Kategoriyalar", icon: Store, end: true },
-    { to: `${base}/orders`, label: "Buyurtmalar", icon: ShoppingBag },
-    { to: `${base}/customers`, label: "Mijozlar", icon: Users },
-    { to: `${base}/analytics`, label: "Tahlillar", icon: BarChart3 },
-    { to: `${base}/settings`, label: "Biznes sozlamalari", icon: Settings },
-  ];
-  const mobileTabs = [
-    { to: base, label: "Boshqaruv", icon: LayoutDashboard, end: true },
-    { to: `${base}/products`, label: "Mahsulotlar", icon: Package },
-    { to: `${base}/orders`, label: "Buyurtmalar", icon: ShoppingBag },
-    { to: `${base}/settings`, label: "Sozlamalar", icon: Settings },
-  ];
-
+export default function BusinessConsoleShell(inputProps: Parameters<typeof useBusinessConsoleShellModel>[0]) {
+  const model = useBusinessConsoleShellModel(inputProps);
+  if (model.variant === 0) {
+    return null;
+  }
+  const {
+    children,
+    selectedBusiness,
+    sidebarOpen,
+    desktopSidebarOpen,
+    base,
+    section,
+    isOverview,
+    consoleItems,
+    mobileTabs,
+  } = model;
   return (
     <div className="business-console min-h-screen bg-background text-foreground">
       {sidebarOpen && (
@@ -121,19 +96,24 @@ export default function BusinessConsoleShell({ children }) {
           type="button"
           aria-label="Navigatsiyani yopish"
           className="fixed inset-0 z-40 bg-black/40 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
+          onClick={model.onClickSetSidebarOpen}
         />
       )}
       <aside
         className={cn(
-          "liquid-aside business-console-sidebar fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col border-r px-3 py-4 text-sidebar-foreground transition-[width,transform,padding] duration-200 lg:inset-y-3 lg:left-3 lg:z-30 lg:translate-x-0 lg:rounded-2xl",
-          sidebarOpen ? "translate-x-0" : "-translate-x-full",
-          desktopSidebarOpen ? "lg:w-[272px]" : "lg:w-[76px]"
+          'liquid-aside business-console-sidebar fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col border-r px-3 py-4 text-sidebar-foreground transition-[width,transform,padding] duration-200 lg:inset-y-3 lg:left-3 lg:z-30 lg:translate-x-0 lg:rounded-2xl',
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full',
+          desktopSidebarOpen ? 'lg:w-[272px]' : 'lg:w-[76px]',
         )}
         aria-label="Biznes ish maydoni navigatsiyasi"
       >
         <div className="flex items-center justify-between border-b border-white/10 px-2 pb-4">
-          <Link data-sidebar-logo="" href="/" className={cn("min-w-0", !desktopSidebarOpen && "lg:hidden")} onClick={() => setSidebarOpen(false)}>
+          <Link
+            data-sidebar-logo=""
+            href="/"
+            className={cn('min-w-0', !desktopSidebarOpen && 'lg:hidden')}
+            onClick={model.onClickSetSidebarOpen}
+          >
             <VimiLogo />
             <span className="mt-1 block text-[11px] text-sidebar-foreground/60">Biznes ish maydoni</span>
           </Link>
@@ -141,19 +121,26 @@ export default function BusinessConsoleShell({ children }) {
             type="button"
             className="inline-flex h-8 w-8 items-center justify-center rounded-md hover:bg-sidebar-accent lg:hidden"
             aria-label="Menyuni yopish"
-            onClick={() => setSidebarOpen(false)}
+            onClick={model.onClickSetSidebarOpen}
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className={cn("business-brand-card mt-4 flex min-w-0 items-center gap-3 rounded-xl border p-3", !desktopSidebarOpen && "lg:justify-center lg:px-0")}>
+        <div
+          className={cn(
+            'business-brand-card mt-4 flex min-w-0 items-center gap-3 rounded-xl border p-3',
+            !desktopSidebarOpen && 'lg:justify-center lg:px-0',
+          )}
+        >
           <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-md bg-sidebar-accent">
-            {selectedBusiness.logo_url
-              ? <img src={selectedBusiness.logo_url} alt="" className="h-full w-full object-cover" />
-              : <Store className="h-4 w-4 text-sidebar-foreground/70" aria-hidden="true" />}
+            {selectedBusiness.logo_url ? (
+              <img src={selectedBusiness.logo_url} alt="" className="h-full w-full object-cover" />
+            ) : (
+              <Store className="h-4 w-4 text-sidebar-foreground/70" aria-hidden="true" />
+            )}
           </span>
-          <span className={cn("min-w-0", !desktopSidebarOpen && "lg:hidden")}>
+          <span className={cn('min-w-0', !desktopSidebarOpen && 'lg:hidden')}>
             <span className="block truncate text-sm font-semibold">{selectedBusiness.name}</span>
             <span className="block truncate text-xs text-sidebar-foreground/60">
               {selectedBusiness.category_name || selectedBusiness.store_id}
@@ -162,38 +149,61 @@ export default function BusinessConsoleShell({ children }) {
         </div>
 
         <nav aria-label="Biznes modullari" className="mt-5 flex-1 space-y-1 overflow-y-auto">
-          <h2 className={cn("px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-sidebar-foreground/50", !desktopSidebarOpen && "lg:hidden")}>
+          <h2
+            className={cn(
+              'px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-sidebar-foreground/50',
+              !desktopSidebarOpen && 'lg:hidden',
+            )}
+          >
             Ish maydoni
           </h2>
           {consoleItems.map((item) => (
-            <ConsoleLink key={item.to} {...item} compact={!desktopSidebarOpen} onClick={() => setSidebarOpen(false)} />
+            <ConsoleLink
+              key={item.to}
+              {...item}
+              compact={!desktopSidebarOpen}
+              onClick={model.onClickSetSidebarOpen}
+            />
           ))}
         </nav>
 
         <Link
           href="/business"
-          onClick={() => setSidebarOpen(false)}
-          className={cn("business-sidebar-action mt-4 flex min-h-10 items-center gap-3 rounded-xl border px-3 text-sm font-medium text-sidebar-foreground/75 transition hover:text-sidebar-foreground", !desktopSidebarOpen && "lg:justify-center lg:px-0")}
-          title={!desktopSidebarOpen ? "Bizneslarim" : undefined}
+          onClick={model.onClickSetSidebarOpen}
+          className={cn(
+            'business-sidebar-action mt-4 flex min-h-10 items-center gap-3 rounded-xl border px-3 text-sm font-medium text-sidebar-foreground/75 transition hover:text-sidebar-foreground',
+            !desktopSidebarOpen && 'lg:justify-center lg:px-0',
+          )}
+          title={!desktopSidebarOpen ? 'Bizneslarim' : undefined}
         >
           <BriefcaseBusiness className="h-4 w-4" aria-hidden="true" />
-          <span className={desktopSidebarOpen ? undefined : "lg:hidden"}>Bizneslarim</span>
+          <span className={desktopSidebarOpen ? undefined : 'lg:hidden'}>Bizneslarim</span>
         </Link>
-      <SidebarHighlight />
+        <SidebarHighlight />
       </aside>
 
-      <div className={cn("min-h-screen transition-[padding] duration-200", desktopSidebarOpen ? "lg:pl-[284px]" : "lg:pl-[88px]")}>
+      <div
+        className={cn(
+          'min-h-screen transition-[padding] duration-200',
+          desktopSidebarOpen ? 'lg:pl-[284px]' : 'lg:pl-[88px]',
+        )}
+      >
         <AppHeader
           isSeller
           isSidebarOpen={desktopSidebarOpen}
           isMobileNavOpen={sidebarOpen}
-          onToggleSidebar={() => setDesktopSidebarOpen((open) => !open)}
-          onToggleMobileNav={() => setSidebarOpen((open) => !open)}
+          onToggleSidebar={model.onToggleSidebarSetDesktopSidebarOpen}
+          onToggleMobileNav={model.onToggleMobileNavSetSidebarOpen}
           showBusinessSelector
         />
         <main className="mx-auto w-full max-w-[1600px] px-4 pb-28 pt-5 sm:px-7 lg:px-10 lg:pb-10 lg:pt-6">
-          <nav aria-label="Sahifa yo‘li" className="business-console-breadcrumb mb-5 flex min-w-0 items-center gap-2 rounded-xl border px-3 py-2 text-sm text-muted-foreground">
-            <Link href="/business" className="shrink-0 hover:text-foreground">Bizneslarim</Link>
+          <nav
+            aria-label="Sahifa yo‘li"
+            className="business-console-breadcrumb mb-5 flex min-w-0 items-center gap-2 rounded-xl border px-3 py-2 text-sm text-muted-foreground"
+          >
+            <Link href="/business" className="shrink-0 hover:text-foreground">
+              Bizneslarim
+            </Link>
             <span aria-hidden="true">/</span>
             <Link href={base} className="max-w-[45vw] truncate font-medium text-foreground hover:text-primary">
               {selectedBusiness.name}
@@ -205,9 +215,7 @@ export default function BusinessConsoleShell({ children }) {
               </>
             )}
           </nav>
-          <div key={selectedBusiness.id}>
-            {children}
-          </div>
+          <div key={selectedBusiness.id}>{children}</div>
         </main>
       </div>
       {!sidebarOpen && <BusinessBottomTabNav items={mobileTabs} />}

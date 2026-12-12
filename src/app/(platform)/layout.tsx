@@ -1,12 +1,12 @@
 'use client';
 
 import { usePathname, useSelectedLayoutSegment } from 'next/navigation';
-import { useAccountChannel } from '@/lib/useAccountChannel';
-import { AuthProvider, useAuth } from '@/lib/AuthContext';
-import { BusinessProvider } from '@/lib/BusinessContext';
-import { BuyerProvider } from '@/lib/BuyerContext';
-import { CartProvider } from '@/lib/CartContext';
-import { CourierDemoProvider } from '@/lib/CourierDemoContext';
+import { useAccountChannel } from '@/lib/hooks/useAccountChannel';
+import { AuthProvider, useAuth } from '@/lib/providers/AuthContext';
+import { BusinessProvider } from '@/lib/providers/BusinessContext';
+import { BuyerProvider } from '@/lib/providers/BuyerContext';
+import { CartProvider } from '@/lib/providers/CartContext';
+import { CourierDemoProvider } from '@/lib/providers/CourierDemoContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 
 function isPublicSeoRoute(pathname: string | null) {

@@ -1,167 +1,60 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRegisterModel } from '@/features/screens/Register.model';
 import Link from 'next/link';
-import { getAuthErrorMessage, isSupabaseConfigured, supabase } from "@/lib/supabase";
-import { signInWithGoogleSupabase } from "@/lib/supabaseOAuth";
-import { Label } from "@/components/ui/label";
-import { User, Phone, Mail, Lock, Loader2 } from "lucide-react";
-import AuthLayout from "@/components/AuthLayout";
-import GoogleIcon from "@/components/GoogleIcon";
-import { toast } from "@/components/ui/use-toast";
-import { safeReturnTo } from "@/lib/authReturnTo";
-import { PrimaryButton, SecondaryButton } from "@/components/vimi/VimiButton";
-import { TextInput } from "@/components/vimi/VimiInput";
-import { formatUzbekPhone, isValidUzbekPhone, normalizeUzbekPhone } from "@/lib/phone";
+import { Label } from '@/components/ui/label';
+import { User, Phone, Mail, Lock, Loader2 } from 'lucide-react';
+import AuthLayout from '@/components/AuthLayout';
+import GoogleIcon from '@/components/GoogleIcon';
+import { safeReturnTo } from '@/lib/auth/authReturnTo';
+import { PrimaryButton, SecondaryButton } from '@/components/vimi/VimiButton';
+import { TextInput } from '@/components/vimi/VimiInput';
 
-const resendDelay = 60_000;
-
-const pendingKey = "vimis:pending-signup";
-export default function Register({ step }: { step?: string }) {
-  const router = useRouter();
-  const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [rawEmail, setEmail] = useState("");
-  const email = rawEmail.trim();
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [waitingForLink, setWaitingForLink] = useState(false);
-
-  const [resendAt, setResendAt] = useState(0);
-  const [secondsLeft, setSecondsLeft] = useState(0);
-  const [resending, setResending] = useState(false);
-  const resendLock = useRef(false);
-
-  useEffect(() => {
-    if (!step) {
-      if (new URLSearchParams(window.location.search).get("error") === "email_not_confirmed") {
-        setError("Hisobingizni tasdiqlash uchun qayta ro‘yxatdan o‘ting.");
-      }
-      return;
-    }
-    try {
-      const pending = JSON.parse(sessionStorage.getItem(pendingKey) || "null");
-      if (pending?.step === step && typeof pending.email === "string") {
-        setEmail(pending.email);
-        setFullName(pending.fullName);
-        setPhone(pending.phone);
-        const until = Number(sessionStorage.getItem(step)) || pending.resendAt;
-        setResendAt(until);
-        setSecondsLeft(Math.max(0, Math.ceil((until - Date.now()) / 1000)));
-        setWaitingForLink(true);
-        return;
-      }
-    } catch { /* Return to registration if the saved step is unavailable. */ }
-    router.replace("/register" + window.location.search);
-  }, [step, router]);
-
-  function startResendTimer() {
-    if (step) sessionStorage.setItem(step, String(Date.now() + resendDelay));
-    setResendAt(Date.now() + resendDelay);
-    setSecondsLeft(60);
+export default function Register(inputProps: Parameters<typeof useRegisterModel>[0]) {
+  const model = useRegisterModel(inputProps);
+  if (model.variant === 0) {
+    return <p role="status">Yuklanmoqda…</p>;
   }
-
-  useEffect(() => {
-    if (!resendAt) return;
-    const tick = () => {
-      const remaining = Math.max(0, Math.ceil((resendAt - Date.now()) / 1000));
-      setSecondsLeft(remaining);
-      if (!remaining) setResendAt(0);
-    };
-    const interval = window.setInterval(tick, 250);
-    return () => window.clearInterval(interval);
-  }, [resendAt]);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError("Elektron pochta manzilini to‘liq kiriting."); return; }
-    if (password !== confirmPassword) {
-      setError("Parollar mos kelmadi");
-      return;
-    }
-    if (!isValidUzbekPhone(phone)) {
-      setError("Telefon raqamini +998 formatida to‘liq kiriting.");
-      return;
-    }
-    setLoading(true);
-    try {
-      if (!isSupabaseConfigured) throw new Error("Supabase konfiguratsiyasi topilmadi.");
-      const { data, error: signUpError } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { data: { full_name: fullName, phone: normalizeUzbekPhone(phone) } },
-      });
-      if (signUpError) throw signUpError;
-      if (data.session) {
-          const { error: profileError } = await supabase.from('profiles')
-            .update({ full_name: fullName.trim(), phone: normalizeUzbekPhone(phone) })
-            .eq('id', data.user.id);
-          if (profileError) throw profileError;
-        window.location.assign(safeReturnTo());
-      } else {
-        const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, "0")).join("");
-        const nextStep = "verificationspep=" + id;
-        sessionStorage.setItem(pendingKey, JSON.stringify({step: nextStep, email, fullName, phone, resendAt: Date.now() + resendDelay}));
-        const destination = safeReturnTo();
-        router.push("/register/" + nextStep + (destination === "/" ? "" : "?returnTo=" + encodeURIComponent(destination)));
-      }
-    } catch (err) {
-        setError(getAuthErrorMessage(err, "Ro‘yxatdan o‘tish amalga oshmadi. Ma’lumotlarni tekshirib qayta urinib ko‘ring."));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleResend = async () => {
-    if (resendLock.current || loading || Date.now() < resendAt) return;
-    resendLock.current = true;
-    setResending(true);
-    setError("");
-    try {
-      const { error: resendError } = await supabase.auth.resend({ type: 'signup', email });
-      if (resendError) {
-        if (resendError.status === 429) startResendTimer();
-        throw resendError;
-      }
-      startResendTimer();
-      toast({ title: "Havola yuborildi", description: "Elektron pochtangizni tekshiring." });
-    } catch (err) {
-      setError(getAuthErrorMessage(err, "Havolani qayta yuborib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring."));
-    } finally {
-      resendLock.current = false;
-      setResending(false);
-    }
-  };
-
-  const handleGoogle = async () => {
-    setError("");
-    try {
-      await signInWithGoogleSupabase(safeReturnTo());
-    } catch (err) {
-      setError(err?.message || "Google orqali kirish amalga oshmadi");
-    }
-  };
-
-  if (step && !waitingForLink) return <p role="status">Yuklanmoqda…</p>;
-  if (step && waitingForLink) {
+  if (model.variant === 1) {
+    const { error, loading, secondsLeft, resending, email, handleResend } = model;
     return (
-      <AuthLayout backHref="/register" title="Elektron pochtangizni tasdiqlang" subtitle={`${email} manziliga yuborilgan xatni oching va “Emailni tasdiqlash” tugmasini bosing.`}>
-        {error && <div className="mb-4 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
+      <AuthLayout
+        backHref="/register"
+        title="Elektron pochtangizni tasdiqlang"
+        subtitle={`${email} manziliga kelgan xatdagi “Emailni tasdiqlash” tugmasini bosing. Xat ko‘rinmasa, spam jildini tekshiring.`}
+      >
+        {error && (
+          <div role="alert" className="mb-4 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">
+            {error}
+          </div>
+        )}
         <p className="mt-4 text-center text-sm text-muted-foreground">
-          Xat kelmadi?{" "}
-          <button type="button" onClick={handleResend} disabled={loading || resending || secondsLeft > 0}
-            className="font-medium text-primary enabled:hover:underline disabled:text-muted-foreground">
-            {resending ? "Yuborilmoqda…" : secondsLeft > 0 ? `Qayta yuborish (${secondsLeft} soniya)` : "Qayta yuborish"}
+          Hisobingizni tasdiqlagan bo‘lsangiz,{' '}
+          <Link href="/login" className="text-primary underline">
+            hisobingizga kiring
+          </Link>
+          .
+        </p>
+        <p className="mt-4 text-center text-sm text-muted-foreground">
+          Xat kelmadi?{' '}
+          <button
+            type="button"
+            onClick={handleResend}
+            disabled={loading || resending || secondsLeft > 0}
+            className="font-medium text-primary enabled:hover:underline disabled:text-muted-foreground"
+          >
+            {resending
+              ? 'Yuborilmoqda…'
+              : secondsLeft > 0
+                ? `Qayta yuborish (${secondsLeft} soniya)`
+                : 'Qayta yuborish'}
           </button>
         </p>
       </AuthLayout>
     );
   }
-
+  const { fullName, phone, rawEmail, error, loading, password, confirmPassword, handleSubmit, handleGoogle } =
+    model;
   return (
     <AuthLayout
       backHref="/login"
@@ -169,9 +62,9 @@ export default function Register({ step }: { step?: string }) {
       subtitle="Boshlash uchun ro'yxatdan o'ting"
       footer={
         <>
-          Hisobingiz bormi?{" "}
+          Hisobingiz bormi?{' '}
           <Link
-            href={"/login" + (safeReturnTo() !== "/" ? "?returnTo=" + encodeURIComponent(safeReturnTo()) : "")}
+            href={'/login' + (safeReturnTo() !== '/' ? '?returnTo=' + encodeURIComponent(safeReturnTo()) : '')}
             className="font-medium text-primary hover:underline"
           >
             Kirish
@@ -193,7 +86,11 @@ export default function Register({ step }: { step?: string }) {
         </div>
       </div>
 
-      {error && <div className="mb-4 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
+      {error && (
+        <div role="alert" className="mb-4 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">
+          {error}
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">
@@ -203,7 +100,7 @@ export default function Register({ step }: { step?: string }) {
             autoComplete="name"
             placeholder="Ism Familiya"
             value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
+            onChange={model.onChangeFullName}
             icon={User}
             required
           />
@@ -216,7 +113,7 @@ export default function Register({ step }: { step?: string }) {
             autoComplete="tel"
             placeholder="+998 90 123 45 67"
             value={phone}
-            onChange={(e) => setPhone(formatUzbekPhone(e.target.value))}
+            onChange={model.onChangePhone}
             icon={Phone}
             maxLength={17}
             required
@@ -230,7 +127,7 @@ export default function Register({ step }: { step?: string }) {
             autoComplete="email"
             placeholder="you@example.com"
             value={rawEmail}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={model.onChangeEmail}
             icon={Mail}
             required
           />
@@ -243,7 +140,7 @@ export default function Register({ step }: { step?: string }) {
             autoComplete="new-password"
             placeholder="••••••••"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={model.onChangePassword}
             icon={Lock}
             required
           />
@@ -256,7 +153,7 @@ export default function Register({ step }: { step?: string }) {
             autoComplete="new-password"
             placeholder="••••••••"
             value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
+            onChange={model.onChangeConfirm}
             icon={Lock}
             required
           />

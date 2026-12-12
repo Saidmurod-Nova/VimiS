@@ -1,18 +1,26 @@
-import React, { useEffect, useState } from "react";
+import { useAppHeaderModel } from '@/features/components/vimi/AppHeader.model';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { ChevronRight, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Plus, RefreshCw, Search, Settings, ShoppingCart, Store, Sun, User } from "lucide-react";
-import { toast } from "sonner";
-import { useAuth } from "@/lib/AuthContext";
-import { useCart } from "@/lib/CartContext";
-import { useTheme } from "@/lib/ThemeContext";
-import { useBusiness } from "@/lib/BusinessContext";
-import { isSupabaseMode, supabase } from "@/lib/supabase";
-import Avatar from "./Avatar";
-import VimiLogo from "./VimiLogo";
-import NotificationBell from "./NotificationBell";
-import BusinessSelectorSheet from "./seller/BusinessSelectorSheet";
-import BranchSelectorSheet from "./seller/BranchSelectorSheet";
+import {
+  ChevronRight,
+  LogOut,
+  Menu,
+  Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Plus,
+  RefreshCw,
+  Search,
+  Settings,
+  ShoppingCart,
+  Store,
+  Sun,
+  User,
+} from 'lucide-react';
+import Avatar from './Avatar';
+import VimiLogo from './VimiLogo';
+import NotificationBell from './NotificationBell';
+import BusinessSelectorSheet from './seller/BusinessSelectorSheet';
+import BranchSelectorSheet from './seller/BranchSelectorSheet';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,98 +28,45 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from '@/components/ui/dropdown-menu';
 
-export default function AppHeader({ isSeller, isSidebarOpen, onToggleSidebar, onToggleMobileNav, isMobileNavOpen, showBusinessSelector = true }) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const { user, logout } = useAuth();
-  const { totalItems } = useCart();
-  const { theme, toggleTheme } = useTheme();
+export default function AppHeader(inputProps: Parameters<typeof useAppHeaderModel>[0]) {
+  const model = useAppHeaderModel(inputProps);
   const {
+    isSeller,
+    isSidebarOpen,
+    onToggleSidebar,
+    onToggleMobileNav,
+    isMobileNavOpen,
+    showBusinessSelector,
+    user,
+    totalItems,
+    theme,
+    toggleTheme,
     businesses,
     selectedBusiness,
     selectedBranchId,
     selectBranch,
-  } = useBusiness();
-  const [query, setQuery] = useState(searchParams.get("q") || "");
-  const [branches, setBranches] = useState([]);
-  const [branchesLoading, setBranchesLoading] = useState(false);
-  const [branchesError, setBranchesError] = useState(false);
-  const [branchesRetry, setBranchesRetry] = useState(0);
-  const searchValue = searchParams.get("q") || "";
-  const businessBase = selectedBusiness?.id ? `/business/${selectedBusiness.id}` : "/business";
-  const profilePath = isSeller ? `${businessBase}/settings` : "/profile";
-  const ordersPath = isSeller ? `${businessBase}/orders` : "/orders";
-
-  const displayName = user?.full_name || user?.email || "Profil";
-
-  useEffect(() => {
-    setQuery(searchValue);
-  }, [searchValue]);
-
-  useEffect(() => {
-    if (!isSeller || !selectedBusiness?.id) {
-      setBranches([]);
-      setBranchesLoading(false);
-      setBranchesError(false);
-      return undefined;
-    }
-
-    let cancelled = false;
-    const loadBranches = async () => {
-      setBranchesLoading(true);
-      setBranchesError(false);
-      try {
-        let list;
-        if (!supabase) throw new Error("Supabase client is not configured");
-        const { data, error } = await supabase
-          .from("branches")
-          .select("*")
-          .eq("business_id", selectedBusiness.id);
-        if (error) throw error;
-        list = data || [];
-        if (!cancelled) setBranches(list);
-      } catch (error) {
-        if (!cancelled) {
-          setBranches([]);
-          setBranchesError(true);
-          toast.error(error?.message || "Filiallarni yuklab bo‘lmadi.");
-        }
-      } finally {
-        if (!cancelled) setBranchesLoading(false);
-      }
-    };
-
-    loadBranches();
-    return () => { cancelled = true; };
-  }, [isSeller, selectedBusiness?.id, branchesRetry]);
-
-  const submitSearch = (event) => {
-    event.preventDefault();
-    const value = query.trim();
-    router.push(value ? `/search?q=${encodeURIComponent(value)}` : "/search");
-  };
-
-  const handleLogout = async () => {
-    try {
-      await logout();
-    } catch (error) {
-      toast.error(error?.message || "Hisobdan chiqib bo‘lmadi. Qayta urinib ko‘ring.");
-    }
-  };
-
-  const handleBusinessSelect = (id) => {
-    if (id !== selectedBusiness?.id) router.push(`/business/${id}`);
-  };
-
+    query,
+    branches,
+    branchesLoading,
+    branchesError,
+    profilePath,
+    ordersPath,
+    displayName,
+    submitSearch,
+    handleLogout,
+    handleBusinessSelect,
+  } = model;
   return (
-    <header className={`sticky top-2 z-30 mx-2 mt-2 border shadow-lg shadow-black/5 sm:top-3 sm:mx-3 sm:mt-3 ${isSeller ? "rounded-[1.25rem] business-glass-nav sm:rounded-[1.75rem] lg:rounded-full" : "rounded-full border-border/70 bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/80"}`}>
+    <header
+      className={`sticky top-2 z-30 mx-2 mt-2 border shadow-lg shadow-black/5 sm:top-3 sm:mx-3 sm:mt-3 ${isSeller ? 'rounded-[1.25rem] business-glass-nav sm:rounded-[1.75rem] lg:rounded-full' : 'rounded-full border-border/70 bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/80'}`}
+    >
       <div className="mx-auto flex min-h-[64px] w-full max-w-[1600px] flex-wrap items-center gap-2 px-3 py-2 sm:min-h-[72px] sm:flex-nowrap sm:gap-3 sm:px-5 sm:py-0 lg:px-8">
         <button
           type="button"
           onClick={onToggleMobileNav}
-          aria-label={isMobileNavOpen ? "Navigatsiyani yopish" : "Navigatsiyani ochish"}
+          aria-label={isMobileNavOpen ? 'Navigatsiyani yopish' : 'Navigatsiyani ochish'}
           aria-expanded={isMobileNavOpen}
           className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-foreground transition hover:bg-secondary lg:hidden"
         >
@@ -120,25 +75,34 @@ export default function AppHeader({ isSeller, isSidebarOpen, onToggleSidebar, on
         <button
           type="button"
           onClick={onToggleSidebar}
-          aria-label={isSidebarOpen ? "Yon panelni yopish" : "Yon panelni ochish"}
+          aria-label={isSidebarOpen ? 'Yon panelni yopish' : 'Yon panelni ochish'}
           aria-expanded={isSidebarOpen}
           className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-foreground transition hover:bg-secondary lg:inline-flex"
         >
-          {isSidebarOpen
-            ? <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
-            : <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />}
+          {isSidebarOpen ? (
+            <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
+          )}
         </button>
         <Link href="/" aria-label="VireonSpes platformasi bosh sahifasi" className="shrink-0">
           <VimiLogo />
         </Link>
         {!isSeller && (
           <>
-            <form onSubmit={submitSearch} role="search" className="relative hidden min-w-0 max-w-lg flex-1 sm:block">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <form
+              onSubmit={submitSearch}
+              role="search"
+              className="relative hidden min-w-0 max-w-lg flex-1 sm:block"
+            >
+              <Search
+                className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
               <input
                 type="search"
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={model.onChangeQuery}
                 aria-label="Do‘kon yoki mahsulot qidirish"
                 placeholder="Do‘kon yoki mahsulot qidirish"
                 className="h-10 w-full rounded-xl border border-border bg-card pl-9 pr-3 text-sm outline-none transition focus-visible:border-primary"
@@ -146,7 +110,7 @@ export default function AppHeader({ isSeller, isSidebarOpen, onToggleSidebar, on
             </form>
             <button
               type="button"
-              onClick={() => router.push("/search")}
+              onClick={model.onClickSearch}
               aria-label="Qidirish"
               className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-foreground transition hover:bg-secondary sm:hidden"
             >
@@ -156,7 +120,10 @@ export default function AppHeader({ isSeller, isSidebarOpen, onToggleSidebar, on
         )}
 
         {isSeller && (
-          <nav aria-label="Biznes va filial" className="order-3 flex w-full min-w-0 basis-full items-center gap-2 border-t border-border/60 pt-2 sm:order-none sm:w-auto sm:basis-auto sm:flex-1 sm:border-t-0 sm:pt-0">
+          <nav
+            aria-label="Biznes va filial"
+            className="order-3 flex w-full min-w-0 basis-full items-center gap-2 border-t border-border/60 pt-2 sm:order-none sm:w-auto sm:basis-auto sm:flex-1 sm:border-t-0 sm:pt-0"
+          >
             {showBusinessSelector && (
               <>
                 <BusinessSelectorSheet
@@ -172,14 +139,14 @@ export default function AppHeader({ isSeller, isSidebarOpen, onToggleSidebar, on
               branches={branches}
               selectedId={selectedBranchId}
               onSelect={selectBranch}
-              onAddBranch={() => router.push(`${businessBase}/branches/new`)}
+              onAddBranch={model.onAddBranchBranchSelectorSheet}
               disabled={!selectedBusiness || branchesLoading}
               triggerClassName="h-10 max-w-none min-w-0 flex-1 sm:max-w-[180px]"
             />
             {branchesError && (
               <button
                 type="button"
-                onClick={() => setBranchesRetry((retry) => retry + 1)}
+                onClick={model.onClickSetBranchesRetry}
                 aria-label="Filiallarni qayta yuklash"
                 title="Filiallarni qayta yuklash"
                 className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition hover:bg-secondary"
@@ -190,19 +157,21 @@ export default function AppHeader({ isSeller, isSidebarOpen, onToggleSidebar, on
           </nav>
         )}
 
-        <div className={`ml-auto flex shrink-0 items-center gap-2 ${!isSeller ? "sm:ml-0" : "order-1 sm:order-none"}`}>
-          {isSupabaseMode && <NotificationBell key={user?.id || "anonymous"} />}
+        <div
+          className={`ml-auto flex shrink-0 items-center gap-2 ${!isSeller ? 'sm:ml-0' : 'order-1 sm:order-none'}`}
+        >
+          {model.isSupabaseMode && <NotificationBell key={user?.id || 'anonymous'} />}
 
           {!isSeller && (
             <Link
               href="/cart"
-              aria-label={`Savat${totalItems > 0 ? `, ${totalItems} ta mahsulot` : ""}`}
+              aria-label={`Savat${totalItems > 0 ? `, ${totalItems} ta mahsulot` : ''}`}
               className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-foreground transition hover:bg-secondary"
             >
               <ShoppingCart className="h-4 w-4" aria-hidden="true" />
               {totalItems > 0 && (
                 <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
-                  {totalItems > 9 ? "9+" : totalItems}
+                  {totalItems > 9 ? '9+' : totalItems}
                 </span>
               )}
             </Link>
@@ -264,21 +233,21 @@ export default function AppHeader({ isSeller, isSidebarOpen, onToggleSidebar, on
               {businesses.length > 0 && !isSeller && (
                 <DropdownMenuItem asChild>
                   <Link href="/business">
-                    <Store aria-hidden="true" />Biznes boshqaruviga o‘tish
+                    <Store aria-hidden="true" />
+                    Biznes boshqaruviga o‘tish
                   </Link>
                 </DropdownMenuItem>
               )}
               {isSeller && (
-                <DropdownMenuItem onSelect={() => router.push("/")}>
-                  <Store aria-hidden="true" />Savdo maydoniga o‘tish
+                <DropdownMenuItem onSelect={model.onSelectDropdownMenuItem}>
+                  <Store aria-hidden="true" />
+                  Savdo maydoniga o‘tish
                 </DropdownMenuItem>
               )}
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={toggleTheme}>
-                {theme === "dark"
-                  ? <Sun aria-hidden="true" />
-                  : <Moon aria-hidden="true" />}
-                {theme === "dark" ? "Yorug‘ mavzuga o‘tish" : "Qorong‘i mavzuga o‘tish"}
+                {theme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+                {theme === 'dark' ? 'Yorug‘ mavzuga o‘tish' : 'Qorong‘i mavzuga o‘tish'}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={handleLogout}>
                 <LogOut aria-hidden="true" />

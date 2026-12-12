@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { connection } from 'next/server';
 import Search from '@/screens/buyer/Search';
-import { createPageMetadata } from '@/lib/seo';
+import { createPageMetadata } from '@/lib/seo/seo';
 
 export const metadata = createPageMetadata({
   title: 'Do‘kon va mahsulot qidirish',

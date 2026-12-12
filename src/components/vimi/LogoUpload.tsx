@@ -1,31 +1,13 @@
-import React, { useRef, useState } from "react";
-import { uploadVimiImage } from "@/lib/supabaseStorage";
-import { Image } from "@/components/ui/image";
-import { Upload, Loader2, Store } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { useLogoUploadModel } from '@/features/components/vimi/LogoUpload.model';
+import { Image } from '@/components/ui/image';
+import { Upload, Loader2, Store } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
-export default function LogoUpload({ value, onChange, className = undefined }) {
-  const [loading, setLoading] = useState(false);
-  const inputRef = useRef(null);
-
-  const handle = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setLoading(true);
-    try {
-      const { publicUrl } = await uploadVimiImage(file, "business-logos");
-      onChange(publicUrl);
-    } catch (error) {
-      console.error("Logo yuklash xatosi:", error);
-      window.alert(error?.message || "Logoni yuklab bo'lmadi.");
-    } finally {
-      setLoading(false);
-      if (inputRef.current) inputRef.current.value = "";
-    }
-  };
-
+export default function LogoUpload(inputProps: Parameters<typeof useLogoUploadModel>[0]) {
+  const model = useLogoUploadModel(inputProps);
+  const { value, onChange, className, loading, inputRef, handle } = model;
   return (
-    <div className={cn("flex items-center gap-3", className)}>
+    <div className={cn('flex items-center gap-3', className)}>
       <span className="inline-flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border bg-secondary">
         {value ? (
           <Image src={value} alt="Logo" fittingType="fill" className="h-full w-full" />
@@ -36,14 +18,20 @@ export default function LogoUpload({ value, onChange, className = undefined }) {
       <div>
         <button
           type="button"
-          onClick={() => inputRef.current?.click()}
+          onClick={model.onClickButton}
           disabled={loading}
           className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-sm font-medium transition active:scale-95 disabled:opacity-60"
         >
           {loading ? (
-            <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />Yuklanmoqda...</>
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              Yuklanmoqda...
+            </>
           ) : (
-            <><Upload className="h-4 w-4" aria-hidden="true" />Logo yuklash</>
+            <>
+              <Upload className="h-4 w-4" aria-hidden="true" />
+              Logo yuklash
+            </>
           )}
         </button>
         <p className="mt-1 text-xs text-muted-foreground">PNG yoki JPG. Ochiq logo.</p>

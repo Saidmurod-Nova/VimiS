@@ -1,62 +1,29 @@
-import { useTableRevision } from "@/lib/liveTables";
-import React, { useCallback, useEffect, useState } from "react";
-import { Bike, Phone, Search } from "lucide-react";
-import { listBusinessCouriers, sendBusinessCourierInvite } from "@/lib/supabaseCourier";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { LoadingState, EmptyState, ErrorState } from "@/components/vimi/States";
+import { useCouriersTabModel } from '@/features/components/vimi/business/CouriersTab.model';
+import { Bike, Phone, Search } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { LoadingState, EmptyState, ErrorState } from '@/components/vimi/States';
 
-export default function CouriersTab({ businessId }) {
-  const revision = useTableRevision("CourierAssignments");
-  const [couriers, setCouriers] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [search, setSearch] = useState("");
-  const [updatingId, setUpdatingId] = useState("");
-
-  const load = useCallback(async () => {
-
-    setLoading(true);
-    setError("");
-    try {
-      setCouriers(await listBusinessCouriers(businessId));
-    } catch (loadError) {
-      setError(loadError?.message || "Kuryerlar ro‘yxatini yuklab bo‘lmadi.");
-    } finally {
-      setLoading(false);
-    }
-  }, [businessId]);
-
-  useEffect(() => { load(); }, [load, revision]);
-
-  const sendInvite = async (courier) => {
-    setUpdatingId(courier.courier_id);
-    try {
-      await sendBusinessCourierInvite(businessId, courier.courier_id);
-      setCouriers((current) => current.map((item) =>
-        item.courier_id === courier.courier_id ? { ...item, invite_status: "pending", is_assigned: false } : item
-      ));
-    } catch (toggleError) {
-      setError(toggleError?.message || "Kuryerni yangilab bo‘lmadi.");
-    } finally {
-      setUpdatingId("");
-    }
-  };
-
-  const filtered = couriers.filter((courier) =>
-    `${courier.full_name} ${courier.phone} ${courier.courier_code}`
-      .toLowerCase()
-      .includes(search.trim().toLowerCase())
-  );
-
-  if (loading) return <LoadingState />;
-  if (error) return <ErrorState title={error} onRetry={load} />;
-
+export default function CouriersTab(inputProps: Parameters<typeof useCouriersTabModel>[0]) {
+  const model = useCouriersTabModel(inputProps);
+  if (model.variant === 0) {
+    return <LoadingState />;
+  }
+  if (model.variant === 1) {
+    const { error, load } = model;
+    return <ErrorState title={error} onRetry={load} />;
+  }
+  const { search, updatingId, filtered } = model;
   return (
     <div className="space-y-4">
       <div className="relative">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Kuryer nomi, telefon yoki kod" className="h-11 pl-9" />
+        <Input
+          value={search}
+          onChange={model.onChangeSearch}
+          placeholder="Kuryer nomi, telefon yoki kod"
+          className="h-11 pl-9"
+        />
       </div>
       {filtered.length ? (
         <div className="grid gap-3 lg:grid-cols-2">
@@ -70,38 +37,49 @@ export default function CouriersTab({ businessId }) {
                       <Bike className="h-5 w-5" />
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate font-semibold">{courier.full_name || "Kuryer"}</p>
+                      <p className="truncate font-semibold">{courier.full_name || 'Kuryer'}</p>
                       <p className="mt-0.5 font-mono text-xs text-muted-foreground">{courier.courier_code}</p>
                     </div>
                   </div>
-                  <span className={`shrink-0 rounded-full px-2 py-1 text-xs font-medium ${busy ? "bg-amber-100 text-amber-800" : courier.is_available ? "bg-emerald-100 text-emerald-800" : "bg-secondary text-muted-foreground"}`}>
-                    {busy ? "Buyurtmada" : courier.is_available ? "Bo‘sh" : "Oflayn"}
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-1 text-xs font-medium ${busy ? 'bg-amber-100 text-amber-800' : courier.is_available ? 'bg-emerald-100 text-emerald-800' : 'bg-secondary text-muted-foreground'}`}
+                  >
+                    {busy ? 'Buyurtmada' : courier.is_available ? 'Bo‘sh' : 'Oflayn'}
                   </span>
                 </div>
                 {courier.phone && (
-                  <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground"><Phone className="h-3.5 w-3.5" />{courier.phone}</p>
+                  <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+                    <Phone className="h-3.5 w-3.5" />
+                    {courier.phone}
+                  </p>
                 )}
                 <Button
                   type="button"
-                  variant={courier.is_assigned ? "outline" : "default"}
+                  variant={courier.is_assigned ? 'outline' : 'default'}
                   className="mt-4 h-10 w-full rounded-xl"
-                  disabled={updatingId === courier.courier_id || courier.invite_status === "pending" || courier.is_assigned}
-                  onClick={() => sendInvite(courier)}
+                  disabled={
+                    updatingId === courier.courier_id || courier.invite_status === 'pending' || courier.is_assigned
+                  }
+                  onClick={model.onClickCourier(courier)}
                 >
                   {updatingId === courier.courier_id
-                    ? "Saqlanmoqda…"
-                    : courier.invite_status === "pending"
-                      ? "So‘rov yuborilgan"
+                    ? 'Saqlanmoqda…'
+                    : courier.invite_status === 'pending'
+                      ? 'So‘rov yuborilgan'
                       : courier.is_assigned
-                        ? "Kuryer qo‘shilgan"
-                        : "So‘rov yuborish"}
+                        ? 'Kuryer qo‘shilgan'
+                        : 'So‘rov yuborish'}
                 </Button>
               </article>
             );
           })}
         </div>
       ) : (
-        <EmptyState icon={Bike} title="Kuryerlar topilmadi" description="Qidiruv bo‘yicha tasdiqlangan kuryerlar yo‘q." />
+        <EmptyState
+          icon={Bike}
+          title="Kuryerlar topilmadi"
+          description="Qidiruv bo‘yicha tasdiqlangan kuryerlar yo‘q."
+        />
       )}
     </div>
   );

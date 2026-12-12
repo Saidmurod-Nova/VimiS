@@ -1,4 +1,4 @@
-import PageNotFound from '@/lib/PageNotFound';
+import PageNotFound from '@/screens/PageNotFound';
 
 export const metadata = {
   title: 'Sahifa topilmadi',

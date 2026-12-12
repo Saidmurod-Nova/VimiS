@@ -1,21 +1,7 @@
 'use client';
 
-import { useTableRevision } from "@/lib/liveTables";
-import React, { useEffect, useMemo, useState } from 'react';
-import { useRouter, useParams } from 'next/navigation';
-import {
-  getPublicBusinessByStoreId,
-  listBranches,
-  
-} from '@/lib/supabaseCatalog';
-import {
-  Store as StoreIcon,
-  MapPin,
-  Navigation2,
-  Map,
-  SlidersHorizontal,
-  Package,
-} from 'lucide-react';
+import { useStoreModel } from '@/features/screens/buyer/Store.model';
+import { Store as StoreIcon, MapPin, Navigation2, Map, SlidersHorizontal, Package } from 'lucide-react';
 import PageHeader from '@/components/vimi/PageHeader';
 import BottomSheet from '@/components/vimi/BottomSheet';
 import BranchSelectSheet from '@/components/vimi/BranchSelectSheet';
@@ -25,16 +11,7 @@ import ProductCard from '@/components/vimi/ProductCard';
 import AvailabilityBadge from '@/components/vimi/AvailabilityBadge';
 import { Image } from '@/components/ui/image';
 import { LoadingState, EmptyState, ErrorState } from '@/components/vimi/States';
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from '@/components/ui/select';
-import { marketplaceApi } from "@/lib/useMarketplace";
-import { useBuyer } from '@/lib/BuyerContext';
-import { openInMaps } from '@/lib/maps';
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 
 function StorePageLayout({ children, title = 'Do‘kon' }) {
   return (
@@ -53,107 +30,42 @@ function StorePageLayout({ children, title = 'Do‘kon' }) {
   );
 }
 
-export default function Store({ initialBusiness = null }) {
-  const revision = useTableRevision("branches", "businesses");
-  const { storeId } = useParams();
-  const router = useRouter();
-  const { markVisited, selectedLocation } = useBuyer();
-  const [business, setBusiness] = useState(initialBusiness);
-  const [branches, setBranches] = useState([]);
-  const [loading, setLoading] = useState(!initialBusiness);
-  const [notFound, setNotFound] = useState(false);
-  const [inactive, setInactive] = useState(false);
-  const [selectedBranchId, setSelectedBranchId] = useState(null);
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const catalogQuery = marketplaceApi.useBranchCatalogQuery(selectedBranchId || "", { skip: !selectedBranchId });
-  const catalog = catalogQuery.currentData;
-  const catalogLoading = catalogQuery.isFetching;
-  const catalogError = catalogQuery.isError && "Katalog yuklanmadi.";
-  const [category, setCategory] = useState('all');
-  const [sort, setSort] = useState('relevance');
-
-  // Load business + active branches.
-  useEffect(() => {
-    let isCurrent = true;
-    (async () => {
-      setLoading(true);
-      setNotFound(false);
-      setInactive(false);
-      setBranches([]);
-      setSelectedBranchId(null);
-      try {
-        let b;
-        b = await getPublicBusinessByStoreId(storeId);
-        if (!b) {
-          if (isCurrent) setNotFound(true);
-          return;
-        }
-        if (isCurrent) setBusiness(b);
-        if (!b.is_active) {
-          if (isCurrent) setInactive(true);
-          return;
-        }
-        const br = (await listBranches(b.id));
-        const active = (br || []).filter((x) => x.is_active);
-        if (!isCurrent) return;
-        setBranches(active);
-        let initial = null;
-        if (active.length === 1) initial = active[0];
-        else if (active.length > 1) {
-          initial =
-            (selectedLocation?.city
-              ? active.find((x) => x.city === selectedLocation.city)
-              : null) || active[0];
-        }
-        if (isCurrent) setSelectedBranchId(initial ? initial.id : null);
-        if (isCurrent) await markVisited(b.id);
-      } catch {
-        if (isCurrent) setNotFound(true);
-      } finally {
-        if (isCurrent) setLoading(false);
-      }
-    })();
-    return () => {
-      isCurrent = false;
-    };
-  }, [storeId, selectedLocation?.city, markVisited, initialBusiness, revision]);
-
-  const categories = useMemo(() => {
-    const set = new Set<string>(
-      (catalog?.items || []).map((i) => i.category_name).filter(Boolean),
-    );
-    return Array.from(set);
-  }, [catalog]);
-
-  const items = useMemo(() => {
-    let list = catalog?.items || [];
-    if (category !== 'all')
-      list = list.filter((i) => i.category_name === category);
-    if (sort === 'price_asc')
-      list = [...list].sort((a, b) => a.effective_price - b.effective_price);
-    if (sort === 'price_desc')
-      list = [...list].sort((a, b) => b.effective_price - a.effective_price);
-    return list;
-  }, [catalog, category, sort]);
-
-  if (loading && !business)
+export default function Store(inputProps: Parameters<typeof useStoreModel>[0]) {
+  const model = useStoreModel(inputProps);
+  if (model.variant === 0) {
+    const { business } = model;
     return (
       <StorePageLayout title={business?.name}>
         <LoadingState />
       </StorePageLayout>
     );
-  if (notFound || !business)
+  }
+  if (model.variant === 1) {
+    const { business } = model;
     return (
       <StorePageLayout title={business?.name}>
-        <ErrorState
-          title="Do'kon topilmadi"
-          description="ID ni tekshirib qayta urinib ko'ring."
-        />
+        <ErrorState title="Do'kon topilmadi" description="ID ni tekshirib qayta urinib ko'ring." />
       </StorePageLayout>
     );
-
-  const selectedBranch = branches.find((b) => b.id === selectedBranchId);
-
+  }
+  const {
+    selectedLocation,
+    business,
+    branches,
+    sheetOpen,
+    category,
+    sort,
+    setSheetOpen,
+    setCategory,
+    setSort,
+    inactive,
+    selectedBranchId,
+    catalogLoading,
+    catalogError,
+    categories,
+    items,
+    selectedBranch,
+  } = model;
   return (
     <StorePageLayout title={business?.name}>
       <div className="mt-5 space-y-5">
@@ -161,12 +73,7 @@ export default function Store({ initialBusiness = null }) {
           <section className="flex min-w-0 items-start gap-3 rounded-2xl border border-emerald-900/10 bg-card p-4 shadow-xl shadow-emerald-950/10 sm:items-center sm:gap-5 sm:rounded-3xl sm:p-6 dark:border-emerald-100/10">
             <span className="inline-flex h-[4.5rem] w-[4.5rem] shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-emerald-50 ring-1 ring-emerald-900/10 sm:h-24 sm:w-24 dark:bg-emerald-950/40 dark:ring-emerald-100/10">
               {business.logo_url ? (
-                <Image
-                  src={business.logo_url}
-                  alt={business.name}
-                  fittingType="fill"
-                  className="h-full w-full"
-                />
+                <Image src={business.logo_url} alt={business.name} fittingType="fill" className="h-full w-full" />
               ) : (
                 <StoreIcon className="h-8 w-8 text-primary" />
               )}
@@ -174,9 +81,7 @@ export default function Store({ initialBusiness = null }) {
             <div className="min-w-0 flex-1">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-primary">
-                    Do‘kon
-                  </p>
+                  <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-primary">Do‘kon</p>
                   <p className="truncate text-xl font-bold tracking-tight text-foreground sm:text-2xl">
                     {business.name}
                   </p>
@@ -194,9 +99,7 @@ export default function Store({ initialBusiness = null }) {
                 )}
               </div>
               {business.description && (
-                <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">
-                  {business.description}
-                </p>
+                <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">{business.description}</p>
               )}
             </div>
           </section>
@@ -217,7 +120,7 @@ export default function Store({ initialBusiness = null }) {
                 {/* Branch selector */}
                 <button
                   type="button"
-                  onClick={() => setSheetOpen(true)}
+                  onClick={model.onClickSetSheetOpen}
                   className="flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-3 text-left transition active:scale-[0.99]"
                 >
                   <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-secondary">
@@ -225,22 +128,14 @@ export default function Store({ initialBusiness = null }) {
                   </span>
                   {selectedBranch ? (
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium">
-                        {selectedBranch.name}
-                      </span>
+                      <span className="block truncate text-sm font-medium">{selectedBranch.name}</span>
                       <span className="block truncate text-xs text-muted-foreground">
-                        {[selectedBranch.city, selectedBranch.region]
-                          .filter(Boolean)
-                          .join(', ')}
-                        {selectedBranch.address
-                          ? ' · ' + selectedBranch.address
-                          : ''}
+                        {[selectedBranch.city, selectedBranch.region].filter(Boolean).join(', ')}
+                        {selectedBranch.address ? ' · ' + selectedBranch.address : ''}
                       </span>
                     </span>
                   ) : (
-                    <span className="flex-1 text-sm text-muted-foreground">
-                      Filialni tanlang
-                    </span>
+                    <span className="flex-1 text-sm text-muted-foreground">Filialni tanlang</span>
                   )}
                   <SlidersHorizontal className="h-4 w-4 text-muted-foreground" />
                 </button>
@@ -251,13 +146,7 @@ export default function Store({ initialBusiness = null }) {
                       <>
                         <button
                           type="button"
-                          onClick={() =>
-                            openInMaps(
-                              selectedBranch.latitude,
-                              selectedBranch.longitude,
-                              selectedBranch.name,
-                            )
-                          }
+                          onClick={model.onClickOpenInMaps}
                           className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2.5 text-sm font-medium transition hover:bg-secondary"
                         >
                           <Map className="h-4 w-4" />
@@ -281,19 +170,11 @@ export default function Store({ initialBusiness = null }) {
                   </div>
                 )}
 
-                <BottomSheet
-                  open={sheetOpen}
-                  onOpenChange={setSheetOpen}
-                  title="Filialni tanlang"
-                >
+                <BottomSheet open={sheetOpen} onOpenChange={setSheetOpen} title="Filialni tanlang">
                   <BranchSelectSheet
                     branches={branches}
                     selectedId={selectedBranchId}
-                    onSelect={(b) => {
-                      setSelectedBranchId(b.id);
-                      setSheetOpen(false);
-                      setCategory('all');
-                    }}
+                    onSelect={model.onSelectSelectedBranchId}
                     locationFilter={selectedLocation}
                   />
                 </BottomSheet>
@@ -320,17 +201,16 @@ export default function Store({ initialBusiness = null }) {
               </Select>
             )}
             <Select value={sort} onValueChange={setSort}>
-              <SelectTrigger aria-label="Mahsulotlarni saralash" className="h-10 w-full rounded-xl bg-secondary/70">
+              <SelectTrigger
+                aria-label="Mahsulotlarni saralash"
+                className="h-10 w-full rounded-xl bg-secondary/70"
+              >
                 <SelectValue placeholder="Saralash" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="relevance">Mosligi bo‘yicha</SelectItem>
-                <SelectItem value="price_asc">
-                  Arzon → Qimmat
-                </SelectItem>
-                <SelectItem value="price_desc">
-                  Qimmat → Arzon
-                </SelectItem>
+                <SelectItem value="price_asc">Arzon → Qimmat</SelectItem>
+                <SelectItem value="price_desc">Qimmat → Arzon</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -359,11 +239,7 @@ export default function Store({ initialBusiness = null }) {
                   storeName={business?.name || null}
                   location={selectedBranch?.name || null}
                   description={item.description || null}
-                  onClick={() =>
-                    router.push(
-                      `/branch/${selectedBranchId}/products/${item.product_id}`,
-                    )
-                  }
+                  onClick={model.onClickItemName(item)}
                   availability={
                     <AvailabilityBadge
                       available={item.available}

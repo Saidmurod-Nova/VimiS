@@ -1,59 +1,36 @@
-import React, { useEffect, useId, useState } from "react";
-import { listPublicCategories } from "@/lib/supabaseCatalog";
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
+import { useCategorySelectModel } from '@/features/components/vimi/CategorySelect.model';
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
 
-export default function CategorySelect({ value, onChange, label = "Kategoriya" }) {
-  const id = useId();
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [reloadKey, setReloadKey] = useState(0);
-
-  useEffect(() => {
-    let active = true;
-    const load = async () => {
-      setLoading(true);
-      setError("");
-      try {
-        const categories = (await listPublicCategories());
-        if (active) setItems((categories || []).filter((category) => !category.parent_id));
-      } catch (loadError) {
-        console.error("Kategoriyalarni yuklab bo‘lmadi.", loadError);
-        if (active) setError(loadError?.message || "Kategoriyalarni yuklab bo‘lmadi.");
-      } finally {
-        if (active) setLoading(false);
-      }
-    };
-    load();
-    return () => { active = false; };
-  }, [reloadKey]);
-
+export default function CategorySelect(inputProps: Parameters<typeof useCategorySelectModel>[0]) {
+  const model = useCategorySelectModel(inputProps);
+  const { value, label, id, items, loading, error } = model;
   return (
     <div className="space-y-2">
-      <Label htmlFor={id}>{label} <span aria-hidden="true">*</span></Label>
+      <Label htmlFor={id}>
+        {label} <span aria-hidden="true">*</span>
+      </Label>
       {error ? (
         <div className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">
           <p role="alert">{error}</p>
-          <button type="button" className="mt-2 font-medium underline" onClick={() => setReloadKey((key) => key + 1)}>
+          <button type="button" className="mt-2 font-medium underline" onClick={model.onClickSetReloadKey}>
             Qayta urinish
           </button>
         </div>
       ) : (
-        <Select
-          value={value}
-          disabled={loading || items.length === 0}
-          onValueChange={(selectedId) => {
-            const item = items.find((category) => category.id === selectedId);
-            onChange(selectedId, item?.name || "");
-          }}
-        >
-          <SelectTrigger id={id} aria-required="true" className="h-12 rounded-xl border-transparent bg-secondary/70">
-            <SelectValue placeholder={loading ? "Yuklanmoqda..." : "Kategoriyani tanlang"} />
+        <Select value={value} disabled={loading || items.length === 0} onValueChange={model.onValueChangeValue}>
+          <SelectTrigger
+            id={id}
+            aria-required="true"
+            className="h-12 rounded-xl border-transparent bg-secondary/70"
+          >
+            <SelectValue placeholder={loading ? 'Yuklanmoqda...' : 'Kategoriyani tanlang'} />
           </SelectTrigger>
           <SelectContent>
             {items.map((category) => (
-              <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>
+              <SelectItem key={category.id} value={category.id}>
+                {category.name}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>

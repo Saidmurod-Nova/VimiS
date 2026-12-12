@@ -1,11 +1,22 @@
-import React from "react";
+import { usePlatformAccountMenuModel } from '@/features/components/vimi/PlatformAccountMenu.model';
 import Link from 'next/link';
-import { ArrowLeftRight, Bell, Bike, BriefcaseBusiness, Check, LogIn, LogOut, Moon, PackageCheck, Plus, Settings, Sun, User, UserPlus } from "lucide-react";
-import { toast } from "sonner";
-import { useAuth } from "@/lib/AuthContext";
-import { useBusiness } from "@/lib/BusinessContext";
-import { useTheme } from "@/lib/ThemeContext";
-import Avatar from "@/components/vimi/Avatar";
+import {
+  ArrowLeftRight,
+  Bell,
+  Bike,
+  BriefcaseBusiness,
+  Check,
+  LogIn,
+  LogOut,
+  Moon,
+  PackageCheck,
+  Plus,
+  Settings,
+  Sun,
+  User,
+  UserPlus,
+} from 'lucide-react';
+import Avatar from '@/components/vimi/Avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,22 +24,11 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from '@/components/ui/dropdown-menu';
 
-export default function PlatformAccountMenu({ experience }) {
-  const { user, logout } = useAuth();
-  const { businesses } = useBusiness();
-  const { theme, toggleTheme } = useTheme();
-  const isBusiness = experience === "business";
-  const displayName = user?.full_name || user?.email || "Profil";
-  const handleLogout = async () => {
-    try {
-      await logout();
-    } catch (error) {
-      toast.error(error?.message || "Hisobdan chiqib bo‘lmadi. Qayta urinib ko‘ring.");
-    }
-  };
-
+export default function PlatformAccountMenu(inputProps: Parameters<typeof usePlatformAccountMenuModel>[0]) {
+  const model = usePlatformAccountMenuModel(inputProps);
+  const { user, businesses, theme, toggleTheme, isBusiness, displayName, handleLogout } = model;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -46,8 +46,14 @@ export default function PlatformAccountMenu({ experience }) {
           )}
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" sideOffset={10} className="account-menu liquid-surface w-72 rounded-2xl p-2">
-        <DropdownMenuLabel className="truncate px-3 py-2 text-sm font-semibold">{user ? displayName : "Hisob"}</DropdownMenuLabel>
+      <DropdownMenuContent
+        align="end"
+        sideOffset={10}
+        className="account-menu liquid-surface w-72 rounded-2xl p-2"
+      >
+        <DropdownMenuLabel className="truncate px-3 py-2 text-sm font-semibold">
+          {user ? displayName : 'Hisob'}
+        </DropdownMenuLabel>
         {user?.email && user.full_name && (
           <p className="truncate px-2 pb-1 text-xs text-muted-foreground">{user.email}</p>
         )}
@@ -70,7 +76,9 @@ export default function PlatformAccountMenu({ experience }) {
         ) : isBusiness ? (
           <>
             <div className="px-1 pb-2">
-              <p className="px-2 pb-2 pt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Rejimlar</p>
+              <p className="px-2 pb-2 pt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+                Rejimlar
+              </p>
               <div className="grid grid-cols-2 gap-2">
                 <DropdownMenuItem asChild>
                   <Link
@@ -132,7 +140,9 @@ export default function PlatformAccountMenu({ experience }) {
               </Link>
             </DropdownMenuItem>
             <div className="px-1 pb-2">
-              <p className="px-2 pb-2 pt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Rejimlar</p>
+              <p className="px-2 pb-2 pt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+                Rejimlar
+              </p>
               <div className="grid grid-cols-2 gap-2">
                 <DropdownMenuItem asChild>
                   <Link
@@ -179,8 +189,8 @@ export default function PlatformAccountMenu({ experience }) {
         )}
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={toggleTheme}>
-          {theme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
-          {theme === "dark" ? "Yorug‘ mavzu" : "Qorong‘i mavzu"}
+          {theme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+          {theme === 'dark' ? 'Yorug‘ mavzu' : 'Qorong‘i mavzu'}
         </DropdownMenuItem>
         {user && (
           <DropdownMenuItem onSelect={handleLogout}>

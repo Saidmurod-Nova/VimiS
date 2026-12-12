@@ -1,24 +1,26 @@
-import React from "react";
-import { useRouter } from 'next/navigation';
-import { Image } from "@/components/ui/image";
-import { Package } from "lucide-react";
-import { formatSoM } from "@/lib/inventory";
-import { EmptyState } from "../States";
+import { useProductPerformanceModel } from '@/features/components/vimi/seller/ProductPerformance.model';
+import { Image } from '@/components/ui/image';
+import { Package } from 'lucide-react';
+import { formatSoM } from '@/lib/business/inventory';
+import { EmptyState } from '../States';
 
 // Product performance from completed OrderItem snapshots: quantity sold,
 // completed revenue, and current stock. Clicking opens the product detail.
-export default function ProductPerformance({ products, businessId }) {
-  const router = useRouter();
-  if (!products || products.length === 0) {
-    return <EmptyState icon={Package} title="Sotuv yo'q" description="Tanlangan davrda sotilgan mahsulotlar yo'q." />;
+export default function ProductPerformance(inputProps: Parameters<typeof useProductPerformanceModel>[0]) {
+  const model = useProductPerformanceModel(inputProps);
+  if (model.variant === 0) {
+    return (
+      <EmptyState icon={Package} title="Sotuv yo'q" description="Tanlangan davrda sotilgan mahsulotlar yo'q." />
+    );
   }
+  const { products } = model;
   return (
     <div className="space-y-2">
       {products.map((p, i) => (
         <button
           key={(p.productId || p.name) + i}
           type="button"
-          onClick={() => p.productId && router.push(`/business/${businessId}/products/${p.productId}`)}
+          onClick={model.onClickBusiness(p)}
           className="flex w-full items-center gap-3 border-b border-border bg-card px-3 py-3 text-left transition last:border-b-0 hover:bg-secondary/40"
         >
           <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-secondary">
@@ -32,7 +34,7 @@ export default function ProductPerformance({ products, businessId }) {
             <span className="block truncate text-sm font-medium text-foreground">{p.name}</span>
             <span className="mt-0.5 block text-xs text-muted-foreground">
               {p.quantitySold} dona sotildi
-              {p.currentStock != null ? ` · zaxira: ${p.currentStock}` : ""}
+              {p.currentStock != null ? ` · zaxira: ${p.currentStock}` : ''}
             </span>
           </span>
           <span className="text-right">

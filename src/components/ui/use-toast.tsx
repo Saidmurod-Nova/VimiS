@@ -1,5 +1,5 @@
 // Inspired by react-hot-toast library
-import { useState, useEffect } from "react";
+import { useSyncExternalStore } from "react";
 
 const TOAST_LIMIT = 20;
 const TOAST_REMOVE_DELAY = 1000000;
@@ -141,19 +141,13 @@ function toast({ ...props }) {
   };
 }
 
+function subscribe(listener: () => void) {
+  listeners.push(listener);
+  return () => { listeners.splice(listeners.indexOf(listener), 1); };
+}
+const empty = { toasts: [] };
 function useToast() {
-  const [state, setState] = useState(memoryState);
-
-  useEffect(() => {
-    listeners.push(setState);
-    return () => {
-      const index = listeners.indexOf(setState);
-      if (index > -1) {
-        listeners.splice(index, 1);
-      }
-    };
-  }, [state]);
-
+  const state = useSyncExternalStore(subscribe, () => memoryState, () => empty);
   return {
     ...state,
     toast,

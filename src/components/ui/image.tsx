@@ -1,11 +1,12 @@
-import * as React from "react"
-import { ResponsiveImage } from "./responsive-image"
+import { useScreenFields } from "@/lib/store/hooks/useScreenFields";
+import * as React from "react";
+import { ResponsiveImage } from "./responsive-image";
 import {
-  getOriginalImageUrl,
-  IMAGE_LOAD_MODE,
-  nextImageLoadMode,
-  parseWixMediaUrl,
-} from "./image-helpers"
+getOriginalImageUrl,
+IMAGE_LOAD_MODE,
+nextImageLoadMode,
+parseWixMediaUrl,
+} from "./image-helpers";
 
 const FALLBACK_IMAGE_URL =
   "https://static.wixstatic.com/media/12d367_4f26ccd17f8f4e3a8958306ea08c2332~mv2.png"
@@ -38,7 +39,9 @@ const Image = React.forwardRef<HTMLImageElement, React.ImgHTMLAttributes<HTMLIma
   ) => {
     const parsedSource = src && src !== FALLBACK_IMAGE_URL ? parseWixMediaUrl(src) : null
     const initialMode = parsedSource ? IMAGE_LOAD_MODE.OPTIMIZED : IMAGE_LOAD_MODE.ORIGINAL
-    const [loadState, setLoadState] = React.useState({ src, mode: initialMode })
+    const [{ loadState }, { loadState: setLoadState }] = useScreenFields("image", {
+    loadState: { src, mode: initialMode },
+  });
     const mode = loadState.src === src ? loadState.mode : initialMode
 
     React.useEffect(() => {

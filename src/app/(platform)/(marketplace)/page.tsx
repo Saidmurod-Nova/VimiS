@@ -3,7 +3,7 @@ import StructuredData from '@/components/seo/StructuredData';
 import {
   createPageMetadata,
   createWebPageSchema,
-} from '@/lib/seo';
+} from '@/lib/seo/seo';
 
 const description =
   'Mahalliy do‘konlar va mahsulotlarni VireonSpes marketplace orqali kashf eting.';

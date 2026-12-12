@@ -1,9 +1,10 @@
-import * as React from "react"
+import { useScreenFields } from "@/lib/store/hooks/useScreenFields";
+import * as React from "react";
 import useEmblaCarousel from "embla-carousel-react";
-import { ArrowLeft, ArrowRight } from "lucide-react"
+import { ArrowLeft,ArrowRight } from "lucide-react";
 
-import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 const CarouselContext = React.createContext(null)
 
@@ -36,8 +37,10 @@ const Carousel = React.forwardRef<
     ...opts,
     axis: orientation === "horizontal" ? "x" : "y",
   }, plugins)
-  const [canScrollPrev, setCanScrollPrev] = React.useState(false)
-  const [canScrollNext, setCanScrollNext] = React.useState(false)
+  const [{ canScrollPrev, canScrollNext }, { canScrollPrev: setCanScrollPrev, canScrollNext: setCanScrollNext }] = useScreenFields("carousel", {
+    canScrollPrev: false,
+    canScrollNext: false,
+  });
 
   const onSelect = React.useCallback((api) => {
     if (!api) {

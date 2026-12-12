@@ -1,5 +1,5 @@
 import BuyerBranch from '@/screens/buyer/BuyerBranch';
-import { createPageMetadata } from '@/lib/seo';
+import { createPageMetadata } from '@/lib/seo/seo';
 
 export async function generateMetadata({ params }) {
   const { branchId } = await params;

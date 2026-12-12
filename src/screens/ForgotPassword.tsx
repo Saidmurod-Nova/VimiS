@@ -1,38 +1,16 @@
 'use client';
 
-import React, { useState } from "react";
+import { useForgotPasswordModel } from '@/features/screens/ForgotPassword.model';
 import Link from 'next/link';
-import { getAuthErrorMessage, isSupabaseConfigured, supabase } from "@/lib/supabase";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Mail, ArrowLeft, Loader2 } from "lucide-react";
-import AuthLayout from "@/components/AuthLayout";
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Mail, ArrowLeft, Loader2 } from 'lucide-react';
+import AuthLayout from '@/components/AuthLayout';
 
 export default function ForgotPassword() {
-  const [email, setEmail] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [sent, setSent] = useState(false);
-  const [error, setError] = useState("");
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
-    try {
-      if (!isSupabaseConfigured) throw new Error("Supabase konfiguratsiyasi topilmadi.");
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/reset-password`,
-      });
-      if (resetError) throw resetError;
-      setSent(true);
-    } catch (err) {
-        setError(getAuthErrorMessage(err, "Tiklash xatini yuborib bo‘lmadi. Emailni tekshiring va qayta urinib ko‘ring."));
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  const model = useForgotPasswordModel();
+  const { email, loading, sent, error, handleSubmit } = model;
   return (
     <AuthLayout
       backHref="/login"
@@ -40,19 +18,25 @@ export default function ForgotPassword() {
       subtitle="Parolni tiklash havolasi elektron pochtangizga yuboriladi."
       footer={
         <Link href="/login" className="text-primary font-medium hover:underline">
-          <ArrowLeft className="w-3 h-3 inline mr-1" />Kirish sahifasiga qaytish
+          <ArrowLeft className="w-3 h-3 inline mr-1" />
+          Kirish sahifasiga qaytish
         </Link>
       }
     >
       {error && <div className="mb-4 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
       {sent ? (
-        <p role="status">Agar {email} manzilida hisob mavjud bo‘lsa, xatdagi “Yangi parol yaratish” tugmasini bosing.</p>
+        <p role="status">
+          Agar {email} manzilida hisob mavjud bo‘lsa, xatdagi “Yangi parol yaratish” tugmasini bosing.
+        </p>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="email">Elektron pochta</Label>
             <div className="relative">
-              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
+              <Mail
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"
+                aria-hidden="true"
+              />
               <Input
                 id="email"
                 type="email"
@@ -60,7 +44,7 @@ export default function ForgotPassword() {
                 autoFocus
                 placeholder="you@example.com"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={model.onChangeEmail}
                 className="pl-10 h-12"
                 required
               />
@@ -73,7 +57,7 @@ export default function ForgotPassword() {
                 Yuborilmoqda...
               </>
             ) : (
-              "Havola yuborish"
+              'Havola yuborish'
             )}
           </Button>
         </form>

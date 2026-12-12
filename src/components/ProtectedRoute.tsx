@@ -1,6 +1,5 @@
-import { useEffect } from 'react';
+import { useProtectedRouteModel } from '@/features/components/ProtectedRoute.model';
 
-import { useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 
 const DefaultFallback = () => (
@@ -9,29 +8,23 @@ const DefaultFallback = () => (
   </div>
 );
 
-export default function ProtectedRoute({ children, fallback = <DefaultFallback />, unauthenticatedElement }) {
-  const { isAuthenticated, isLoadingAuth, authChecked, authError, checkUserAuth } = useAuth();
-
-  useEffect(() => {
-    if (!authChecked && !isLoadingAuth) {
-      checkUserAuth();
-    }
-  }, [authChecked, isLoadingAuth, checkUserAuth]);
-
-  if (isLoadingAuth || !authChecked) {
-    return fallback;
+export default function ProtectedRoute(inputProps: Parameters<typeof useProtectedRouteModel>[0]) {
+  const model = useProtectedRouteModel(inputProps);
+  if (model.variant === 0) {
+    const { fallback } = model;
+    return fallback === undefined ? <DefaultFallback /> : fallback;
   }
-
-  if (authError) {
-    if (authError.type === 'user_not_registered') {
-      return <UserNotRegisteredError />;
-    }
+  if (model.variant === 1) {
+    return <UserNotRegisteredError />;
+  }
+  if (model.variant === 2) {
+    const { unauthenticatedElement } = model;
     return unauthenticatedElement;
   }
-
-  if (!isAuthenticated) {
+  if (model.variant === 3) {
+    const { unauthenticatedElement } = model;
     return unauthenticatedElement;
   }
-
+  const { children } = model;
   return children;
 }

@@ -9,10 +9,11 @@ import {
   Loader2,
   MonitorSmartphone,
   ShieldCheck,
-  X,
+  Trash2,
   MessageCircle,
   ChevronRight,
 } from 'lucide-react';
+import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import Avatar from '@/components/vimi/Avatar';
 import { SettingsList, SettingsRow } from '@/components/vimi/SettingsList';
 
@@ -95,73 +96,112 @@ export default function Profile() {
       </SettingsList>
 
       {model.isSupabaseMode && (
-        <section className="space-y-4 border-y border-border py-5">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-primary" aria-hidden="true" />
-              <h2 className="font-display text-lg font-semibold">Qurilmalar va sessiyalar</h2>
-            </div>
-            <SecondaryButton
-              className="h-9 px-3 text-xs"
-              onClick={model.onClickSetConfirmRevokeOthers}
-              disabled={!!busyAction || sessions.filter((session) => !session.isCurrent).length === 0}
+        <Dialog open={model.devicesOpen} onOpenChange={model.toggleDevices}>
+          <DialogTrigger asChild>
+            <button
+              type="button"
+              className="flex w-full items-center gap-4 rounded-2xl border border-border bg-card p-4 text-left transition-colors hover:bg-secondary"
             >
-              {busyAction === 'others' ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Boshqalarini chiqarish'}
-            </SecondaryButton>
-          </div>
+              <ShieldCheck className="size-11 shrink-0 rounded-2xl bg-primary/10 p-2.5 text-primary" />
+              <span className="flex-1 font-semibold">
+                Qurilmalarni boshqarish
+                <span className="block text-sm font-normal text-muted-foreground">
+                  Faol sessiyalarni ko‘rish va tugatish
+                </span>
+              </span>
+              <ChevronRight className="size-5 text-muted-foreground" />
+            </button>
+          </DialogTrigger>
+          <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-3xl bg-card p-5 sm:rounded-3xl sm:p-7">
+            <div className="space-y-2 pr-6">
+              <DialogTitle className="text-xl">Qurilmalar va sessiyalar</DialogTitle>
+              <DialogDescription>Notanish qurilmani ko‘rsangiz, uning sessiyasini o‘chiring.</DialogDescription>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold">Faol qurilmalar ({sessions.length})</h3>
+              <SecondaryButton
+                className="h-9 px-3 text-xs"
+                onClick={model.onClickSetConfirmRevokeOthers}
+                disabled={!!busyAction || sessions.filter((session) => !session.isCurrent).length === 0}
+              >
+                {busyAction === 'others' ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Boshqalarini chiqarish'}
+              </SecondaryButton>
+            </div>
 
-          {sessionError && (
-            <p role="alert" className="text-sm text-destructive">
-              {sessionError} <button type="button" className="ml-2 font-medium text-primary underline" onClick={model.loadSessions} disabled={loadingSessions || !!busyAction}>Qayta urinish</button>
-            </p>
-          )}
-
-          <div className="space-y-2">
-            <h3 className="text-sm font-semibold">Faol qurilmalar</h3>
-            {loadingSessions ? (
-              <div className="flex items-center gap-2 py-3 text-sm text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" /> Yuklanmoqda
-              </div>
-            ) : sessionError && !sessions.length ? null : sessions.length === 0 ? (
-              <p className="py-2 text-sm text-muted-foreground">Faol qurilmalar topilmadi.</p>
-            ) : (
-              <ul className="divide-y divide-border">
-                {sessions.map((session) => (
-                  <li key={session.id} className="flex items-center gap-3 py-3">
-                    <MonitorSmartphone className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">
-                        {session.device_name}
-                        {session.isCurrent ? ' · Joriy qurilma' : ''}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        Sessiya yangilangan vaqt · {session.last_seen_at}
-                      </p>
-                    </div>
-                    {!session.isCurrent && (
-                      <button
-                        type="button"
-                        onClick={model.onClickSession(session)}
-                        disabled={!!busyAction}
-                        aria-label={`${session.device_name} sessiyasini bekor qilish`}
-                        title="Sessiyani bekor qilish"
-                        className="rounded p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
-                      >
-                        {busyAction === session.id ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <X className="h-4 w-4" />
-                        )}
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
+            {sessionError && (
+              <p role="alert" className="text-sm text-destructive">
+                {sessionError}{' '}
+                <button
+                  type="button"
+                  className="ml-2 font-medium text-primary underline"
+                  onClick={model.loadSessions}
+                  disabled={loadingSessions || !!busyAction}
+                >
+                  Qayta urinish
+                </button>
+              </p>
             )}
-          </div>
-        </section>
-      )}
 
+            <div className="space-y-2">
+              {loadingSessions ? (
+                <div className="flex items-center gap-2 py-3 text-sm text-muted-foreground">
+                  <Loader2 className="h-4 w-4 animate-spin" /> Yuklanmoqda
+                </div>
+              ) : sessionError && !sessions.length ? null : sessions.length === 0 ? (
+                <p className="py-2 text-sm text-muted-foreground">Faol qurilmalar topilmadi.</p>
+              ) : (
+                <ul className="space-y-3">
+                  {sessions.map((session) => (
+                    <li
+                      key={session.id}
+                      className={
+                        'flex items-center gap-3 rounded-2xl border p-3 ' +
+                        (session.isCurrent ? 'border-primary/30 bg-primary/5' : 'border-border bg-background')
+                      }
+                    >
+                      <MonitorSmartphone className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium">{session.device_name}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {session.isCurrent && (
+                            <span className="block font-medium text-primary">Joriy qurilma</span>
+                          )}{' '}
+                          Yangilangan · {session.last_seen_at}
+                        </p>
+                      </div>
+                      {!session.isCurrent && (
+                        <button
+                          type="button"
+                          onClick={model.onClickSession(session)}
+                          disabled={!!busyAction}
+                          aria-label={`${session.device_name} sessiyasini bekor qilish`}
+                          title="Sessiyani bekor qilish"
+                          className="rounded-xl bg-destructive/10 p-3 text-destructive hover:bg-destructive/20 disabled:opacity-50"
+                        >
+                          {busyAction === session.id ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Trash2 className="h-4 w-4" />
+                          )}
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+      <ConfirmDialog
+        open={!!model.pendingSession}
+        onOpenChange={model.closePending}
+        title="Sessiya o‘chirilsinmi?"
+        description="Bu qurilmada hisobga qayta kirish kerak bo‘ladi."
+        confirmText="O‘chirish"
+        destructive
+        onConfirm={model.confirmSession}
+      />
       <ConfirmDialog
         open={confirmRevokeOthers}
         onOpenChange={setConfirmRevokeOthers}

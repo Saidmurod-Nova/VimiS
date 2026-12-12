@@ -2,6 +2,7 @@ import { useScreenFields } from '@/lib/store/hooks/useScreenFields';
 import { useDraft } from '@/lib/store/hooks/useDraft';
 import { useTableRevision } from '@/lib/store/hooks/useTableRevision';
 import { useCallback, useEffect } from 'react';
+import { categoryExamples } from '@/lib/business/categoryExamples';
 import { useBusiness } from '@/lib/providers/BusinessContext';
 import {
   createProductCategory,
@@ -129,6 +130,7 @@ export function useCategoriesModel() {
   if (!biz) return { variant: 1 as const, productsPath };
 
   return {
+    example: categoryExamples(biz.category_name),
     variant: 2 as const,
     categories,
     creating,

@@ -1,3 +1,4 @@
+import { useBusiness } from '@/lib/providers/BusinessContext';
 import { useScreenFields } from '@/lib/store/hooks/useScreenFields';
 import { useDraft } from '@/lib/store/hooks/useDraft';
 import { useCallback, useEffect, useRef } from 'react';
@@ -8,6 +9,7 @@ import { requireSupabase } from '@/lib/supabase/supabase';
 export function useBusinessProfileModel() {
   const { id, businessId } = useParams<Record<string, string>>();
   const targetBusinessId = businessId || id;
+  const { selectedBusiness } = useBusiness();
   const [searchParams, setSearchParams] = useQueryParams();
   const router = useRouter();
   const [{ business, branches }, { business: setBusiness, branches: setBranches }] = useScreenFields(
@@ -78,7 +80,7 @@ export function useBusinessProfileModel() {
     businessId,
     targetBusinessId,
     searchParams,
-    business,
+    business: { ...business, is_active: selectedBusiness?.is_active ?? business.is_active },
     branches,
     setBusiness,
     onClickBusiness: () => router.push(`/business/${targetBusinessId}/branches/new`),

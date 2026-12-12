@@ -11,9 +11,8 @@ import { useToast } from '@/components/ui/use-toast';
 export const steps = ['Asosiy ma’lumot', 'Aloqa', 'Joylashuv', 'Tekshirish'];
 export function validateStep(step, values) {
   if (step === 0) {
-    if (values.login.trim().length < 3) return 'Shaxsiy login kamida 3 belgidan iborat bo‘lsin.';
-    if (values.password.length < 10 || new TextEncoder().encode(values.password).length > 72)
-      return 'Parol kamida 10 belgi va ko‘pi bilan 72 bayt bo‘lsin.';
+    if (!values.login.trim()) return 'Shaxsiy loginni kiriting.';
+    if (!values.password) return 'Biznes parolini kiriting.';
     if (!values.name.trim()) return 'Biznes nomini kiriting.';
     if (!values.categoryId) return 'Biznes kategoriyasini tanlang.';
   }

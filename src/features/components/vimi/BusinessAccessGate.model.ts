@@ -1,3 +1,4 @@
+import { useDraft } from '@/lib/store/hooks/useDraft';
 import { useParams } from 'next/navigation';
 import { useAuth } from '@/lib/providers/AuthContext';
 import { accountApi } from '@/lib/api/accountApi';
@@ -15,12 +16,15 @@ export function useBusinessAccessGateModel({ children }) {
     refetchOnMountOrArgChange: true,
   });
   const current = access.currentData?.find((item) => item.business_id === (businessId || id));
-  if (access.isLoading) return { variant: 0 as const };
+  const [{ admitted }, update] = useDraft({ admitted: false }, user?.id + ':' + (businessId || id));
+  if (access.isLoading || !user) return { variant: 0 as const };
   if (access.isError) return { variant: 1 as const, access };
-  if (current?.configured && !current.unlocked) {
-    return { variant: 2 as const, businessId, current };
+  if (!current) return { variant: 5 as const };
+  if (!admitted || !current.configured || !current.unlocked) {
+    if (admitted && access.isFetching) return { variant: 0 as const };
+    return { variant: 2 as const, current, admit: () => update({ admitted: true }) };
   }
-  if (loading) return { variant: 3 as const };
+  if (loading && !business) return { variant: 3 as const };
   if (error) return { variant: 4 as const, error, refresh };
   if (!business) {
     return { variant: 5 as const };

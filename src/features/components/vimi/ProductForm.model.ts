@@ -1,3 +1,5 @@
+import { categoryExamples } from '@/lib/business/categoryExamples';
+import { useBusiness } from '@/lib/providers/BusinessContext';
 import { useDraft, hasChanges } from '@/lib/store/hooks/useDraft';
 import { parsePrice } from '@/lib/business/inventory';
 
@@ -8,6 +10,8 @@ export function useProductFormModel({
   submitLabel = 'Mahsulot yaratish',
   backTo,
 }) {
+  const { businesses } = useBusiness();
+  const example = categoryExamples(businesses.find((b) => b.id === businessId)?.category_name);
   const defaults = {
     name: initial?.name || '',
     description: initial?.description || '',
@@ -64,6 +68,7 @@ export function useProductFormModel({
   };
 
   return {
+    example,
     businessId,
     onSubmit,
     submitLabel,

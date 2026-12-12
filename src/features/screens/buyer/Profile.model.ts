@@ -14,6 +14,8 @@ export function useProfileModel() {
   const { selectedLocation } = useBuyer();
   const { businesses, loading: businessesLoading } = useBusiness();
   const router = useRouter();
+  const [pendingSession, setPendingSession] = usePrivateField('');
+  const [{ devicesOpen }, setDevices] = useDraft({ devicesOpen: false }, user?.id);
   const [sessions, setSessions] = usePrivateField([]);
   const [{ loadingSessions, busyAction, sessionError }, updateView] = useDraft(
     {
@@ -42,7 +44,8 @@ export function useProfileModel() {
       const result = await listUserSessions();
       if (current === revision.current) setSessions(result.sessions);
     } catch (error) {
-      if (current === revision.current) updateView({ sessionError: error?.message || 'Qurilmalar ro‘yxatini yuklab bo‘lmadi.' });
+      if (current === revision.current)
+        updateView({ sessionError: error?.message || 'Qurilmalar ro‘yxatini yuklab bo‘lmadi.' });
     } finally {
       if (current === revision.current) updateView({ loadingSessions: false });
     }
@@ -50,15 +53,17 @@ export function useProfileModel() {
 
   useEffect(() => {
     setSessions([]);
-    if (!user?.id) return;
+    if (!devicesOpen || !user?.id) return;
     void loadSessions();
-    const refresh = () => { if (!document.hidden) void loadSessions(); };
+    const refresh = () => {
+      if (!document.hidden) void loadSessions();
+    };
     document.addEventListener('visibilitychange', refresh);
     return () => {
       ++revision.current;
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, [user?.id]);
+  }, [user?.id, devicesOpen]);
 
   const onRevokeSession = async (sessionId) => {
     updateView({ busyAction: sessionId });
@@ -105,7 +110,15 @@ export function useProfileModel() {
     onClickLocations: () => router.push('/locations'),
     onClickProfile2: () => router.push('/profile/telegram'),
     onClickSetConfirmRevokeOthers: () => setConfirmRevokeOthers(true),
-    onClickSession: (session) => () => onRevokeSession(session.id),
+    devicesOpen,
+    toggleDevices: (devicesOpen: boolean) => setDevices({ devicesOpen }),
+    pendingSession,
+    closePending: () => setPendingSession(''),
+    onClickSession: (session) => () => setPendingSession(session.id),
+    confirmSession: () => {
+      if (pendingSession && !busyAction) void onRevokeSession(pendingSession);
+      setPendingSession('');
+    },
     onConfirmConfirmRevokeOthers: () => {
       setConfirmRevokeOthers(false);
       onRevokeOthers();

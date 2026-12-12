@@ -50,7 +50,7 @@ export default function ProductForm(inputProps: Parameters<typeof useProductForm
             <TextInput
               value={name}
               onChange={model.onChangeName}
-              placeholder="Masalan: iPhone 17 Pro"
+              placeholder={model.example.product}
               autoFocus
               required
             />
@@ -63,7 +63,7 @@ export default function ProductForm(inputProps: Parameters<typeof useProductForm
             <Textarea
               value={description}
               onChange={model.onChangeDescription}
-              placeholder="Mahsulot haqida qisqacha"
+              placeholder={model.example.description}
               rows={4}
               className="rounded-xl"
             />
@@ -77,7 +77,7 @@ export default function ProductForm(inputProps: Parameters<typeof useProductForm
               inputMode="numeric"
               value={price}
               onChange={model.onChangePrice}
-              placeholder="0"
+              placeholder={model.example.price}
               className="h-12 rounded-xl"
               required
             />

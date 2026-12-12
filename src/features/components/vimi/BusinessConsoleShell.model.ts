@@ -23,7 +23,7 @@ export function useBusinessBottomTabNavModel({ items }) {
 }
 export function useBusinessConsoleShellModel({ children }) {
   const pathname = usePathname();
-  const { selectedBusiness } = useBusiness();
+  const { selectedBusiness, refresh } = useBusiness();
   const [
     { sidebarOpen, desktopSidebarOpen },
     { sidebarOpen: setSidebarOpen, desktopSidebarOpen: setDesktopSidebarOpen },
@@ -57,6 +57,7 @@ export function useBusinessConsoleShellModel({ children }) {
     variant: 1 as const,
     children,
     selectedBusiness,
+    refresh,
     sidebarOpen,
     desktopSidebarOpen,
     base,

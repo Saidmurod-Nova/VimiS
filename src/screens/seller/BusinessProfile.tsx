@@ -48,7 +48,7 @@ export default function BusinessProfile() {
           </SecondaryButton>
         }
       />
-      <BusinessCredentials businessId={targetBusinessId} />
+
       <BusinessHeader business={business} branchCount={branches.length} />
       <Tabs
         value={
@@ -60,19 +60,26 @@ export default function BusinessProfile() {
         }
         onValueChange={model.onValueChangeCouriersSettings}
       >
-        <TabsList className="w-fit">
+        <TabsList className="grid h-auto w-full grid-cols-3 rounded-xl p-1 sm:max-w-md">
           <TabsTrigger value="settings">Sozlamalar</TabsTrigger>
           <TabsTrigger value="branches">Filiallar</TabsTrigger>
           <TabsTrigger value="couriers">Kuryerlar</TabsTrigger>
         </TabsList>
-        <TabsContent value="branches">
+        <TabsContent
+          value="branches"
+          className="mt-5 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6"
+        >
           <BranchesTab businessId={targetBusinessId} branches={branches} />
         </TabsContent>
-        <TabsContent value="couriers">
+        <TabsContent
+          value="couriers"
+          className="mt-5 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6"
+        >
           <CouriersTab businessId={targetBusinessId} />
         </TabsContent>
-        <TabsContent value="settings">
+        <TabsContent value="settings" className="mt-5 space-y-6">
           <SettingsTab business={business} onUpdated={setBusiness} />
+          <BusinessCredentials businessId={targetBusinessId} />
         </TabsContent>
       </Tabs>
     </div>

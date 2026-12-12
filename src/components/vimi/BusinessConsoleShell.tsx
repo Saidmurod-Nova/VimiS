@@ -5,6 +5,7 @@ import {
 import SidebarHighlight from '@/components/vimi/SidebarHighlight';
 import Link from 'next/link';
 import NavLink from '@/components/NavLink';
+import BusinessStatus from './business/BusinessStatus';
 import { BriefcaseBusiness, Store, X } from 'lucide-react';
 import { motion } from 'framer-motion';
 import AppHeader from '@/components/vimi/AppHeader';
@@ -215,6 +216,18 @@ export default function BusinessConsoleShell(inputProps: Parameters<typeof useBu
               </>
             )}
           </nav>
+          {!selectedBusiness.is_active && (
+            <aside
+              role="status"
+              className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-5"
+            >
+              <div>
+                <h2 className="font-semibold">Biznes faol emas</h2>
+                <p className="mt-1 text-sm">Mahsulotlaringiz saytda ko‘rinishi uchun biznesni faollashtiring.</p>
+              </div>
+              <BusinessStatus business={selectedBusiness} onChange={model.refresh} />
+            </aside>
+          )}
           <div key={selectedBusiness.id}>{children}</div>
         </main>
       </div>

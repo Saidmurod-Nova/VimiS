@@ -51,7 +51,7 @@ export default function Categories() {
         <TextInput
           value={newName}
           onChange={model.onChangeNewName}
-          placeholder="Yangi kategoriya nomi"
+          placeholder={model.example.group}
           maxLength={60}
           required
         />

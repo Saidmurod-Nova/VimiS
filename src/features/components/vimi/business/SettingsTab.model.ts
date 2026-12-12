@@ -1,9 +1,11 @@
+import { useBusiness } from '@/lib/providers/BusinessContext';
 import { useDraft, hasChanges } from '@/lib/store/hooks/useDraft';
 import { updateBusiness } from '@/lib/supabase/supabaseCatalog';
 import { useToast } from '@/components/ui/use-toast';
 
 export function useSettingsTabModel({ business, onUpdated }) {
   const { toast } = useToast();
+  const { rememberBusiness } = useBusiness();
   const defaults = {
     name: business.name,
     description: business.description || '',
@@ -58,6 +60,7 @@ export function useSettingsTabModel({ business, onUpdated }) {
       };
       const updated = await updateBusiness(business.id, patch);
       onUpdated(updated);
+      rememberBusiness(updated);
       toast({ title: 'Sozlamalar saqlandi' });
     } catch {
       toast({ title: 'Saqlanmadi', variant: 'destructive' });

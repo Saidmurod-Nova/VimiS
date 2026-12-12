@@ -14,8 +14,8 @@ export default function BusinessAccessGate(inputProps: Parameters<typeof useBusi
     return <ErrorState title="Biznesga kirishni tekshirib bo‘lmadi." onRetry={access.refetch} className="" />;
   }
   if (model.variant === 2) {
-    const { businessId, current } = model;
-    return <BusinessCredentials businessId={current.business_id} backHref="/business" />;
+    const { current } = model;
+    return <BusinessCredentials businessId={current.business_id} onChange={model.admit} backHref="/business" />;
   }
   if (model.variant === 3) {
     return <LoadingState className="" />;
@@ -39,6 +39,5 @@ export default function BusinessAccessGate(inputProps: Parameters<typeof useBusi
       />
     );
   }
-  const { children } = model;
-  return children;
+  return model.children;
 }

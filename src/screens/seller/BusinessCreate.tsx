@@ -84,16 +84,17 @@ export default function BusinessCreate() {
               <input
                 className="mt-1 block w-full rounded-lg border bg-background p-3"
                 autoComplete="username"
-                maxLength={80}
+                placeholder="Biznes uchun login tanlang"
                 value={values.login}
                 onChange={model.onChangeValuesLogin}
               />
             </label>
             <label className="block text-sm">
-              Biznes paroli (kamida 10 belgi)
+              Biznes paroli
               <input
                 className="mt-1 block w-full rounded-lg border bg-background p-3"
                 type="password"
+                placeholder="Biznes uchun parol yarating"
                 autoComplete="new-password"
                 value={values.password}
                 onChange={model.onChangeValuesPassword}

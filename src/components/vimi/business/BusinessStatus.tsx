@@ -46,13 +46,20 @@ export default function BusinessStatus(inputProps: Parameters<typeof useBusiness
             <>
               <label className="block text-sm">
                 Biznes logini
-                <TextInput className="mt-2" name="login" autoComplete="username" required />
+                <TextInput
+                  className="mt-2"
+                  name="login"
+                  placeholder="Biznes loginingiz"
+                  autoComplete="username"
+                  required
+                />
               </label>
               <label className="block text-sm">
                 Biznes paroli
                 <TextInput
                   className="mt-2"
                   name="password"
+                  placeholder="Biznes parolingiz"
                   type="password"
                   autoComplete="current-password"
                   required

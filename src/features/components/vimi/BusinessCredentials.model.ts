@@ -48,13 +48,7 @@ export function useCredentialFormModel({
         ]),
       );
       onChange?.();
-      setMessage(
-        action === 'unlock'
-          ? 'Kirish tasdiqlandi.'
-          : action === 'lock'
-            ? 'Biznes qulflandi.'
-            : 'Login va parol saqlandi.',
-      );
+      setMessage(action === 'unlock' ? 'Kirish tasdiqlandi.' : 'Login va parol saqlandi.');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Amal bajarilmadi.');
     } finally {
@@ -81,7 +75,7 @@ export function useCredentialFormModel({
     input,
     onChangeLogin: (e) => setLogin(e.target.value),
     onChangePassword: (e) => setPassword(e.target.value),
-    onClickButton: () => void act('lock'),
+
     onChangeSource: (e) => setSource(e.target.value),
     onClickButton2: () => void act('copy'),
   };
@@ -104,8 +98,8 @@ export function useBusinessCredentialsModel({
   const entry = entries.find((item) => item.business_id === (businessId || choice)) || (!businessId && entries[0]);
   if (query.isError) return { variant: 0 as const, query };
   if (!entry) return { variant: 1 as const };
-  if (businessId && entry.configured && !entry.unlocked)
-    return { variant: 2 as const, onChange, backHref, entries, entry };
+  if (businessId && (backHref || (entry.configured && !entry.unlocked)))
+    return { variant: 2 as const, onChange, backHref, entries, entry: { ...entry, unlocked: false } };
   return {
     variant: 3 as const,
     businessId,

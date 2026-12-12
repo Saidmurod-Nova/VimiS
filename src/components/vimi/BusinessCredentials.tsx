@@ -8,7 +8,7 @@ import AuthLayout from '@/components/AuthLayout';
 
 function CredentialForm(inputProps: Parameters<typeof useCredentialFormModel>[0]) {
   const model = useCredentialFormModel(inputProps);
-  const { entry, onChange, login, source, busy, message, password, locked, sources, submit, input } = model;
+  const { login, source, busy, message, password, locked, sources, submit, input } = model;
   return (
     <div className="space-y-4">
       <form onSubmit={submit} className="grid gap-4">
@@ -18,8 +18,7 @@ function CredentialForm(inputProps: Parameters<typeof useCredentialFormModel>[0]
             icon={User}
             className="mt-1"
             required
-            minLength={3}
-            maxLength={80}
+            placeholder="Biznes loginingiz"
             autoComplete="username"
             value={login}
             onChange={model.onChangeLogin}
@@ -31,7 +30,7 @@ function CredentialForm(inputProps: Parameters<typeof useCredentialFormModel>[0]
             icon={Lock}
             className="mt-1"
             required
-            minLength={locked ? undefined : 10}
+            placeholder={locked ? 'Parolni kiriting' : 'Yangi parol kiriting'}
             autoComplete={locked ? 'current-password' : 'new-password'}
             type="password"
             value={password}
@@ -40,20 +39,10 @@ function CredentialForm(inputProps: Parameters<typeof useCredentialFormModel>[0]
         </label>
         <button
           disabled={busy || !login.trim() || !password}
-          className="rounded-lg bg-primary px-4 py-2 text-primary-foreground"
+          className="h-11 rounded-xl bg-primary px-4 py-2 text-primary-foreground"
         >
           {locked ? 'Biznesga kirish' : 'Login va parolni saqlash'}
         </button>
-        {!locked && entry.configured && (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={model.onClickButton}
-            className="rounded-lg bg-secondary px-4 py-2"
-          >
-            Biznesni qulflash
-          </button>
-        )}
       </form>
       {!locked && sources.length > 0 && (
         <div className="flex flex-wrap items-end gap-3">
@@ -102,7 +91,11 @@ export default function BusinessCredentials(inputProps: Parameters<typeof useBus
   if (model.variant === 2) {
     const { onChange, backHref, entries, entry } = model;
     return (
-      <AuthLayout title="Biznesga kirish" subtitle={entry.business_name} backHref={backHref}>
+      <AuthLayout
+        title={entry.configured ? 'Biznesga kirish' : 'Login va parol yarating'}
+        subtitle={entry.business_name}
+        backHref={backHref}
+      >
         <CredentialForm entry={entry} entries={entries} onChange={onChange} />
       </AuthLayout>
     );

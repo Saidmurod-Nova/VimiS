@@ -27,7 +27,7 @@ export function useRegistrationPhone(value: string) {
         // Signup repeats server validation even if the preview is unavailable.
       }
       if (!controller.signal.aborted) setLast({ phone, status });
-    }, 700);
+    }, 150);
     return () => {
       clearTimeout(timer);
       controller.abort();

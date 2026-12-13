@@ -1,3 +1,4 @@
+import { useCaptcha } from '@/lib/hooks/useCaptcha';
 import { useAppSelector, useAppDispatch } from '@/lib/store/hooks/typed';
 import { useScreenFields } from '@/lib/store/hooks/useScreenFields';
 import { usePrivateField } from '@/lib/hooks/usePrivateField';
@@ -6,6 +7,7 @@ import { loginWithGoogle, loginWithPassword } from '@/lib/store/thunks/auth';
 import { signedInDestination, safeReturnTo } from '@/lib/auth/authReturnTo';
 
 export function useLoginModel(denied: boolean) {
+  const captcha = useCaptcha();
   const dispatch = useAppDispatch();
   const loading = useAppSelector((state) => !!state.requests.login);
   const [{ rawEmail, error }, { rawEmail: setEmail, error: setError }] = useScreenFields('Login', {
@@ -37,7 +39,7 @@ export function useLoginModel(denied: boolean) {
       return;
     }
     try {
-      const status = await dispatch(loginWithPassword(email, password));
+      const status = await dispatch(loginWithPassword(email, password, captcha.take()));
       if (status)
         window.location.assign(
           status === 'unconfirmed' ? '/register?error=email_not_confirmed' : await signedInDestination(returnTo),
@@ -59,6 +61,7 @@ export function useLoginModel(denied: boolean) {
   };
 
   return {
+    captcha,
     loading,
     rawEmail,
     error,

@@ -1,5 +1,6 @@
 'use client';
 
+import AuthCaptcha from '@/components/AuthCaptcha';
 import { useForgotPasswordModel } from '@/features/screens/ForgotPassword.model';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -50,7 +51,8 @@ export default function ForgotPassword() {
               />
             </div>
           </div>
-          <Button type="submit" className="w-full h-12 font-medium" disabled={loading}>
+          <AuthCaptcha captcha={model.captcha} />
+          <Button type="submit" className="w-full h-12 font-medium" disabled={loading || !model.captcha.ready}>
             {loading ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />

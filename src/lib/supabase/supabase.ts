@@ -32,6 +32,7 @@ export function getAuthErrorMessage(error, fallback = 'Xatolik yuz berdi.') {
   const message = typeof error === 'string' ? error : error.message || error.code || '';
   const normalized = String(message).toLowerCase();
   const details: Record<string, string> = {
+    captcha_failed: 'Xavfsizlik tekshiruvi amalga oshmadi. Qayta urinib ko‘ring.',
     email_exists: existingAccountMessage,
     user_already_exists: existingAccountMessage,
     email_address_invalid: 'Elektron pochta manzili yaroqsiz.',

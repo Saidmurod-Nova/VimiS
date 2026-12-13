@@ -1,5 +1,6 @@
 'use client';
 
+import AuthCaptcha from '@/components/AuthCaptcha';
 import Spinner from '@/components/Spinner';
 import { useRegisterModel } from '@/features/screens/Register.model';
 import Link from 'next/link';
@@ -36,12 +37,13 @@ export default function Register(inputProps: Parameters<typeof useRegisterModel>
           </Link>
           .
         </p>
+        <AuthCaptcha captcha={model.captcha} />
         <p className="mt-4 text-center text-sm text-muted-foreground">
           Xat kelmadi?{' '}
           <button
             type="button"
             onClick={handleResend}
-            disabled={loading || resending || secondsLeft > 0}
+            disabled={loading || resending || secondsLeft > 0 || !model.captcha.ready}
             className="font-medium text-primary enabled:hover:underline disabled:text-muted-foreground"
           >
             {resending && <Spinner />}
@@ -160,7 +162,8 @@ export default function Register(inputProps: Parameters<typeof useRegisterModel>
             required
           />
         </div>
-        <PrimaryButton type="submit" className="h-12 w-full" disabled={loading}>
+        <AuthCaptcha captcha={model.captcha} />
+        <PrimaryButton type="submit" className="h-12 w-full" disabled={loading || !model.captcha.ready}>
           {loading ? (
             <>
               <Loader2 className="mr-2 w-4 h-4 animate-spin" />

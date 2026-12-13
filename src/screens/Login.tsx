@@ -1,5 +1,6 @@
 'use client';
 
+import AuthCaptcha from '@/components/AuthCaptcha';
 import { useLoginModel } from '@/features/screens/Login.model';
 import Link from 'next/link';
 import { Mail, Lock, Loader2, ShieldCheck } from 'lucide-react';
@@ -99,10 +100,11 @@ export default function Login({denied}:{denied:boolean}) {
               required
             />
           </div>
+          <AuthCaptcha captcha={model.captcha} />
           <PrimaryButton
             type="submit"
             className="mt-2 h-11 w-full rounded-lg text-sm font-semibold"
-            disabled={loading}
+            disabled={loading || !model.captcha.ready}
           >
             {loading ? (
               <>

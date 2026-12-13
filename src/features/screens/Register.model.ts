@@ -1,3 +1,4 @@
+import { useCaptcha } from '@/lib/hooks/useCaptcha';
 import { useAppSelector, useAppDispatch } from '@/lib/store/hooks/typed';
 import { useScreenFields } from '@/lib/store/hooks/useScreenFields';
 import { usePrivateField } from '@/lib/hooks/usePrivateField';
@@ -13,6 +14,7 @@ export const resendDelay = 60_000;
 export const pendingKey = 'vimis:pending-signup';
 
 export function useRegisterModel({ step }: { step?: string }) {
+  const captcha = useCaptcha();
   const router = useRouter();
   const dispatch = useAppDispatch();
   const loading = useAppSelector((state) => !!state.requests.register);
@@ -101,7 +103,7 @@ export function useRegisterModel({ step }: { step?: string }) {
       return;
     }
     try {
-      const status = await dispatch(registerAccount({ email, password, fullName, phone }));
+      const status = await dispatch(registerAccount({ email, password, fullName, phone, captchaToken: captcha.take() }));
       if (!status) return;
       if (status === 'existing') {
         sessionStorage.removeItem(pendingKey);
@@ -140,7 +142,7 @@ export function useRegisterModel({ step }: { step?: string }) {
     if (resending || loading || Date.now() < resendAt) return;
     setError('');
     try {
-      if (!(await dispatch(resendConfirmation(email)))) return;
+      if (!(await dispatch(resendConfirmation(email, captcha.take())))) return;
       startResendTimer();
       toast({
         title: 'Qayta yuborish so‘rovi qabul qilindi',
@@ -163,11 +165,12 @@ export function useRegisterModel({ step }: { step?: string }) {
 
   if (step && !waitingForLink) return { variant: 0 as const };
   if (step && waitingForLink) {
-    return { variant: 1 as const, error, loading, resending, secondsLeft, email, handleResend };
+    return { variant: 1 as const, captcha, error, loading, resending, secondsLeft, email, handleResend };
   }
 
   return {
     variant: 2 as const,
+    captcha,
     loading,
     fullName,
     phone,

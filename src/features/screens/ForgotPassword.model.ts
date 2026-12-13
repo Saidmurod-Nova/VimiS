@@ -1,7 +1,9 @@
+import { useCaptcha } from '@/lib/hooks/useCaptcha';
 import { useScreenFields } from '@/lib/store/hooks/useScreenFields';
 import { getAuthErrorMessage, isSupabaseConfigured, supabase } from '@/lib/supabase/supabase';
 
 export function useForgotPasswordModel() {
+  const captcha = useCaptcha();
   const [
     { email, loading, sent, error },
     { email: setEmail, loading: setLoading, sent: setSent, error: setError },
@@ -19,6 +21,7 @@ export function useForgotPasswordModel() {
     try {
       if (!isSupabaseConfigured) throw new Error('Supabase konfiguratsiyasi topilmadi.');
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        captchaToken: captcha.take(),
         redirectTo: `${window.location.origin}/reset-password`,
       });
       if (resetError) throw resetError;
@@ -32,5 +35,5 @@ export function useForgotPasswordModel() {
     }
   };
 
-  return { email, loading, sent, error, handleSubmit, onChangeEmail: (e) => setEmail(e.target.value) };
+  return { captcha, email, loading, sent, error, handleSubmit, onChangeEmail: (e) => setEmail(e.target.value) };
 }

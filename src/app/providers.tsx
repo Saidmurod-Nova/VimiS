@@ -1,4 +1,5 @@
 'use client';
+import CookieConsent from "@/components/CookieConsent";
 
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClientInstance } from '@/lib/api/query-client';
@@ -10,6 +11,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     <ThemeProvider>
       <QueryClientProvider client={queryClientInstance}>
         {children}
+        <CookieConsent />
         <Toaster />
       </QueryClientProvider>
     </ThemeProvider>

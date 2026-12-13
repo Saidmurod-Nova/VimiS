@@ -3,14 +3,14 @@ import { useScreenFields } from '@/lib/store/hooks/useScreenFields';
 import { usePrivateField } from '@/lib/hooks/usePrivateField';
 import { getAuthErrorMessage } from '@/lib/supabase/supabase';
 import { loginWithGoogle, loginWithPassword } from '@/lib/store/thunks/auth';
-import { safeReturnTo } from '@/lib/auth/authReturnTo';
+import { signedInDestination, safeReturnTo } from '@/lib/auth/authReturnTo';
 
-export function useLoginModel() {
+export function useLoginModel(denied: boolean) {
   const dispatch = useAppDispatch();
   const loading = useAppSelector((state) => !!state.requests.login);
   const [{ rawEmail, error }, { rawEmail: setEmail, error: setError }] = useScreenFields('Login', {
     rawEmail: '',
-    error: '',
+    error: denied ? 'Sizda bu hisobga kirish huquqi yo‘q. O‘z hisobingiz bilan kiring.' : '',
   });
   const email = rawEmail.trim();
   const [password, setPassword] = usePrivateField('');
@@ -39,7 +39,9 @@ export function useLoginModel() {
     try {
       const status = await dispatch(loginWithPassword(email, password));
       if (status)
-        window.location.assign(status === 'unconfirmed' ? '/register?error=email_not_confirmed' : returnTo);
+        window.location.assign(
+          status === 'unconfirmed' ? '/register?error=email_not_confirmed' : await signedInDestination(returnTo),
+        );
     } catch (err) {
       setError(getAuthErrorMessage(err, 'Kirish amalga oshmadi. Ma’lumotlarni tekshirib, qayta urinib ko‘ring.'));
     }

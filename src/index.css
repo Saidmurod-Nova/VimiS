@@ -708,13 +708,6 @@ html, body {
 .category-scroll-strip { scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; touch-action: pan-x; }
 .category-scroll-strip::-webkit-scrollbar { display: none; width: 0; height: 0; }
 
-/* Keep the public home available to non-scripted clients during session restoration. */
-.session-wait { display: grid; }
-.session-pending-landing { display: none; }
-@media (scripting: none) {
-  .session-wait { display: none; }
-  .session-pending-landing { display: block; }
-}
 .marketplace-tabs[data-hidden="true"] {
   transform: translateY(110%);
   opacity: 0;

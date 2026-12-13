@@ -37,7 +37,7 @@ function Platform({ children }: { children: React.ReactNode }) {
   }
   if (authError?.type === 'user_not_registered') return <UserNotRegisteredError />;
   return (
-    <CourierDemoProvider key={user?.id || 'signed-out'}>
+    <CourierDemoProvider key={pathname.startsWith('/auth/') || pathname === '/reset-password' ? 'auth-flow' : user?.id || 'signed-out'}>
       <BusinessProvider>
         <BuyerProvider><CartProvider>{children}</CartProvider></BuyerProvider>
       </BusinessProvider>

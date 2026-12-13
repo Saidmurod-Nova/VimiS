@@ -74,18 +74,29 @@ export default function Home() {
             >
               {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
             </button>
-            <Link
-              href="/login"
-              className="hidden h-10 items-center rounded-lg border border-border bg-card px-4 text-sm font-semibold sm:inline-flex"
-            >
-              Kirish
-            </Link>
-            <Link
-              href="/register"
-              className="inline-flex h-10 items-center rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground shadow-[0_0_24px_hsl(var(--primary)/0.25)] sm:px-4"
-            >
-              Ro‘yxatdan o‘tish
-            </Link>
+            {model.dashboard ? (
+              <Link
+                href={model.dashboard}
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground"
+              >
+                Dashboard <ArrowRight className="size-4" />
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="hidden h-10 items-center rounded-lg border border-border bg-card px-4 text-sm font-semibold sm:inline-flex"
+                >
+                  Kirish
+                </Link>
+                <Link
+                  href="/register"
+                  className="inline-flex h-10 items-center rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground shadow-[0_0_24px_hsl(var(--primary)/0.25)] sm:px-4"
+                >
+                  Ro‘yxatdan o‘tish
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -264,7 +275,7 @@ export default function Home() {
                 ))}
               </div>
               <Link
-                href="/login"
+                href={model.dashboard ? '/business' : '/login'}
                 className="inline-flex h-12 items-center gap-2 rounded-lg bg-primary px-5 font-semibold text-primary-foreground"
               >
                 Biznes uchun <Lock className="h-5 w-5" />
@@ -312,7 +323,7 @@ export default function Home() {
               </div>
               <div className="lg:col-span-4">
                 <Link
-                  href="/login"
+                  href={model.dashboard ? '/courier' : '/login'}
                   className="flex items-center gap-4 rounded-2xl border border-border bg-muted/40 p-5"
                 >
                   <Truck className="h-8 w-8 text-primary" />

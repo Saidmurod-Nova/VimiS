@@ -33,3 +33,11 @@ Node.js 22+ bilan VS Code terminalida `npm ci`, `npm run typecheck`, `npm run li
 GPS orqali hudud aniqlanganda ko‘cha yoki mahalla ma’lumoti OpenStreetMap Nominatim’dan olinadi; koordinata ushbu xizmatga yuboriladi va natija OSM xarita qamroviga bog‘liq bo‘lgani uchun doim ham mavjud bo‘lmasligi yoki taxminiy chiqishi mumkin. Nominatim ma’lumotlari ko‘rsatilgan joyda OpenStreetMap attribution’i beriladi. Ommaviy Nominatim xizmati butun ilova bo‘yicha soniyasiga ko‘pi bilan bitta so‘rovga ruxsat beradi; trafik oshsa, o‘z proxy/cache’ingiz yoki tijoriy geokodlash xizmatidan foydalaning.
 
 Checkout ochilganda joriy GPS manzili bir martalik yetkazib berish manzili sifatida tanlanadi; saqlangan manzillar undan pastda ko‘rsatiladi va xohlasa tanlanishi mumkin. Bir martalik manzil profil manzillari ro‘yxatiga saqlanmaydi. Buning uchun `202612080002_checkout_temporary_address.sql` migratsiyasini Supabase’ga qo‘llang.
+
+### Landing sahifa va sessiyalar
+
+- `/` ochiq sahifa. Kirgan foydalanuvchi **Dashboard** orqali o‘zining `/<userId>` sahifasiga o‘tadi. Begona ID login sahifasiga yo‘naltiriladi. Ma’lumotlarga ruxsatni Supabase RLS siyosatlari belgilaydi.
+- Next.js serveri va brauzer bir domenda ishlashi kerak. `/api/session` uchun POST so‘rovlari, Origin, Host va Set-Cookie sarlavhalari proksi orqali saqlanishi kerak. Production saytda HTTPS ishlating.
+- Sessiya tiklanganda server Supabase bilan refresh tokenni yangilab, sessiya identifikatorini solishtiradi. HttpOnly cookie 30 kunga yoziladi va yangilanganda muddati uzayadi. Supabase sessiyasi undan avval ham tugashi mumkin. Eski localStorage sessiyalari ko‘chirilmaydi. Yangilanishdan so‘ng bir marta qayta kiring.
+- Supabase Auth uchun tasdiqlash va parol tiklash xatlarida `supabase/templates/confirmation.html` va `supabase/templates/recovery.html` fayllaridagi havolalarni ishlating. Google OAuth callback manzili `/auth/callback`.
+- Cookie tanlovi 180 kun eslab qolinadi. Rad etilganda mavzu va mehmon manzili brauzerda saqlanmaydi. Tanlovni qayta ochish uchun brauzerdan faqat `vimis-consent` cookie faylini o‘chirib, sahifani yangilang.

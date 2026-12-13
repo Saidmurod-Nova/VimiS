@@ -1,3 +1,5 @@
+import {requireSupabase} from '@/lib/supabase/supabase';
+
 // Shared by the auth pages (Login, Register, and any page that resumes a flow
 // after sign-in, e.g. the MCP OAuth consent page). Keep the redirect
 // validation in one place — it is security-sensitive and easy to drift.
@@ -8,6 +10,12 @@
 // /\evil.com parses same-origin but normalizes to a protocol-relative
 // //evil.com when assigned to location.href — an open redirect. So require the
 // resolved path to be exactly one leading slash (no "//" prefix, no backslash).
+export async function signedInDestination(path:string) {
+  if(path!=='/') return path;
+  const {data:{session}}=await requireSupabase().auth.getSession();
+  return session ? '/'+session.user.id : '/login';
+}
+
 export function safeReturnTo() {
   if (typeof window === "undefined") return "/";
   const raw = new URLSearchParams(window.location.search).get("returnTo");

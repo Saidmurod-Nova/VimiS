@@ -1,11 +1,12 @@
 import { useScreenFields } from '@/lib/store/hooks/useScreenFields';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { getAuthErrorMessage, isSupabaseConfigured, supabase } from '@/lib/supabase/supabase';
-import { safeReturnTo } from '@/lib/auth/authReturnTo';
+import { signedInDestination, safeReturnTo } from '@/lib/auth/authReturnTo';
 
 export function useAuthCallbackModel() {
   const router = useRouter();
+  const exchange = useRef<ReturnType<typeof supabase.auth.exchangeCodeForSession> | null>(null);
   const [{ error, loading }, { error: setError, loading: setLoading }] = useScreenFields('AuthCallback', {
     error: '',
     loading: true,
@@ -29,10 +30,9 @@ export function useAuthCallbackModel() {
           throw new Error('Google orqali kirish bekor qilindi yoki yakunlanmadi. Qayta urinib ko‘ring.');
         }
 
-        if (code) {
-          const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
-          if (exchangeError) throw new Error('Kirish sessiyasini tiklab bo‘lmadi. Qayta urinib ko‘ring.');
-        }
+        if (!code) throw new Error('Google kirish kodi topilmadi.');
+        const { error: exchangeError } = await (exchange.current ??= supabase.auth.exchangeCodeForSession(code));
+        if (exchangeError) throw new Error('Kirish sessiyasini tiklab bo‘lmadi. Qayta urinib ko‘ring.');
 
         const {
           data: { session },
@@ -43,7 +43,7 @@ export function useAuthCallbackModel() {
           throw new Error('Sessiya tiklanmadi. Iltimos, qayta urinib ko‘ring.');
         }
 
-        const dest = safeReturnTo();
+        const dest = await signedInDestination(safeReturnTo());
         if (!cancelled) router.replace(dest || '/');
       } catch (err) {
         if (!cancelled) {

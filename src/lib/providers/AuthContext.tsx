@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, type ReactNode } from 'react';
+import { sessionChanges } from '@/lib/auth/browserSession';
 import { useDispatch, useSelector } from 'react-redux';
 import type { User } from '@supabase/supabase-js';
 import { authSlice, type AuthProfile } from '@/lib/store/slices/authSlice';
@@ -68,6 +69,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [update, checkUserAuth]);
 
   useEffect(() => {
+    // Other tabs keep their access token in memory. Re-read the server cookie on account changes.
+    const reload = () => window.location.reload();
+    const restore = (event:PageTransitionEvent) => { if(event.persisted) reload(); };
+    sessionChanges?.addEventListener('message',reload);
+    window.addEventListener('pageshow',restore);
     let timer: ReturnType<typeof setTimeout>;
     const subscription = supabase?.auth.onAuthStateChange((event, session) => {
       if (event === 'INITIAL_SESSION') return;
@@ -81,7 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       timer = setTimeout(() => { void checkUserAuth(); }, 0);
     }).data.subscription;
     void checkAppState();
-    return () => { ++generation.current; clearTimeout(timer); subscription?.unsubscribe(); };
+    return () => { sessionChanges?.removeEventListener('message',reload); window.removeEventListener('pageshow',restore); ++generation.current; clearTimeout(timer); subscription?.unsubscribe(); };
   }, [checkUserAuth, checkAppState, update]);
 
   async function logout(shouldRedirect = true) {
@@ -90,7 +96,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (error) throw new Error(getAuthErrorMessage(error, 'Hisobdan chiqib bo‘lmadi.'));
     }
     update({ user: null, isAuthenticated: false });
-    if (shouldRedirect) window.location.assign('/login');
+    if (shouldRedirect) window.location.replace('/');
   }
   async function updateUser(updates: ProfileUpdates = {}) {
     if (!user) throw new Error('Profilni yangilash uchun hisobga kiring.');

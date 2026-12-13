@@ -1,3 +1,4 @@
+import {browserStorage, storageKey, sessionFetch} from '@/lib/auth/browserSession';
 import { createClient } from '@supabase/supabase-js';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -11,10 +12,13 @@ export const isSupabaseConfigured = Boolean(
 
 export const supabase = isSupabaseConfigured
   ? createClient(supabaseUrl, supabaseKey, {
+      global: typeof window !== 'undefined' ? {fetch:sessionFetch} : {},
       auth: {
+        storageKey, flowType:'pkce',
+        storage: typeof window !== 'undefined' ? browserStorage(supabaseUrl) : undefined,
         persistSession: true,
         autoRefreshToken: true,
-        detectSessionInUrl: true,
+        detectSessionInUrl: false,
       },
     })
   : null;

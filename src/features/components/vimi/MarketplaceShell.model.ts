@@ -16,16 +16,16 @@ export function useNavigationLinkModel({ item, mobile = false, drawer = false, o
 export function useMarketplaceShellModel({ children }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { isAuthenticated, authChecked } = useAuth();
+  const { user } = useAuth();
   const { totalItems } = useCart();
   const [{ menuOpen }, { menuOpen: setMenuOpen }] = useScreenFields('MarketplaceShell', {
     menuOpen: false,
   });
-  const isHome = pathname === '/';
+  const isHome = !!user && pathname === '/' + user.id;
   function openSearch(value: string) {
     router.push(value ? '/search?' + new URLSearchParams({ q: value }) : '/search');
   }
-  const showShell = !isHome || (authChecked && isAuthenticated);
+  const showShell = pathname !== '/' && (!/^\/[a-f0-9-]{36}$/i.test(pathname) || isHome);
   const tabs = useFooterTabs(showShell);
   if (!showShell) {
     return { variant: 0 as const, children };

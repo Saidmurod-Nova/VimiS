@@ -15,6 +15,7 @@ const BuyerContext = createContext(null);
 const LOC_KEY = 'vimi:selectedLocation';
 
 export function BuyerProvider({ children }) {
+  const allowed=useSelector((state:State)=>state.preferences.consent==='all');
   const { user, updateUser } = useAuth();
   const selectedLocation = useSelector(
     (state: State) => state.preferences.location,
@@ -36,7 +37,7 @@ export function BuyerProvider({ children }) {
   );
   useEffect(() => {
     let location = user?.selected_location || null;
-    if (!userId) {
+    if (!userId && allowed) {
       try {
         location = JSON.parse(localStorage.getItem(LOC_KEY) || 'null');
       } catch {
@@ -44,18 +45,18 @@ export function BuyerProvider({ children }) {
       }
     }
     dispatch(preferences.actions.selectLocation(location));
-  }, [dispatch, userId, user?.selected_location]);
+  }, [dispatch, userId, user?.selected_location,allowed]);
 
   const setLocation = useCallback(
     async (loc) => {
       if (user) await updateUser({ selected_location: loc });
       dispatch(preferences.actions.selectLocation(loc));
-      if (!user) {
+      if (!user && allowed) {
         if (loc) localStorage.setItem(LOC_KEY, JSON.stringify(loc));
         else localStorage.removeItem(LOC_KEY);
       }
     },
-    [dispatch, user, updateUser],
+    [dispatch, user, updateUser,allowed],
   );
 
   const connectStore = useCallback(

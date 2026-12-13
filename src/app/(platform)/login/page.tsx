@@ -6,6 +6,6 @@ export const metadata = {
   robots: { index: false, follow: true },
 };
 
-export default function Page() {
-  return <Login />;
+export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  return <Login denied={(await searchParams).error === 'access_denied'} />;
 }

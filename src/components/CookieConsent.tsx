@@ -1,0 +1,57 @@
+'use client';
+
+import { Cookie } from 'lucide-react';
+import { useEffect } from 'react';
+import { useAppDispatch, useAppSelector } from '@/lib/store/hooks/typed';
+import { preferences, type Consent } from '@/lib/store/slices/preferences';
+import { Button } from '@/components/ui/button';
+
+export default function CookieConsent() {
+  const dispatch = useAppDispatch();
+  const consent = useAppSelector((state) => state.preferences.consent);
+  useEffect(() => {
+    const value = document.cookie
+      .split('; ')
+      .find((item) => item.startsWith('vimis-consent='))
+      ?.split('=')[1];
+    dispatch(preferences.actions.setConsent(value === 'all' || value === 'essential' ? value : 'ask'));
+  }, [dispatch]);
+  function choose(value: Consent) {
+    document.cookie =
+      'vimis-consent=' +
+      value +
+      '; Path=/; SameSite=Lax; Max-Age=15552000' +
+      (location.protocol === 'https:' ? '; Secure' : '');
+    if (value === 'essential') {
+      localStorage.removeItem('vimi:theme');
+      localStorage.removeItem('vimi:selectedLocation');
+    }
+    dispatch(preferences.actions.setConsent(value));
+  }
+  if (consent !== 'ask') return null;
+  return (
+    <aside
+      aria-labelledby="cookie-title"
+      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[100] mx-auto flex max-w-4xl flex-wrap items-center gap-4 rounded-3xl border border-border bg-card p-5 text-card-foreground shadow-2xl sm:p-6"
+    >
+      <Cookie className="hidden size-12 shrink-0 rounded-2xl bg-primary/10 p-3 text-primary sm:block" />
+      <div className="min-w-[min(100%,18rem)] flex-1">
+        <h2 id="cookie-title" className="font-semibold">
+          Cookie fayllaridan foydalanishga ruxsat berasizmi?
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Kirish va tanlovingizni eslab qolish uchun zarur cookie fayllari ishlaydi. Ruxsat bersangiz, mavzu va
+          mehmon sifatida tanlagan manzilingizni ham shu qurilmada saqlaymiz.
+        </p>
+      </div>
+      <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+        <Button variant="outline" className="flex-1 rounded-xl" onClick={() => choose('essential')}>
+          Rad etish
+        </Button>
+        <Button className="flex-1 rounded-xl" onClick={() => choose('all')}>
+          Barchasini qabul qilish
+        </Button>
+      </div>
+    </aside>
+  );
+}

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { existingAccountMessage, getAuthErrorMessage } from '@/lib/supabase/supabase';
 import { loginWithGoogle, registerAccount, resendConfirmation } from '@/lib/store/thunks/auth';
 import { toast } from '@/components/ui/use-toast';
-import { safeReturnTo } from '@/lib/auth/authReturnTo';
+import { signedInDestination, safeReturnTo } from '@/lib/auth/authReturnTo';
 import { formatUzbekPhone, isValidUzbekPhone } from '@/lib/utils/phone';
 
 export const resendDelay = 60_000;
@@ -109,7 +109,7 @@ export function useRegisterModel({ step }: { step?: string }) {
         return;
       }
       if (status === 'authenticated') {
-        window.location.assign(safeReturnTo());
+        window.location.assign(await signedInDestination(safeReturnTo()));
       } else {
         const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
           byte.toString(16).padStart(2, '0'),

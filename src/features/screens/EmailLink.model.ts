@@ -17,13 +17,13 @@ export function useEmailLinkModel({ type }: { type: 'signup' | 'recovery' }) {
         if (!hash) throw new Error();
         const { data, error } = await requireSupabase().auth.verifyOtp({ type, token_hash: hash });
         if (error || !data.session || !data.user?.email) throw new Error();
-        return data.user.email;
+        return type === 'signup' ? '/' + data.user.id : data.user.email;
       })();
     }
     request.current
       .then((address) => {
         if (!active) return;
-        if (type === 'signup') window.location.replace('/');
+        if (type === 'signup') window.location.replace(address);
         else setEmail(address);
       })
       .catch(() => {

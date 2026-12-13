@@ -8,8 +8,8 @@ import AuthLayout from '@/components/AuthLayout';
 import { PrimaryButton, SecondaryButton } from '@/components/vimi/VimiButton';
 import { TextInput } from '@/components/vimi/VimiInput';
 
-export default function Login() {
-  const model = useLoginModel();
+export default function Login({denied}:{denied:boolean}) {
+  const model = useLoginModel(denied);
   const {
     rawEmail,
     error,

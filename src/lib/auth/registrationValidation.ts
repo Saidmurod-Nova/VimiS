@@ -1,3 +1,4 @@
+import { checkMailbox } from './reoon';
 import { Resolver } from 'node:dns/promises';
 import { isValidPhoneNumber } from 'libphonenumber-js/max';
 import domains from 'disposable-email-domains/index.json';
@@ -23,11 +24,15 @@ export async function registrationError(email: unknown, phone: unknown) {
   if (typeof phone !== 'string' || !/^\+998\d{9}$/.test(phone) || !isValidPhoneNumber(phone)) {
     return 'invalid_uz_phone';
   }
-  const domain = result.data.split('@')[1].toLowerCase();
+  const [local, domain] = result.data.toLowerCase().split('@');
+  if (Buffer.byteLength(local) > 64) return 'email_address_invalid';
+  if (domain === 'gmail.com' && local.split('+')[0].replaceAll('.', '').length > 30) {
+    return 'email_address_invalid';
+  }
   const parts = domain.split('.');
   for (let i = 0; i < parts.length - 1; i++) {
     if (disposable.has(parts.slice(i).join('.'))) return 'temporary_email';
   }
   if (!(await acceptsMail(domain))) return 'missing_mail_domain';
-  return null;
+  return checkMailbox(result.data);
 }

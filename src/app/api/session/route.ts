@@ -49,6 +49,11 @@ export async function POST(request: NextRequest) {
     path = 'token?grant_type=pkce';
     payload = { auth_code: body.auth_code, code_verifier: body.code_verifier };
   } else if (action === 'signup' && body?.email && body.password) {
+    if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !body.gotrue_meta_security?.captcha_token) {
+      return NextResponse.json({ code: 'captcha_failed', message: 'captcha_failed' }, {
+        status: 422, headers: { ...headers, 'X-Supabase-Api-Version': '2024-01-01' },
+      });
+    }
     const code = await registrationError(body.email, body.data?.phone);
     if (code) return NextResponse.json({ code, message: code }, {
       status: 422, headers: { ...headers, 'X-Supabase-Api-Version': '2024-01-01' },

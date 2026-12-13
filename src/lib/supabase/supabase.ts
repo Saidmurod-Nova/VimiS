@@ -35,6 +35,8 @@ export function getAuthErrorMessage(error, fallback = 'Xatolik yuz berdi.') {
     captcha_failed: 'Xavfsizlik tekshiruvi amalga oshmadi. Qayta urinib ko‘ring.',
     email_exists: existingAccountMessage,
     user_already_exists: existingAccountMessage,
+    invalid_mailbox: 'Bu email manziliga xat yetkazib bo‘lmaydi. Manzilni tekshiring yoki boshqa email kiriting.',
+    mailbox_full: 'Pochta qutingiz to‘lgan. Joy bo‘shating yoki boshqa email kiriting.',
     invalid_uz_phone: 'Telefon raqami noto‘g‘ri. +998 dan keyingi kod va raqamni tekshiring.',
     temporary_email: 'Vaqtinchalik pochta manzili qabul qilinmaydi. Doimiy emailingizni kiriting.',
     missing_mail_domain: 'Email domenida pochta serveri topilmadi. @ dan keyingi qismini tekshiring.',

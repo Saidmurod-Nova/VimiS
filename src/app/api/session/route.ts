@@ -1,3 +1,4 @@
+import { registrationError } from '@/lib/auth/registrationValidation';
 import { NextRequest, NextResponse } from 'next/server';
 
 const headers = { 'Cache-Control': 'private, no-store' };
@@ -48,6 +49,10 @@ export async function POST(request: NextRequest) {
     path = 'token?grant_type=pkce';
     payload = { auth_code: body.auth_code, code_verifier: body.code_verifier };
   } else if (action === 'signup' && body?.email && body.password) {
+    const code = await registrationError(body.email, body.data?.phone);
+    if (code) return NextResponse.json({ code, message: code }, {
+      status: 422, headers: { ...headers, 'X-Supabase-Api-Version': '2024-01-01' },
+    });
     path = 'signup';
     payload = {
       email: body.email,

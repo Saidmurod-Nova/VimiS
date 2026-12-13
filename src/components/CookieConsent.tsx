@@ -30,7 +30,8 @@ export default function CookieConsent() {
     }
     dispatch(preferences.actions.setConsent(value));
   }
-  if (pathname === '/login' || consent !== 'ask') return null;
+  const hideBanner = pathname === '/login' || pathname === '/register' || pathname.startsWith('/register/');
+  if (hideBanner || consent !== 'ask') return null;
   return (
     <aside
       aria-labelledby="cookie-title"

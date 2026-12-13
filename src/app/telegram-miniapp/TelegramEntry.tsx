@@ -1,5 +1,6 @@
 'use client';
 
+import Spinner from '@/components/Spinner';
 import { useTelegramEntryModel } from '@/features/app/telegram-miniapp/TelegramEntry.model';
 import Script from 'next/script';
 import TelegramMiniApp from '@/screens/TelegramMiniApp';
@@ -19,6 +20,7 @@ export default function TelegramEntry(inputProps: Parameters<typeof useTelegramE
         <TelegramMiniApp botType={botType} />
       ) : (
         <p role="status">
+          {status !== 'error' && <Spinner />}
           {status === 'error' ? 'Telegram yuklanmadi. Sahifani qayta oching.' : 'Telegram yuklanmoqda…'}
         </p>
       )}

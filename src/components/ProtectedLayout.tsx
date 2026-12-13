@@ -1,5 +1,6 @@
 'use client';
 
+import AccountLoader from '@/components/AccountLoader';
 import { Suspense } from 'react';
 import { useLoginRedirect } from '@/features/components/ProtectedLayout.model';
 import ProtectedRoute from '@/components/ProtectedRoute';
@@ -12,7 +13,7 @@ export default function ProtectedLayout({ children }) {
   return (
     <ProtectedRoute
       unauthenticatedElement={
-        <Suspense fallback={<div className="fixed inset-0" role="status" />}>
+        <Suspense fallback={<AccountLoader />}>
           <LoginRedirect />
         </Suspense>
       }

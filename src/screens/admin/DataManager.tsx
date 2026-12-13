@@ -1,3 +1,4 @@
+import Spinner from '@/components/Spinner';
 import {
   useButtonModel,
   useDataManagerModel,
@@ -264,7 +265,7 @@ export default function DataManager() {
       </div>
       {loading ? (
         <div className="rounded-xl border border-border bg-card px-4 py-10 text-center text-sm text-muted-foreground">
-          Ma’lumotlar yuklanmoqda...
+          <Spinner />Ma’lumotlar yuklanmoqda...
         </div>
       ) : (
         <div className="space-y-3">

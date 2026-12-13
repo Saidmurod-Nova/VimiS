@@ -1,3 +1,4 @@
+import Spinner from '@/components/Spinner';
 import { useCompletedDeliveriesModel } from '@/features/screens/courier/Deliveries.model';
 import Link from 'next/link';
 import { CheckCheck, RefreshCw, SlidersHorizontal } from 'lucide-react';
@@ -57,7 +58,7 @@ export function CompletedDeliveries() {
           role="status"
           className="rounded-2xl border border-border bg-card px-5 py-8 text-center text-sm text-muted-foreground"
         >
-          Buyurtmalar yuklanmoqda…
+          <Spinner />Buyurtmalar yuklanmoqda…
         </div>
       ) : error ? (
         <div role="alert" className="rounded-2xl border border-destructive/20 bg-card px-5 py-8 text-center">

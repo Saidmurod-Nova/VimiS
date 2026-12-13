@@ -1,5 +1,6 @@
 'use client';
 
+import Spinner from '@/components/Spinner';
 import { useRegisterModel } from '@/features/screens/Register.model';
 import Link from 'next/link';
 import { Label } from '@/components/ui/label';
@@ -13,7 +14,7 @@ import { TextInput } from '@/components/vimi/VimiInput';
 export default function Register(inputProps: Parameters<typeof useRegisterModel>[0]) {
   const model = useRegisterModel(inputProps);
   if (model.variant === 0) {
-    return <p role="status">Yuklanmoqda…</p>;
+    return <p role="status"><Spinner />Yuklanmoqda…</p>;
   }
   if (model.variant === 1) {
     const { error, loading, secondsLeft, resending, email, handleResend } = model;
@@ -43,6 +44,7 @@ export default function Register(inputProps: Parameters<typeof useRegisterModel>
             disabled={loading || resending || secondsLeft > 0}
             className="font-medium text-primary enabled:hover:underline disabled:text-muted-foreground"
           >
+            {resending && <Spinner />}
             {resending
               ? 'Yuborilmoqda…'
               : secondsLeft > 0
@@ -72,8 +74,8 @@ export default function Register(inputProps: Parameters<typeof useRegisterModel>
         </>
       }
     >
-      <SecondaryButton className="h-12 w-full" onClick={handleGoogle}>
-        <GoogleIcon className="mr-2 w-5 h-5" />
+      <SecondaryButton className="h-12 w-full" onClick={handleGoogle} disabled={loading}>
+        {loading ? <Spinner /> : <GoogleIcon className="mr-2 w-5 h-5" />}
         Google bilan davom etish
       </SecondaryButton>
 

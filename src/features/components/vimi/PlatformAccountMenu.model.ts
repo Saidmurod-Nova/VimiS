@@ -3,7 +3,7 @@ import { useAuth } from '@/lib/providers/AuthContext';
 import { useBusiness } from '@/lib/providers/BusinessContext';
 import { useTheme } from '@/lib/providers/ThemeContext';
 
-export function usePlatformAccountMenuModel({ experience }) {
+export function usePlatformAccountMenuModel({ experience }: { experience: 'landing' | 'marketplace' | 'business' }) {
   const { user, logout } = useAuth();
   const { businesses } = useBusiness();
   const { theme, toggleTheme } = useTheme();
@@ -17,5 +17,5 @@ export function usePlatformAccountMenuModel({ experience }) {
     }
   };
 
-  return { compact: experience === 'dashboard', user, businesses, theme, toggleTheme, isBusiness, displayName, handleLogout };
+  return { compact: experience === 'landing', user, businesses, theme, toggleTheme, isBusiness, displayName, handleLogout };
 }

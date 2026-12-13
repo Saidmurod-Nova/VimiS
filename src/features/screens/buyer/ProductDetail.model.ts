@@ -108,6 +108,7 @@ export function useProductDetailModel({ initialProduct = null, initialBusiness =
     onOrder,
     checkout,
     onConfirmConflict,
+    checking: !authChecked || Boolean(selectedBranchId && catalogLoading && !catalog),
     availabilityText,
     onClickStore: () => router.push(`/store/${business.store_id}`),
   };

@@ -1,5 +1,6 @@
 'use client';
 
+import Spinner from '@/components/Spinner';
 import { useProductDetailModel } from '@/features/screens/buyer/ProductDetail.model';
 import { ShoppingBag, MapPin, Loader2 } from 'lucide-react';
 import PageHeader from '@/components/vimi/PageHeader';
@@ -93,7 +94,7 @@ export default function ProductDetail(inputProps: Parameters<typeof useProductDe
           {item ? (
             <Price value={item.effective_price} size="lg" />
           ) : (
-            <p className="text-sm text-muted-foreground">{availabilityText}</p>
+            <p className="text-sm text-muted-foreground">{model.checking && <Spinner />}{availabilityText}</p>
           )}
           {item && (
             <AvailabilityBadge
@@ -112,7 +113,7 @@ export default function ProductDetail(inputProps: Parameters<typeof useProductDe
         <Label htmlFor="product-branch">Filial</Label>
         {details.isFetching && !details.currentData ? (
           <p role="status" className="text-sm text-muted-foreground">
-            Filiallar yuklanmoqda…
+            <Spinner />Filiallar yuklanmoqda…
           </p>
         ) : branches.length === 0 ? (
           <p className="text-sm text-muted-foreground">Faol filiallar yo'q.</p>
@@ -144,7 +145,7 @@ export default function ProductDetail(inputProps: Parameters<typeof useProductDe
       {branches.length > 0 && (
         <div className="grid gap-3 sm:grid-cols-2">
           <SecondaryButton className="h-12 w-full" disabled={!canAdd || adding} onClick={onAdd}>
-            {adding && !model.checkout && <Loader2 className="size-4 animate-spin" />}
+            {(model.checking || (adding && !model.checkout)) && <Loader2 className="size-4 animate-spin" />}
             {canAdd ? "Savatga qo‘shish" : availabilityText}
           </SecondaryButton>
           <PrimaryButton className="h-12 w-full" disabled={!canAdd || adding} onClick={model.onOrder}>

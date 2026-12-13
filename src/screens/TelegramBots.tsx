@@ -1,3 +1,4 @@
+import Spinner from '@/components/Spinner';
 import { useTelegramBotsModel } from '@/features/screens/TelegramBots.model';
 import { ExternalLink, Loader2, MessageCircle, Send } from 'lucide-react';
 import { PrimaryButton } from '@/components/vimi/VimiButton';
@@ -64,6 +65,7 @@ export default function TelegramBots() {
 
               <PrimaryButton type="button" className="h-10" disabled={!!busy} onClick={model.onClickBot(bot)}>
                 {busy === bot.type && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                {busy === bot.type && <Spinner />}
                 {busy === bot.type ? 'Havola yaratilmoqda...' : "Telegramni bog'lash"}
               </PrimaryButton>
 

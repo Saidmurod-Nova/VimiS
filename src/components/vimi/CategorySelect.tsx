@@ -1,3 +1,4 @@
+import Spinner from '@/components/Spinner';
 import { useCategorySelectModel } from '@/features/components/vimi/CategorySelect.model';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
@@ -24,6 +25,7 @@ export default function CategorySelect(inputProps: Parameters<typeof useCategory
             aria-required="true"
             className="h-12 rounded-xl border-transparent bg-secondary/70"
           >
+            {loading && <Spinner />}
             <SelectValue placeholder={loading ? 'Yuklanmoqda...' : 'Kategoriyani tanlang'} />
           </SelectTrigger>
           <SelectContent>

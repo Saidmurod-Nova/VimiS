@@ -1,3 +1,4 @@
+import Spinner from '@/components/Spinner';
 import { useBusinessStatusModel } from '@/features/components/vimi/business/BusinessStatus.model';
 import { Power } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -88,6 +89,7 @@ export default function BusinessStatus(inputProps: Parameters<typeof useBusiness
               className="rounded-xl"
               disabled={busy || (!active && !ready)}
             >
+              {busy && <Spinner />}
               {busy ? 'Kutilmoqda…' : action}
             </Button>
           </DialogFooter>

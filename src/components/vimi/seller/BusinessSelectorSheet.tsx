@@ -1,3 +1,4 @@
+import Spinner from '@/components/Spinner';
 import { useBusinessSelectorSheetModel } from '@/features/components/vimi/seller/BusinessSelectorSheet.model';
 import { Store, Check, Plus } from 'lucide-react';
 import {
@@ -30,7 +31,7 @@ export default function BusinessSelectorSheet(inputProps: Parameters<typeof useB
         <div className="space-y-2 px-4 pb-6 pt-2">
           {loading ? (
             <p role="status" className="px-3 py-6 text-center text-sm text-muted-foreground">
-              Bizneslar yuklanmoqda...
+              <Spinner />Bizneslar yuklanmoqda...
             </p>
           ) : businessList.length === 0 ? (
             <p className="px-3 py-6 text-center text-sm text-muted-foreground">Hali biznes ochilmagan.</p>

@@ -1,3 +1,4 @@
+import Spinner from '@/components/Spinner';
 import {
   useDemoNoticeModel,
   useStatusPillModel,
@@ -85,6 +86,7 @@ export function AvailabilityControl(inputProps: Parameters<typeof useAvailabilit
         <div>
           <h2 className="font-display font-semibold">Kuryerlik rejimi</h2>
           <p className="mt-1 text-sm font-medium">
+            {loading && <Spinner />}
             {loading ? 'Holat tekshirilmoqda…' : statusLabel[authorizationStatus] || 'Tasdiq talab qilinadi'}
           </p>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">
@@ -109,6 +111,7 @@ export function AvailabilityControl(inputProps: Parameters<typeof useAvailabilit
             onClick={submitAccessRequest}
             className="inline-flex min-h-10 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
           >
+            {requesting && <Spinner />}
             {requesting ? 'Yuborilmoqda…' : 'Kuryerlik ruxsatini so‘rash'}
           </button>
         )}

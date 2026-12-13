@@ -1,3 +1,4 @@
+import Spinner from '@/components/Spinner';
 import { useAdminDashboardModel } from '@/features/screens/admin/Dashboard.model';
 import CategoryIcon from '@/components/vimi/CategoryIcon';
 import SidebarHighlight from '@/components/vimi/SidebarHighlight';
@@ -149,7 +150,7 @@ export default function AdminDashboard() {
             </div>
             <div className="overflow-hidden rounded-xl border border-border bg-card">
               {courierApplicationsLoading ? (
-                <p className="px-4 py-8 text-center text-sm text-muted-foreground">Arizalar yuklanmoqda...</p>
+                <p className="px-4 py-8 text-center text-sm text-muted-foreground"><Spinner />Arizalar yuklanmoqda...</p>
               ) : courierApplicationsError ? (
                 <div role="alert" className="px-4 py-5 text-sm text-destructive">
                   {courierApplicationsError}
@@ -296,7 +297,7 @@ export default function AdminDashboard() {
                 <span>Amallar</span>
               </div>
               {loading ? (
-                <p className="px-4 py-8 text-center text-sm text-muted-foreground">Yuklanmoqda...</p>
+                <p className="px-4 py-8 text-center text-sm text-muted-foreground"><Spinner />Yuklanmoqda...</p>
               ) : categories.length === 0 ? (
                 <p className="px-4 py-8 text-center text-sm text-muted-foreground">Kategoriyalar topilmadi.</p>
               ) : (

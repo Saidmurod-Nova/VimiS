@@ -779,3 +779,7 @@ header > svg.header-progress {
     to { stroke-dashoffset: 0; }
   }
 }
+
+.dark header > svg.header-progress {
+  color: hsl(var(--primary) / 0.55);
+}

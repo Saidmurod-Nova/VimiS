@@ -1,3 +1,4 @@
+import Spinner from '@/components/Spinner';
 import { useCourierDashboardModel } from '@/features/screens/courier/Dashboard.model';
 import BusinessCredentials from '@/components/vimi/BusinessCredentials';
 import Link from 'next/link';
@@ -72,7 +73,7 @@ export default function CourierDashboard() {
             role="status"
             className="rounded-xl border border-border bg-card px-5 py-8 text-center text-sm text-muted-foreground"
           >
-            Buyurtmalar yuklanmoqda…
+            <Spinner />Buyurtmalar yuklanmoqda…
           </div>
         ) : error ? (
           <div role="alert" className="rounded-xl border border-destructive/20 bg-card px-5 py-8 text-center">

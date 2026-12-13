@@ -1,3 +1,4 @@
+import Spinner from '@/components/Spinner';
 import React from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AlertCircle, RefreshCw } from "lucide-react";
@@ -37,7 +38,9 @@ export function ErrorState({ title = "Nimadir xato ketdi", description = "Qayta 
 
 export function LoadingState({ className = "" }) {
   return (
-    <div className={cn("space-y-3", className)}>
+    <div role="status" className={cn("space-y-3", className)}>
+      <Spinner className="mx-auto size-6 text-primary" />
+      <span className="sr-only">Yuklanmoqda…</span>
       <Skeleton className="h-12 w-full rounded-xl" />
       <Skeleton className="h-20 w-full rounded-2xl" />
       <Skeleton className="h-20 w-full rounded-2xl" />

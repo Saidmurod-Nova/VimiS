@@ -133,7 +133,7 @@ export default function MarketplaceShell(inputProps: Parameters<typeof useMarket
           )}
           <div className="ml-auto flex shrink-0 items-center gap-2">
             {model.isSupabaseMode && <NotificationBell />}
-            <PlatformAccountMenu experience={isHome ? 'dashboard' : 'marketplace'} />
+            <PlatformAccountMenu experience="marketplace" />
           </div>
         </div>
       </header>

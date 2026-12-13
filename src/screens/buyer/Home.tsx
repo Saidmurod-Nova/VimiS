@@ -1,5 +1,6 @@
 'use client';
 
+import Spinner from '@/components/Spinner';
 import { landingSections } from '@/lib/hooks/useLandingNavigation';
 import ProductCard from '@/components/vimi/ProductCard';
 import { useHomeModel } from '@/features/screens/buyer/Home.model';
@@ -86,7 +87,7 @@ export default function Home() {
                 >
                   Dashboard <ArrowRight className="hidden size-4 sm:block" />
                 </Link>
-                {model.signedIn && <PlatformAccountMenu experience="dashboard" />}
+                {model.signedIn && <PlatformAccountMenu experience="landing" />}
               </>
             ) : (
               <>
@@ -219,6 +220,7 @@ export default function Home() {
               ))}
               {!model.products.length && (
                 <p role="status" className="col-span-full text-sm text-muted-foreground">
+                  {model.loading && <Spinner />}
                   {model.loading
                     ? 'Mahsulotlar yuklanmoqda…'
                     : model.failed

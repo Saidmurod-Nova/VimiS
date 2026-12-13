@@ -1,6 +1,7 @@
 'use client';
 
 import { useResetPasswordModel } from '@/features/screens/ResetPassword.model';
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Lock, Loader2 } from 'lucide-react';
@@ -12,7 +13,9 @@ export default function ResetPassword(inputProps: Parameters<typeof useResetPass
   const { newPassword, confirmPassword, error, loading, handleSubmit } = model;
   return (
     <AuthLayout backHref="/login" title="Yangi parol" subtitle="Yangi parolingizni kiriting">
-      {error && <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">{error}</div>}
+      {error && <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">{error}{' '}
+        <Link href="/forgot-password" className="underline">Yangi havola so‘rash</Link>
+      </div>}
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="password">Yangi parol</Label>

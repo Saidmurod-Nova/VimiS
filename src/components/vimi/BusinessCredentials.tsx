@@ -1,3 +1,4 @@
+import Spinner from '@/components/Spinner';
 import {
   useCredentialFormModel,
   useBusinessCredentialsModel,
@@ -41,6 +42,7 @@ function CredentialForm(inputProps: Parameters<typeof useCredentialFormModel>[0]
           disabled={busy || !login.trim() || !password}
           className="h-11 rounded-xl bg-primary px-4 py-2 text-primary-foreground"
         >
+          {busy && <Spinner />}
           {locked ? 'Biznesga kirish' : 'Login va parolni saqlash'}
         </button>
       </form>

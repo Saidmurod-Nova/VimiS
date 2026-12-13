@@ -1,8 +1,13 @@
+import { authLink, safeReturnTo } from '@/lib/auth/authReturnTo';
+import { rotateAuthUrl } from '@/lib/auth/authFlowUrl';
+import { useEffect } from 'react';
 import { useCaptcha } from '@/lib/hooks/useCaptcha';
 import { useScreenFields } from '@/lib/store/hooks/useScreenFields';
 import { getAuthErrorMessage, isSupabaseConfigured, supabase } from '@/lib/supabase/supabase';
 
 export function useForgotPasswordModel() {
+  const returnTo = safeReturnTo();
+  useEffect(() => rotateAuthUrl('id', returnTo), [returnTo]);
   const captcha = useCaptcha();
   const [
     { email, loading, sent, error },
@@ -35,5 +40,5 @@ export function useForgotPasswordModel() {
     }
   };
 
-  return { captcha, email, loading, sent, error, handleSubmit, onChangeEmail: (e) => setEmail(e.target.value) };
+  return { loginHref: authLink('/login', returnTo), captcha, email, loading, sent, error, handleSubmit, onChangeEmail: (e) => setEmail(e.target.value) };
 }

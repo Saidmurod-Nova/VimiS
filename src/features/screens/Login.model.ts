@@ -1,3 +1,5 @@
+import { authErrorUrl, rotateAuthUrl } from '@/lib/auth/authFlowUrl';
+import { useEffect } from 'react';
 import { useCaptcha } from '@/lib/hooks/useCaptcha';
 import { useAppSelector, useAppDispatch } from '@/lib/store/hooks/typed';
 import { useScreenFields } from '@/lib/store/hooks/useScreenFields';
@@ -7,6 +9,9 @@ import { loginWithGoogle, loginWithPassword } from '@/lib/store/thunks/auth';
 import { signedInDestination, safeReturnTo } from '@/lib/auth/authReturnTo';
 
 export function useLoginModel(denied: boolean) {
+  useEffect(() => {
+    if (denied) rotateAuthUrl('error', safeReturnTo());
+  }, [denied]);
   const captcha = useCaptcha();
   const dispatch = useAppDispatch();
   const loading = useAppSelector((state) => !!state.requests.login);
@@ -42,7 +47,7 @@ export function useLoginModel(denied: boolean) {
       const status = await dispatch(loginWithPassword(email, password, captcha.take()));
       if (status)
         window.location.assign(
-          status === 'unconfirmed' ? '/register?error=email_not_confirmed' : await signedInDestination(returnTo),
+          status === 'unconfirmed' ? authErrorUrl('/register', returnTo) : await signedInDestination(returnTo),
         );
     } catch (err) {
       setError(getAuthErrorMessage(err, 'Kirish amalga oshmadi. Ma’lumotlarni tekshirib, qayta urinib ko‘ring.'));

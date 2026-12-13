@@ -14,11 +14,11 @@ export default function ForgotPassword() {
   const { email, loading, sent, error, handleSubmit } = model;
   return (
     <AuthLayout
-      backHref="/login"
+      backHref={model.loginHref}
       title="Parolni yangilash"
       subtitle="Parolni tiklash havolasi elektron pochtangizga yuboriladi."
       footer={
-        <Link href="/login" className="text-primary font-medium hover:underline">
+        <Link href={model.loginHref} className="text-primary font-medium hover:underline">
           <ArrowLeft className="w-3 h-3 inline mr-1" />
           Kirish sahifasiga qaytish
         </Link>

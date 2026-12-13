@@ -1,3 +1,4 @@
+import { matchesAuthError, newFlowId, rotateAuthUrl } from '@/lib/auth/authFlowUrl';
 import { useRegistrationPhone } from '@/lib/hooks/useRegistrationPhone';
 import { useCaptcha } from '@/lib/hooks/useCaptcha';
 import { useAppSelector, useAppDispatch } from '@/lib/store/hooks/typed';
@@ -8,7 +9,7 @@ import { useRouter } from 'next/navigation';
 import { existingAccountMessage, getAuthErrorMessage } from '@/lib/supabase/supabase';
 import { loginWithGoogle, registerAccount, resendConfirmation } from '@/lib/store/thunks/auth';
 import { toast } from '@/components/ui/use-toast';
-import { signedInDestination, safeReturnTo } from '@/lib/auth/authReturnTo';
+import { authLink, signedInDestination, safeReturnTo } from '@/lib/auth/authReturnTo';
 import { formatUzbekPhone, isValidUzbekPhone } from '@/lib/utils/phone';
 
 export const resendDelay = 60_000;
@@ -49,7 +50,8 @@ export function useRegisterModel({ step }: { step?: string }) {
 
   useEffect(() => {
     if (!step) {
-      if (new URLSearchParams(window.location.search).get('error') === 'email_not_confirmed') {
+      if (matchesAuthError(new URLSearchParams(window.location.search).get('error'), 'email_not_confirmed')) {
+        rotateAuthUrl('error', safeReturnTo());
         setError('Hisobingizni tasdiqlash uchun qayta ro‘yxatdan o‘ting.');
       }
       return;
@@ -69,7 +71,7 @@ export function useRegisterModel({ step }: { step?: string }) {
     } catch {
       /* Return to registration if the saved step is unavailable. */
     }
-    router.replace('/register' + window.location.search);
+    router.replace(authLink('/register', safeReturnTo()));
   }, [step, router]);
 
   function startResendTimer() {
@@ -116,9 +118,7 @@ export function useRegisterModel({ step }: { step?: string }) {
       if (status === 'authenticated') {
         window.location.assign(await signedInDestination(safeReturnTo()));
       } else {
-        const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
-          byte.toString(16).padStart(2, '0'),
-        ).join('');
+        const id = newFlowId();
         const nextStep = 'verificationspep=' + id;
         sessionStorage.setItem(
           pendingKey,

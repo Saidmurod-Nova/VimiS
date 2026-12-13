@@ -1,3 +1,4 @@
+import { rotateAuthUrl } from '@/lib/auth/authFlowUrl';
 import { useScreenFields } from '@/lib/store/hooks/useScreenFields';
 import { useEffect, useRef } from 'react';
 import { requireSupabase } from '@/lib/supabase/supabase';
@@ -13,7 +14,7 @@ export function useEmailLinkModel({ type }: { type: 'signup' | 'recovery' }) {
     let active = true;
     if (!request.current) {
       const hash = new URLSearchParams(window.location.hash.slice(1)).get('token_hash');
-      window.history.replaceState(window.history.state, '', window.location.pathname);
+      rotateAuthUrl();
       if (type === 'recovery') {
         // Opening or previewing the email must not consume the one-time proof.
         recovery.current ||= hash ?? '';

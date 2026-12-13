@@ -1,38 +1,34 @@
-import {requireSupabase} from '@/lib/supabase/supabase';
+import { requireSupabase } from '@/lib/supabase/supabase';
 
-// Shared by the auth pages (Login, Register, and any page that resumes a flow
-// after sign-in, e.g. the MCP OAuth consent page). Keep the redirect
-// validation in one place — it is security-sensitive and easy to drift.
+export function authLink(path: '/login' | '/register' | '/forgot-password', returnTo: string) {
+  return returnTo === '/' ? path : path + '?returnTo=' + encodeURIComponent(returnTo);
+}
 
-// Resolve ?returnTo= to a safe same-origin path, else "/".
-//
-// The same-origin check alone is not enough: a value like /.//evil.com or
-// /\evil.com parses same-origin but normalizes to a protocol-relative
-// //evil.com when assigned to location.href — an open redirect. So require the
-// resolved path to be exactly one leading slash (no "//" prefix, no backslash).
-export async function signedInDestination(path:string) {
-  if(path!=='/') return path;
-  const {data:{session}}=await requireSupabase().auth.getSession();
-  return session ? '/'+session.user.id : '/login';
+export async function signedInDestination(path: string) {
+  const destination = normalizeReturnTo(path);
+  if (destination !== '/') return destination;
+  const { data: { session } } = await requireSupabase().auth.getSession();
+  return session ? '/' + session.user.id : '/login';
 }
 
 export function safeReturnTo() {
-  if (typeof window === "undefined") return "/";
-  const raw = new URLSearchParams(window.location.search).get("returnTo");
-  if (!raw) return "/";
+  if (typeof window === 'undefined') return '/';
+  return normalizeReturnTo(new URLSearchParams(window.location.search).get('returnTo'));
+}
+
+export function normalizeReturnTo(raw: string | null) {
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//')) return '/';
   try {
     const url = new URL(raw, window.location.origin);
-    if (url.origin !== window.location.origin) return "/";
-    // Only access_token/clear_access_token are still URL-read by app-params.js, but the
-    // whole bootstrap set stays stripped: one going back to a URL read must not silently
-    // become injectable again. Normal app-flow params (e.g. the OAuth consent ctx) are kept.
-    for (const p of ["access_token", "clear_access_token", "app_id", "app_base_url", "functions_version", "from_url"]) {
-      url.searchParams.delete(p);
+    if (url.origin !== window.location.origin) return '/';
+    const decoded = decodeURIComponent(url.pathname);
+    if (decoded.startsWith('//') || decoded.includes('\\')) return '/';
+    if (/^\/(auth|api|login|register|forgot(?:-password)?|reset-?password|confirm|tasdiqlash-kodi)(?:\/|$)/i.test(decoded)) return '/';
+    for (const key of ['access_token', 'refresh_token', 'token_hash', 'clear_access_token', 'app_id', 'app_base_url', 'functions_version', 'from_url']) {
+      url.searchParams.delete(key);
     }
-    const path = url.pathname + url.search;
-    if (!path.startsWith("/") || path.startsWith("//") || path.includes("\\")) return "/";
-    return path;
+    return url.pathname + url.search;
   } catch {
-    return "/";
+    return '/';
   }
 }

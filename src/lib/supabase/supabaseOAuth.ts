@@ -1,3 +1,4 @@
+import { normalizeReturnTo } from '@/lib/auth/authReturnTo';
 import { requireSupabase } from '@/lib/supabase/supabase';
 
 /**
@@ -7,17 +8,7 @@ import { requireSupabase } from '@/lib/supabase/supabase';
  */
 export async function signInWithGoogleSupabase(returnTo = '/') {
   const client = requireSupabase();
-  const safeReturnTo = (() => {
-    try {
-      const candidate = new URL(returnTo, window.location.origin);
-      if (candidate.origin !== window.location.origin) return '/';
-      const path = candidate.pathname + candidate.search;
-      return path.startsWith('/') && !path.startsWith('//') && !path.includes('\\') ? path : '/';
-    } catch {
-      return '/';
-    }
-  })();
-
+  const safeReturnTo = normalizeReturnTo(returnTo);
   const callbackUrl = new URL('/auth/callback', window.location.origin);
   callbackUrl.searchParams.set('returnTo', safeReturnTo);
 

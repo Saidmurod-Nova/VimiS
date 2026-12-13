@@ -1,3 +1,4 @@
+import { matchesAuthError } from '@/lib/auth/authFlowUrl';
 import Login from '@/screens/Login';
 
 export const metadata = {
@@ -7,5 +8,5 @@ export const metadata = {
 };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  return <Login denied={(await searchParams).error === 'access_denied'} />;
+  return <Login denied={matchesAuthError((await searchParams).error, 'access_denied')} />;
 }

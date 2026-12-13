@@ -4,10 +4,10 @@ import {
   useBusinessCredentialsModel,
 } from '@/features/components/vimi/BusinessCredentials.model';
 import { TextInput } from '@/components/vimi/VimiInput';
-import { Lock, User } from 'lucide-react';
+import { CircleAlert, CircleCheck, Lock, User } from 'lucide-react';
 import AuthLayout from '@/components/AuthLayout';
 
-function CredentialForm(inputProps: Parameters<typeof useCredentialFormModel>[0]) {
+export function CredentialForm(inputProps: Parameters<typeof useCredentialFormModel>[0]) {
   const model = useCredentialFormModel(inputProps);
   const { login, source, busy, message, password, locked, sources, submit, input } = model;
   return (
@@ -17,6 +17,8 @@ function CredentialForm(inputProps: Parameters<typeof useCredentialFormModel>[0]
           Shaxsiy login
           <TextInput
             icon={User}
+            aria-invalid={model.loginError}
+            inputClassName={model.loginError ? 'border-destructive focus-visible:ring-destructive/25' : ''}
             className="mt-1"
             required
             placeholder="Biznes loginingiz"
@@ -29,6 +31,8 @@ function CredentialForm(inputProps: Parameters<typeof useCredentialFormModel>[0]
           Biznes paroli
           <TextInput
             icon={Lock}
+            aria-invalid={model.passwordError}
+            inputClassName={model.passwordError ? 'border-destructive focus-visible:ring-destructive/25' : ''}
             className="mt-1"
             required
             placeholder={locked ? 'Parolni kiriting' : 'Yangi parol kiriting'}
@@ -40,7 +44,7 @@ function CredentialForm(inputProps: Parameters<typeof useCredentialFormModel>[0]
         </label>
         <button
           disabled={busy || !login.trim() || !password}
-          className="h-11 rounded-xl bg-primary px-4 py-2 text-primary-foreground"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-primary-foreground disabled:opacity-60"
         >
           {busy && <Spinner />}
           {locked ? 'Biznesga kirish' : 'Login va parolni saqlash'}
@@ -69,9 +73,17 @@ function CredentialForm(inputProps: Parameters<typeof useCredentialFormModel>[0]
         </div>
       )}
       {message && (
-        <p role="status" className="text-sm">
-          {message}
-        </p>
+        <div
+          role={model.failed ? 'alert' : 'status'}
+          className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm leading-5 ${
+            model.failed
+              ? 'border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300'
+              : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
+          }`}
+        >
+          {model.failed ? <CircleAlert aria-hidden className="size-5 shrink-0" /> : <CircleCheck aria-hidden className="size-5 shrink-0" />}
+          <span>{message}</span>
+        </div>
       )}
     </div>
   );

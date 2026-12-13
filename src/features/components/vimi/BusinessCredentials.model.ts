@@ -5,7 +5,7 @@ import { useDispatch } from 'react-redux';
 import { useAuth } from '@/lib/providers/AuthContext';
 import { accountApi } from '@/lib/api/accountApi';
 import type { AppDispatch } from '@/lib/store/store';
-import { changeBusinessAccess, type BusinessAccess } from '@/lib/business/businessAccess';
+import { changeBusinessAccess, legacyDeadline, type BusinessAccess } from '@/lib/business/businessAccess';
 
 export function useCredentialFormModel({
   entry,
@@ -19,13 +19,14 @@ export function useCredentialFormModel({
   const { user } = useAuth();
   const dispatch = useDispatch<AppDispatch>();
   const [
-    { login, source, busy, message },
-    { login: setLogin, source: setSource, busy: setBusy, message: setMessage },
+    { login, source, busy, message, failed },
+    { login: setLogin, source: setSource, busy: setBusy, message: setMessage, failed: setFailed },
   ] = useScreenFields('CredentialForm', {
     login: '',
     source: '',
     busy: false,
     message: '',
+    failed: false,
   });
   const [password, setPassword] = usePrivateField('');
   const locked = entry.configured && !entry.unlocked;
@@ -35,9 +36,11 @@ export function useCredentialFormModel({
   async function act(action: Parameters<typeof changeBusinessAccess>[1]) {
     if (busy || !user) return;
     setBusy(true);
+    setFailed(false);
     setMessage('');
     try {
       await changeBusinessAccess(entry.business_id, action, login, password, source);
+      if (!('remaining_ms' in entry)) legacyDeadline(user.id, entry.business_id, true);
       setPassword('');
       setLogin('');
       setSource('');
@@ -50,7 +53,10 @@ export function useCredentialFormModel({
       onChange?.();
       setMessage(action === 'unlock' ? 'Kirish tasdiqlandi.' : 'Login va parol saqlandi.');
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Amal bajarilmadi.');
+      setFailed(true);
+      const reason = error instanceof Error ? error.message : '';
+      setMessage(/^(Shaxsiy biznes|Biznes paroli|10 daqiqa|Login yoki|Login va|Avval |Bu biznes|Manba biznes)/.test(reason)
+        ? reason : 'So‘rov bajarilmadi. Internet aloqasini tekshiring va qayta urinib ko‘ring.');
     } finally {
       setBusy(false);
     }
@@ -68,15 +74,30 @@ export function useCredentialFormModel({
     source,
     busy,
     message,
+    failed,
+    loginError: failed && message.startsWith('Shaxsiy biznes'),
+    passwordError: failed && message.startsWith('Biznes paroli'),
     password,
     locked,
     sources,
     submit,
     input,
-    onChangeLogin: (e) => setLogin(e.target.value),
-    onChangePassword: (e) => setPassword(e.target.value),
+    onChangeLogin: (e) => {
+      setMessage('');
+      setFailed(false);
+      setLogin(e.target.value);
+    },
+    onChangePassword: (e) => {
+      setMessage('');
+      setFailed(false);
+      setPassword(e.target.value);
+    },
 
-    onChangeSource: (e) => setSource(e.target.value),
+    onChangeSource: (e) => {
+      setMessage('');
+      setFailed(false);
+      setSource(e.target.value);
+    },
     onClickButton2: () => void act('copy'),
   };
 }

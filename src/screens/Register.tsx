@@ -8,11 +8,12 @@ import { Label } from '@/components/ui/label';
 import { User, Phone, Mail, Lock, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import AuthLayout from '@/components/AuthLayout';
 import GoogleIcon from '@/components/GoogleIcon';
-import { safeReturnTo } from '@/lib/auth/authReturnTo';
+import { authLink, safeReturnTo } from '@/lib/auth/authReturnTo';
 import { PrimaryButton, SecondaryButton } from '@/components/vimi/VimiButton';
 import { TextInput } from '@/components/vimi/VimiInput';
 
 export default function Register(inputProps: Parameters<typeof useRegisterModel>[0]) {
+  const loginHref = authLink('/login', safeReturnTo());
   const model = useRegisterModel(inputProps);
   if (model.variant === 0) {
     return <p role="status"><Spinner />Yuklanmoqda…</p>;
@@ -21,7 +22,7 @@ export default function Register(inputProps: Parameters<typeof useRegisterModel>
     const { error, loading, secondsLeft, resending, email, handleResend } = model;
     return (
       <AuthLayout
-        backHref="/register"
+        backHref={authLink('/register', safeReturnTo())}
         title="Elektron pochtangizni tasdiqlang"
         subtitle={`${email} manziliga kelgan xatdagi “Emailni tasdiqlash” tugmasini bosing. Xat ko‘rinmasa, spam jildini tekshiring.`}
       >
@@ -32,7 +33,7 @@ export default function Register(inputProps: Parameters<typeof useRegisterModel>
         )}
         <p className="mt-4 text-center text-sm text-muted-foreground">
           Hisobingizni tasdiqlagan bo‘lsangiz,{' '}
-          <Link href="/login" className="text-primary underline">
+          <Link href={loginHref} className="text-primary underline">
             hisobingizga kiring
           </Link>
           .
@@ -61,14 +62,14 @@ export default function Register(inputProps: Parameters<typeof useRegisterModel>
     model;
   return (
     <AuthLayout
-      backHref="/login"
+      backHref={loginHref}
       title="Hisob yaratish"
       subtitle="Boshlash uchun ro'yxatdan o'ting"
       footer={
         <>
           Hisobingiz bormi?{' '}
           <Link
-            href={'/login' + (safeReturnTo() !== '/' ? '?returnTo=' + encodeURIComponent(safeReturnTo()) : '')}
+            href={loginHref}
             className="font-medium text-primary hover:underline"
           >
             Kirish

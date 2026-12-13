@@ -2,6 +2,9 @@ export default {
   poweredByHeader: false,
   async redirects() {
     return [
+      { source: '/forgot', destination: '/forgot-password' },
+      { source: '/resetpassword', destination: '/reset-password' },
+      { source: '/confirm', destination: '/auth/confirm' },
       { source: '/marketplace', destination: '/' },
       { source: '/seller/businesses/new', destination: '/business/new' },
       { source: '/seller/businesses/:id/statistics', destination: '/business/:id/analytics' },

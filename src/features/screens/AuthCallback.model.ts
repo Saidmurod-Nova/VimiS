@@ -1,11 +1,13 @@
+import { rotateAuthUrl } from '@/lib/auth/authFlowUrl';
 import { useScreenFields } from '@/lib/store/hooks/useScreenFields';
 import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { getAuthErrorMessage, isSupabaseConfigured, supabase } from '@/lib/supabase/supabase';
-import { signedInDestination, safeReturnTo } from '@/lib/auth/authReturnTo';
+import { authLink, signedInDestination, safeReturnTo } from '@/lib/auth/authReturnTo';
 
 export function useAuthCallbackModel() {
   const router = useRouter();
+  const callback = useRef<{ code: string | null; errorCode: string | null; returnTo: string } | null>(null);
   const exchange = useRef<ReturnType<typeof supabase.auth.exchangeCodeForSession> | null>(null);
   const [{ error, loading }, { error: setError, loading: setLoading }] = useScreenFields('AuthCallback', {
     error: '',
@@ -14,6 +16,17 @@ export function useAuthCallbackModel() {
 
   useEffect(() => {
     let cancelled = false;
+    if (!callback.current) {
+      const params = new URLSearchParams(window.location.search);
+      const hash = new URLSearchParams(window.location.hash.slice(1));
+      callback.current = {
+        code: params.get('code') || hash.get('code'),
+        errorCode: params.get('error') || hash.get('error'),
+        returnTo: safeReturnTo(),
+      };
+      rotateAuthUrl();
+    }
+    const { code, errorCode, returnTo } = callback.current;
 
     async function finalizeAuth() {
       try {
@@ -21,11 +34,6 @@ export function useAuthCallbackModel() {
           throw new Error('Supabase auth sozlanmagan.');
         }
 
-        const params = new URLSearchParams(window.location.search);
-        const hash = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : window.location.hash;
-        const hashParams = new URLSearchParams(hash);
-        const code = params.get('code') || hashParams.get('code');
-        const errorCode = params.get('error') || hashParams.get('error');
         if (errorCode) {
           throw new Error('Google orqali kirish bekor qilindi yoki yakunlanmadi. Qayta urinib ko‘ring.');
         }
@@ -43,10 +51,11 @@ export function useAuthCallbackModel() {
           throw new Error('Sessiya tiklanmadi. Iltimos, qayta urinib ko‘ring.');
         }
 
-        const dest = await signedInDestination(safeReturnTo());
+        const dest = await signedInDestination(returnTo);
         if (!cancelled) router.replace(dest || '/');
       } catch (err) {
         if (!cancelled) {
+          rotateAuthUrl('error', returnTo);
           setError(
             getAuthErrorMessage(err, 'Google orqali kirish muvaffaqiyatsiz yakunlandi. Qayta urinib ko‘ring.'),
           );
@@ -67,7 +76,7 @@ export function useAuthCallbackModel() {
   }
 
   if (error) {
-    return { variant: 1 as const, error, onClickLogin: () => router.replace('/login') };
+    return { variant: 1 as const, error, onClickLogin: () => router.replace(authLink('/login', callback.current?.returnTo ?? '/')) };
   }
 
   return { variant: 2 as const };

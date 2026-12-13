@@ -1,5 +1,6 @@
 'use client';
 
+import { authLink } from '@/lib/auth/authReturnTo';
 import AuthCaptcha from '@/components/AuthCaptcha';
 import { useLoginModel } from '@/features/screens/Login.model';
 import Link from 'next/link';
@@ -31,7 +32,7 @@ export default function Login({denied}:{denied:boolean}) {
         <>
           Hisobingiz yo'qmi?{' '}
           <Link
-            href={'/register' + (returnTo !== '/' ? '?returnTo=' + encodeURIComponent(returnTo) : '')}
+            href={authLink('/register', returnTo)}
             className="font-semibold text-primary hover:underline"
           >
             Ro'yxatdan o'tish
@@ -83,7 +84,7 @@ export default function Login({denied}:{denied:boolean}) {
               <label htmlFor="password" className="text-sm font-semibold text-foreground">
                 Parol
               </label>
-              <Link href="/forgot-password" className="text-xs font-semibold text-primary hover:underline">
+              <Link href={authLink('/forgot-password', returnTo)} className="text-xs font-semibold text-primary hover:underline">
                 Parolni unutdingiz?
               </Link>
             </div>

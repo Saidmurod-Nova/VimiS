@@ -1,3 +1,4 @@
+import { rotateAuthUrl } from '@/lib/auth/authFlowUrl';
 import { useScreenFields } from '@/lib/store/hooks/useScreenFields';
 import { usePrivateField } from '@/lib/hooks/usePrivateField';
 import { useEffect } from 'react';
@@ -10,7 +11,7 @@ export function useConfirmationCodeModel() {
   useEffect(() => {
     const fragment = window.location.hash.slice(1);
     if (/^\d{6}$/.test(fragment)) setCode(fragment);
-    if (fragment) window.history.replaceState(null, '', window.location.pathname);
+    rotateAuthUrl();
   }, []);
 
   async function copyCode() {

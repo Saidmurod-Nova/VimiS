@@ -49,8 +49,8 @@ export const accountApi = createApi({
       providesTags: (_, __, id) => [{ type: 'Courier', id }],
     }),
     access: build.query<Awaited<ReturnType<typeof listBusinessAccess>>, string>({
-      async queryFn() {
-        try { return { data: await listBusinessAccess() }; }
+      async queryFn(userId) {
+        try { return { data: await listBusinessAccess(userId) }; }
         catch (error) { return { error: { message: error instanceof Error ? error.message : 'Bizneslarni yuklab bo‘lmadi.' } }; }
       },
       providesTags: (_, __, id) => [{ type: 'Access', id }],

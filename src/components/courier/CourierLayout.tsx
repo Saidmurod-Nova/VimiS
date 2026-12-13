@@ -123,7 +123,7 @@ export default function CourierLayout(inputProps: Parameters<typeof useCourierLa
 
       <nav
         aria-label="Kuryerning mobil menyusi"
-        className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-2 lg:hidden"
+        className="fixed inset-x-0 bottom-[var(--cookie-height,0px)] z-40 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-2 lg:hidden"
       >
         <div className="liquid-bottom-nav mx-auto flex max-w-xl items-stretch justify-around rounded-full px-2 py-1.5 text-sidebar-foreground">
           {navigation.map((item) => {

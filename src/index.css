@@ -708,6 +708,28 @@ html, body {
 .category-scroll-strip { scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; touch-action: pan-x; }
 .category-scroll-strip::-webkit-scrollbar { display: none; width: 0; height: 0; }
 
+/* Keep the banner and bottom navigation on the same animation timeline. */
+@property --cookie-progress {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+:root {
+  --cookie-height: calc(var(--cookie-size, 0px) * var(--cookie-progress, 1));
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(.cookie-banner) {
+    animation: cookie-enter 1s ease-in-out;
+  }
+  .cookie-banner {
+    transform: translateY(calc(100% * (1 - var(--cookie-progress, 1))));
+  }
+  @keyframes cookie-enter {
+    from { --cookie-progress: 0; }
+    to { --cookie-progress: 1; }
+  }
+}
+
 .marketplace-tabs[data-hidden="true"] {
   transform: translateY(110%);
   opacity: 0;

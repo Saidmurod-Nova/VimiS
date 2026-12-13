@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { Cookie } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useAppDispatch, useAppSelector } from '@/lib/store/hooks/typed';
 import { preferences, type Consent } from '@/lib/store/slices/preferences';
 import { Button } from '@/components/ui/button';
@@ -31,11 +31,27 @@ export default function CookieConsent() {
     dispatch(preferences.actions.setConsent(value));
   }
   const hideBanner = pathname === '/login' || pathname === '/register' || pathname.startsWith('/register/');
-  if (hideBanner || consent !== 'ask') return null;
+  const banner = useRef<HTMLElement>(null);
+  const visible = !hideBanner && consent === 'ask';
+  useEffect(() => {
+    const element = banner.current;
+    if (!visible || !element) return;
+    const style = document.documentElement.style;
+    const measure = () => style.setProperty('--cookie-size', element.offsetHeight + 'px');
+    const observer = new ResizeObserver(measure);
+    measure();
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      style.removeProperty('--cookie-size');
+    };
+  }, [visible]);
+  if (!visible) return null;
   return (
     <aside
+      ref={banner}
       aria-labelledby="cookie-title"
-      className="fixed inset-x-0 bottom-0 z-[100] flex w-full flex-wrap items-center gap-4 rounded-none border-t border-border bg-[hsl(var(--card))] px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-card-foreground sm:px-8"
+      className="cookie-banner fixed inset-x-0 bottom-0 z-[35] flex w-full flex-wrap items-center gap-4 rounded-none border-t border-border bg-[hsl(var(--card))] px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-card-foreground sm:px-8"
     >
       <Cookie className="hidden size-12 shrink-0 rounded-2xl bg-primary/10 p-3 text-primary sm:block" />
       <div className="min-w-[min(100%,18rem)] flex-1">

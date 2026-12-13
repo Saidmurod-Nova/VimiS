@@ -191,7 +191,7 @@ export default function MarketplaceShell(inputProps: Parameters<typeof useMarket
       <nav
         ref={model.tabsRef}
         aria-label="Savdo maydonining pastki menyusi"
-        className="marketplace-tabs fixed inset-x-0 bottom-0 z-20 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-2"
+        className="marketplace-tabs fixed inset-x-0 bottom-[var(--cookie-height,0px)] z-40 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-2"
       >
         <div className="liquid-bottom-nav mx-auto flex max-w-xl items-stretch justify-around rounded-full px-2 py-1.5 text-sidebar-foreground">
           {bottomNavigation.map((item) => (

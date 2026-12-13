@@ -176,7 +176,7 @@ export default function AppShell(inputProps: Parameters<typeof useAppShellModel>
         <SidebarHighlight />
       </aside>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-2 lg:hidden">
+      <nav className="fixed inset-x-0 bottom-[var(--cookie-height,0px)] z-40 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-2 lg:hidden">
         <div className="liquid-bottom-nav mx-auto flex max-w-md items-center justify-around rounded-full px-2 py-1.5 text-sidebar-foreground">
           {mobileNav.map((item) => (
             <MobileNavItem key={item.to} {...item} active={isActive(pathname, item.to)} />

@@ -44,7 +44,7 @@ export default function Home() {
   const { theme, toggleTheme } = model;
   return (
     <div ref={model.landingRef} className="landing-home min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-50 border-b border-border/80 bg-background/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-50 border-b border-border/80 bg-background">
         <div className="mx-auto flex min-h-20 max-w-7xl flex-wrap items-center gap-2 px-3 py-3 xl:flex-nowrap sm:px-6 lg:px-8">
           <Link href="/" aria-label="VireonSpes bosh sahifasi" className="shrink-0">
             <VimiLogo />
@@ -107,7 +107,7 @@ export default function Home() {
           </div>
         </div>
         <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 bg-border/40">
-          <div data-progress className="h-full origin-left scale-x-0 bg-primary" />
+          <div data-progress className="h-full origin-left [transform:scaleX(0)] bg-primary" />
         </div>
       </header>
 

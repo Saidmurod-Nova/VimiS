@@ -56,17 +56,31 @@ export function useLandingNavigation() {
       if (location.hash !== hash) history.replaceState(null, '', location.pathname + location.search + hash);
     }
 
-    function measure() {
-      frame = 0;
-      const max = document.documentElement.scrollHeight - innerHeight;
-      const progress = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
-      track.style.transform = 'scaleX(' + progress + ')';
-      if (pending >= 0) return;
+    // Read layout only after content or viewport changes, never on each scroll tick.
+    let thresholds: number[] = [];
+    let max = 0;
+    const nativeProgress = CSS.supports('animation-timeline: scroll(root block)');
+    function refreshLayout() {
       const height = header.offsetHeight;
       const probe = height + Math.min(180, Math.max(70, (innerHeight - height) * 0.28));
+      const y = scrollY;
+      thresholds = sections.map(section => section.getBoundingClientRect().top + y - probe);
+      max = document.documentElement.scrollHeight - innerHeight;
+      highlight();
+      schedule();
+    }
+
+    function measure() {
+      frame = 0;
+      const y = scrollY;
+      if (!nativeProgress) {
+        const progress = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+        track.style.transform = 'scaleX(' + progress + ')';
+      }
+      if (pending >= 0) return;
       let index = 0;
-      for (let i = 1; i < sections.length && sections[i].getBoundingClientRect().top <= probe; i++) index = i;
-      select(max > 0 && scrollY >= max - 3 ? sections.length - 1 : index);
+      while (index + 1 < thresholds.length && thresholds[index + 1] <= y) index++;
+      select(max > 0 && y >= max - 3 ? sections.length - 1 : index);
     }
 
     function schedule() {
@@ -86,6 +100,7 @@ export function useLandingNavigation() {
       }
     }
     function release() {
+      if (anchor < 0) return;
       anchor = -1;
       finish();
     }
@@ -170,13 +185,6 @@ export function useLandingNavigation() {
       },
       { signal },
     );
-    const observer =
-      'IntersectionObserver' in window
-        ? new IntersectionObserver(schedule, {
-            rootMargin: '-15% 0px -55% 0px',
-            threshold: [0, 0.1, 0.5],
-          })
-        : null;
     const reveal =
       !motion.matches && 'IntersectionObserver' in window
         ? new IntersectionObserver(
@@ -196,20 +204,17 @@ export function useLandingNavigation() {
             { rootMargin: '0px 0px -24px 0px', threshold: 0.08 },
           )
         : null;
-    sections.slice(1).forEach((section) => reveal?.observe(section.firstElementChild ?? section));
+    sections.slice(1).forEach((section) => reveal?.observe(section.querySelector('h2') ?? section));
     const resize = new ResizeObserver(() => {
       if (pending < 0) realign();
-      highlight();
-      schedule();
+      refreshLayout();
     });
     resize.observe(header);
-    sections.forEach((section) => {
-      observer?.observe(section);
-      resize.observe(section);
-    });
+    resize.observe(document.body);
+    sections.forEach(section => resize.observe(section));
     links.forEach((link) => resize.observe(link));
     window.addEventListener('scroll', onScroll, { passive: true, signal });
-    window.addEventListener('resize', schedule, { signal });
+    window.addEventListener('resize', refreshLayout, { signal });
     window.addEventListener('pointerdown', release, { passive: true, signal });
     window.addEventListener('wheel', release, { passive: true, signal });
     window.addEventListener('touchstart', release, { passive: true, signal });
@@ -226,10 +231,10 @@ export function useLandingNavigation() {
       else schedule();
     }
     window.addEventListener('hashchange', openHash, { signal });
+    refreshLayout();
     openHash();
     return () => {
       events.abort();
-      observer?.disconnect();
       reveal?.disconnect();
       resize.disconnect();
       cancelAnimationFrame(frame);

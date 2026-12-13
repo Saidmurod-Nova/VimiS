@@ -739,11 +739,22 @@ html, body {
   .marketplace-tabs {
     transition: transform 360ms cubic-bezier(.22, 1, .36, 1), opacity 240ms ease;
   }
-  body > main, .landing-home > main, .marketplace-shell > main, .auth-shell {
+  body > main, .landing-home #bosh-sahifa > div, .marketplace-shell > main, .auth-shell {
     animation: vimis-enter 420ms ease-out;
   }
   @keyframes vimis-enter {
     from { opacity: 0; translate: 0 10px; }
     to { opacity: 1; translate: 0 0; }
+  }
+}
+
+@supports (animation-timeline: scroll(root block)) {
+  .landing-home [data-progress] {
+    animation: landing-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+  @keyframes landing-progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
   }
 }

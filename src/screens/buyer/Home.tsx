@@ -1,5 +1,7 @@
 'use client';
 
+import { landingSections } from '@/lib/hooks/useLandingNavigation';
+import ProductCard from '@/components/vimi/ProductCard';
 import { useHomeModel } from '@/features/screens/buyer/Home.model';
 import Link from 'next/link';
 import {
@@ -21,16 +23,9 @@ import {
   Shirt,
   PackageCheck,
 } from 'lucide-react';
+import PlatformAccountMenu from '@/components/vimi/PlatformAccountMenu';
 import SiteFooter from '@/components/vimi/SiteFooter';
 import VimiLogo from '@/components/vimi/VimiLogo';
-
-const navItems = [
-  { href: '#bosh-sahifa', label: 'Bosh sahifa' },
-  { href: '/catalog', label: 'Katalog' },
-  { href: '#kategoriyalar', label: 'Kategoriyalar' },
-  { href: '#biznes', label: 'Biznes uchun' },
-  { href: '#platforma-haqida', label: 'Platforma haqida' },
-];
 
 const categories = [
   { icon: Laptop, title: 'Elektronika', text: 'Qurilmalar va gadjetlar' },
@@ -48,24 +43,32 @@ export default function Home() {
   const model = useHomeModel();
   const { theme, toggleTheme } = model;
   return (
-    <div className="landing-home min-h-screen bg-background text-foreground">
+    <div ref={model.landingRef} className="landing-home min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-50 border-b border-border/80 bg-background/90 backdrop-blur-xl">
-        <div className="mx-auto flex h-20 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex min-h-20 max-w-7xl flex-wrap items-center gap-2 px-3 py-3 xl:flex-nowrap sm:px-6 lg:px-8">
           <Link href="/" aria-label="VireonSpes bosh sahifasi" className="shrink-0">
             <VimiLogo />
           </Link>
-          <nav className="ml-auto hidden items-center gap-1 lg:flex" aria-label="Asosiy navigatsiya">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-primary/10 hover:text-primary"
+          <nav
+            className="category-scroll-strip relative isolate order-last flex w-full items-center overflow-x-auto rounded-full bg-secondary/50 p-1 xl:order-none xl:ml-auto xl:w-auto"
+            aria-label="Asosiy navigatsiya"
+          >
+            <span
+              data-pill
+              aria-hidden="true"
+              className="absolute inset-y-1 left-0 -z-10 rounded-full bg-primary/15 ring-1 ring-inset ring-primary/20 motion-safe:transition-[width,transform] motion-safe:duration-300"
+            />
+            {landingSections.map(([id, label]) => (
+              <a
+                key={id}
+                href={'#' + id}
+                className="shrink-0 rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary aria-[current=location]:text-primary"
               >
-                {item.label}
-              </Link>
+                {label}
+              </a>
             ))}
           </nav>
-          <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-2">
+          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2 lg:ml-2">
             <button
               type="button"
               onClick={toggleTheme}
@@ -75,12 +78,16 @@ export default function Home() {
               {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
             </button>
             {model.dashboard ? (
-              <Link
-                href={model.dashboard}
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground"
-              >
-                Dashboard <ArrowRight className="size-4" />
-              </Link>
+              <>
+                <Link
+                  prefetch={model.signedIn}
+                  href={model.dashboard}
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-3 text-sm font-semibold text-primary-foreground"
+                >
+                  Dashboard <ArrowRight className="hidden size-4 sm:block" />
+                </Link>
+                {model.signedIn && <PlatformAccountMenu experience="dashboard" />}
+              </>
             ) : (
               <>
                 <Link
@@ -98,6 +105,9 @@ export default function Home() {
               </>
             )}
           </div>
+        </div>
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 bg-border/40">
+          <div data-progress className="h-full origin-left scale-x-0 bg-primary" />
         </div>
       </header>
 
@@ -126,12 +136,12 @@ export default function Home() {
                 >
                   Katalogni ko‘rish <ArrowRight className="h-5 w-5" />
                 </Link>
-                <Link
+                <a
                   href="#biznes"
                   className="inline-flex h-12 items-center rounded-lg border border-border bg-card px-5 font-semibold"
                 >
                   Biznes uchun
-                </Link>
+                </a>
               </div>
             </div>
 
@@ -164,7 +174,7 @@ export default function Home() {
                       Sotuvchilar uchun mahsulot va buyurtmalar boshqaruvi.
                     </p>
                   </div>
-                  <Link href="#kuryer" className={`${cardClass} flex items-center gap-4 sm:col-span-2`}>
+                  <a href="#kuryer" className={`${cardClass} flex items-center gap-4 sm:col-span-2`}>
                     <Truck className="h-8 w-8 shrink-0 text-primary" />
                     <span>
                       <span className="block font-semibold">Yetkazib berish tizimi</span>
@@ -173,7 +183,7 @@ export default function Home() {
                       </span>
                     </span>
                     <ChevronRight className="ml-auto h-5 w-5 text-primary" />
-                  </Link>
+                  </a>
                 </div>
               </div>
             </div>
@@ -196,34 +206,30 @@ export default function Home() {
                 <Search className="h-4 w-4 text-primary" /> Qidirish
               </Link>
             </div>
-            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                ['Simsiz quloqchinlar', 'Zamonaviy elektronika', 'Mahsulot', Laptop],
-                ['Kundalik kiyimlar', 'Shahar uslubidagi qulay kiyim-kechak', 'Mahsulot', Shirt],
-                ['TechHub do‘koni', 'Elektronika va texnika do‘koni', 'Do‘kon', Store],
-                ['Uymarket do‘koni', 'Uy-ro‘zg‘or va kundalik ehtiyojlar', 'Do‘kon', Boxes],
-              ].map(([title, text, type, Icon]) => (
-                <article
-                  key={title as string}
-                  className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition hover:-translate-y-1 hover:border-primary/50"
-                >
-                  <div className="grid h-40 place-items-center bg-[linear-gradient(135deg,hsl(var(--secondary)),hsl(var(--primary)/0.14))]">
-                    {typeof Icon === 'function' && <Icon className="h-16 w-16 text-primary" />}
-                  </div>
-                  <div className="flex flex-1 flex-col p-5">
-                    <span className="text-xs font-bold text-primary">{type as string}</span>
-                    <h3 className="mt-2 font-semibold">{title as string}</h3>
-                    <p className="mt-2 text-sm text-muted-foreground">{text as string}</p>
-                    <Link
-                      href="/catalog"
-                      className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-primary"
-                    >
-                      Ko‘rish <ArrowRight className="h-4 w-4" />
-                    </Link>
-                  </div>
-                </article>
+            <div className="mt-8 grid gap-4 grid-cols-2 lg:grid-cols-4">
+              {model.products.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  href={'/product/' + encodeURIComponent(product.id)}
+                  name={product.name}
+                  image={product.image_url}
+                  price={product.price}
+                  category={product.category_name}
+                />
               ))}
+              {!model.products.length && (
+                <p role="status" className="col-span-full text-sm text-muted-foreground">
+                  {model.loading
+                    ? 'Mahsulotlar yuklanmoqda…'
+                    : model.failed
+                      ? 'Mahsulotlarni yuklab bo‘lmadi.'
+                      : 'Hozircha mahsulotlar yo‘q.'}
+                </p>
+              )}
             </div>
+            <Link className="mt-6 inline-flex items-center gap-2 font-semibold text-primary" href="/catalog">
+              Barcha mahsulotlar <ArrowRight className="size-4" />
+            </Link>
           </div>
         </section>
 
@@ -275,7 +281,7 @@ export default function Home() {
                 ))}
               </div>
               <Link
-                href={model.dashboard ? '/business' : '/login'}
+                href={model.signedIn ? '/business' : '/login'}
                 className="inline-flex h-12 items-center gap-2 rounded-lg bg-primary px-5 font-semibold text-primary-foreground"
               >
                 Biznes uchun <Lock className="h-5 w-5" />
@@ -323,7 +329,7 @@ export default function Home() {
               </div>
               <div className="lg:col-span-4">
                 <Link
-                  href={model.dashboard ? '/courier' : '/login'}
+                  href={model.signedIn ? '/courier' : '/login'}
                   className="flex items-center gap-4 rounded-2xl border border-border bg-muted/40 p-5"
                 >
                   <Truck className="h-8 w-8 text-primary" />

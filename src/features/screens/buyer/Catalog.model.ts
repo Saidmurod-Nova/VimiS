@@ -2,10 +2,8 @@ import { marketplaceApi } from '@/lib/api/marketplaceApi';
 import { useDraft } from '@/lib/store/hooks/useDraft';
 import { useMemo } from 'react';
 import { useQueryParams } from '@/hooks/use-query-params';
-import { useRouter } from 'next/navigation';
 
 export function useCatalogModel() {
-  const router = useRouter();
   const [searchParams, setSearchParams] = useQueryParams();
   const [{ query }, update] = useDraft({ query: '' });
   const categoryId = searchParams.get('categoryId') || '';
@@ -63,6 +61,5 @@ export function useCatalogModel() {
     filteredProducts,
     onClickSelectCategory: () => selectCategory(''),
     onChangeQuery: (event) => update({ query: event.target.value }),
-    onClickProductName: (product) => () => router.push(`/product/${product.id}`),
   };
 }

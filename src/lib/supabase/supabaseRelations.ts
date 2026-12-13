@@ -1,7 +1,8 @@
+import { getUser } from '@/lib/auth/browserSession';
 import { requireSupabase } from '@/lib/supabase/supabase';
 
 async function currentUserId(client) {
-  const { data, error } = await client.auth.getUser();
+  const { data, error } = await getUser(client);
   if (error || !data?.user) throw new Error('Bu amal uchun Supabase hisobiga kiring.');
   return data.user.id;
 }

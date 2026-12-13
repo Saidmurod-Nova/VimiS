@@ -17,5 +17,5 @@ export function usePlatformAccountMenuModel({ experience }) {
     }
   };
 
-  return { user, businesses, theme, toggleTheme, isBusiness, displayName, handleLogout };
+  return { compact: experience === 'dashboard', user, businesses, theme, toggleTheme, isBusiness, displayName, handleLogout };
 }

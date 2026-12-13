@@ -73,6 +73,13 @@ export default function PlatformAccountMenu(inputProps: Parameters<typeof usePla
               </Link>
             </DropdownMenuItem>
           </>
+        ) : model.compact ? (
+          <DropdownMenuItem asChild>
+            <Link href="/profile">
+              <User aria-hidden="true" />
+              Profil
+            </Link>
+          </DropdownMenuItem>
         ) : isBusiness ? (
           <>
             <div className="px-1 pb-2">
@@ -187,11 +194,15 @@ export default function PlatformAccountMenu(inputProps: Parameters<typeof usePla
             )}
           </>
         )}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={toggleTheme}>
-          {theme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
-          {theme === 'dark' ? 'Yorug‘ mavzu' : 'Qorong‘i mavzu'}
-        </DropdownMenuItem>
+        {!model.compact && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={toggleTheme}>
+              {theme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+              {theme === 'dark' ? 'Yorug‘ mavzu' : 'Qorong‘i mavzu'}
+            </DropdownMenuItem>
+          </>
+        )}
         {user && (
           <DropdownMenuItem onSelect={handleLogout}>
             <LogOut aria-hidden="true" />

@@ -1,7 +1,44 @@
-export const storageKey = 'vimis-memory-v1';
+import type { SupabaseClient } from '@supabase/supabase-js';
 
-export const sessionChanges = typeof window !== 'undefined' && 'BroadcastChannel' in window
-  ? new BroadcastChannel('vimis-session-change') : null;
+export const storageKey = 'vimis-session-v1';
+
+function readAccessToken() {
+  try {
+    return localStorage.getItem('accesToken');
+  } catch {
+    return null;
+  }
+}
+
+// A URL hint only. Never grant access or display profile details from decoded claims.
+export function dashboardHint() {
+  try {
+    const payload = readAccessToken()?.split('.')[1];
+    if (!payload) return null;
+    const { sub } = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
+    return typeof sub === 'string' && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(sub)
+      ? '/' + sub
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+// Only reuse the user returned by the server-backed, in-memory SDK session.
+export async function getUser(client: SupabaseClient) {
+  const {
+    data: { session },
+    error,
+  } = await client.auth.getSession();
+  if (error || !session) return { data: { user: null }, error };
+  if (readAccessToken() === session.access_token) return { data: { user: session.user }, error: null };
+  return client.auth.getUser();
+}
+
+export const sessionChanges =
+  typeof window !== 'undefined' && 'BroadcastChannel' in window
+    ? new BroadcastChannel('vimis-session-change')
+    : null;
 
 async function sessionRequest(action: string, body?: unknown) {
   const send = () =>
@@ -29,14 +66,31 @@ export async function clearSessionCookie() {
 export function browserStorage(base: string) {
   const memory = new Map<string, string>();
   let bootstrap: Promise<void> | undefined;
+  // Only the server or the running SDK can populate the live session.
+  // Never trust a browser-edited access token, user ID or role on startup.
+  function saveSession(value: string | null) {
+    if (value) memory.set(storageKey, value);
+    else memory.delete(storageKey);
+    try {
+      if (!value) {
+        localStorage.removeItem('accesToken');
+        return;
+      }
+      const { access_token } = JSON.parse(value);
+      if (access_token) localStorage.setItem('accesToken', access_token);
+    } catch {
+      // Keep the running session usable if storage is unavailable.
+    }
+  }
+
   async function restore() {
     try {
+      localStorage.removeItem(storageKey); // Remove the legacy full profile cache.
       localStorage.removeItem('sb-' + new URL(base).hostname.split('.')[0] + '-auth-token');
     } catch {}
     const response = await sessionRequest('restore');
-    if (!response.ok) return;
-    const session = await response.json();
-    if (session) memory.set(storageKey, JSON.stringify(session));
+    const session = response.ok ? await response.json() : null;
+    saveSession(session ? JSON.stringify(session) : null);
   }
   return {
     async getItem(key: string) {
@@ -46,10 +100,12 @@ export function browserStorage(base: string) {
     },
     setItem(key: string, value: string) {
       if (key.endsWith('-code-verifier')) sessionStorage.setItem(key, value);
+      else if (key === storageKey) saveSession(value);
       else memory.set(key, value);
     },
     removeItem(key: string) {
       if (key.endsWith('-code-verifier')) sessionStorage.removeItem(key);
+      else if (key === storageKey) saveSession(null);
       else memory.delete(key);
     },
   };

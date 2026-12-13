@@ -96,7 +96,7 @@ export default function Catalog() {
                   category={product.category_name || businessMap.get(product.business_id)?.category_name || null}
                   storeName={businessMap.get(product.business_id)?.name || null}
                   description={product.description || null}
-                  onClick={model.onClickProductName(product)}
+                  href={'/product/' + encodeURIComponent(product.id)}
                   onAdd={null}
                   availability={null}
                   className=""

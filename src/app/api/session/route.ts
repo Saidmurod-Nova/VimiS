@@ -30,14 +30,15 @@ export async function POST(request: NextRequest) {
   const action = input?.action;
   const body = input?.body;
   const cookie = request.cookies.get(name)?.value;
-  const [sid, refresh] = cookie?.split(':') ?? [];
+  // Upgrade old sessionId:refreshToken cookies on the next successful refresh.
+  const refresh = cookie?.includes(':') ? cookie.slice(cookie.indexOf(':') + 1) : cookie;
   if (action === 'clear') return clear(NextResponse.json(null, { headers }));
   const restoring = action === 'restore' || action === 'refresh_token';
   let path: string;
   let payload;
   if (restoring) {
-    if (!sid || !refresh) return action === 'restore' ? NextResponse.json(null, { headers }) : denied();
-    if (action === 'refresh_token' && body?.refresh_token !== sid) return denied();
+    if (!refresh) return action === 'restore' ? NextResponse.json(null, { headers }) : denied();
+    if (action === 'refresh_token' && !body?.refresh_token) return denied();
     path = 'token?grant_type=refresh_token';
     payload = { refresh_token: refresh };
   } else if (action === 'password' && body?.email && body.password) {
@@ -92,12 +93,13 @@ export async function POST(request: NextRequest) {
     if (
       !claims.session_id ||
       !data.refresh_token ||
-      claims.sub !== data.user?.id ||
-      (restoring && sid !== claims.session_id)
+      claims.sub !== data.user?.id
     )
       return denied();
     // The SDK needs a refresh handle. The session ID alone cannot refresh anything.
-    const response = NextResponse.json(
+    const mismatch = action === 'refresh_token' && body.refresh_token !== claims.session_id;
+    // Keep the rotated cookie even when the caller has a stale session handle.
+    const response = mismatch ? denied() : NextResponse.json(
       {
         access_token: data.access_token,
         token_type: 'bearer',
@@ -108,7 +110,7 @@ export async function POST(request: NextRequest) {
       },
       { headers },
     );
-    response.cookies.set(name, claims.session_id + ':' + data.refresh_token, {
+    response.cookies.set(name, data.refresh_token, {
       ...options,
       maxAge: 60 * 60 * 24 * 30,
     });

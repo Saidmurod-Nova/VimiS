@@ -1,3 +1,4 @@
+import { getUser } from '@/lib/auth/browserSession';
 import { requireSupabase } from '@/lib/supabase/supabase';
 
 /**
@@ -21,7 +22,7 @@ export async function checkoutSupabase({
   }
 
   const client = requireSupabase();
-  const { data: { user }, error: userError } = await client.auth.getUser();
+  const { data: { user }, error: userError } = await getUser(client);
   if (userError || !user) {
     throw new Error('Buyurtma berish uchun Supabase hisobiga kiring.');
   }
@@ -67,7 +68,7 @@ export async function checkoutWithLocationSupabase({
   }
 
   const client = requireSupabase();
-  const { data: { user }, error: userError } = await client.auth.getUser();
+  const { data: { user }, error: userError } = await getUser(client);
   if (userError || !user) {
     throw new Error('Buyurtma berish uchun Supabase hisobiga kiring.');
   }
@@ -94,7 +95,7 @@ export async function updateOrderStatusSupabase({
   if (!orderId || !status) throw new Error('Buyurtma va yangi holat majburiy.');
 
   const client = requireSupabase();
-  const { data: { user }, error: userError } = await client.auth.getUser();
+  const { data: { user }, error: userError } = await getUser(client);
   if (userError || !user) {
     throw new Error('Buyurtmani boshqarish uchun Supabase hisobiga kiring.');
   }
@@ -113,7 +114,7 @@ export async function updateOrderDeliveryAddressSupabase({ orderId, addressId })
   if (!orderId || !addressId) throw new Error('Buyurtma va manzil majburiy.');
 
   const client = requireSupabase();
-  const { data: { user }, error: userError } = await client.auth.getUser();
+  const { data: { user }, error: userError } = await getUser(client);
   if (userError || !user) {
     throw new Error('Buyurtma manzilini o‘zgartirish uchun hisobingizga kiring.');
   }

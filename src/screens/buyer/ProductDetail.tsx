@@ -5,7 +5,7 @@ import { ShoppingBag, MapPin, Loader2 } from 'lucide-react';
 import PageHeader from '@/components/vimi/PageHeader';
 import Price from '@/components/vimi/Price';
 import AvailabilityBadge from '@/components/vimi/AvailabilityBadge';
-import { PrimaryButton } from '@/components/vimi/VimiButton';
+import { PrimaryButton, SecondaryButton } from '@/components/vimi/VimiButton';
 import { LoadingState, ErrorState } from '@/components/vimi/States';
 import { Image } from '@/components/ui/image';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
@@ -142,18 +142,16 @@ export default function ProductDetail(inputProps: Parameters<typeof useProductDe
       </div>
 
       {branches.length > 0 && (
-        <PrimaryButton className="h-12 w-full" disabled={!canAdd || adding} onClick={onAdd}>
-          {adding ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Qo'shilmoqda...
-            </>
-          ) : canAdd ? (
-            "Savatga qo'shish"
-          ) : (
-            availabilityText
-          )}
-        </PrimaryButton>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <SecondaryButton className="h-12 w-full" disabled={!canAdd || adding} onClick={onAdd}>
+            {adding && !model.checkout && <Loader2 className="size-4 animate-spin" />}
+            {canAdd ? "Savatga qo‘shish" : availabilityText}
+          </SecondaryButton>
+          <PrimaryButton className="h-12 w-full" disabled={!canAdd || adding} onClick={model.onOrder}>
+            {adding && model.checkout && <Loader2 className="size-4 animate-spin" />}
+            Buyurtma berish
+          </PrimaryButton>
+        </div>
       )}
 
       <ConfirmDialog

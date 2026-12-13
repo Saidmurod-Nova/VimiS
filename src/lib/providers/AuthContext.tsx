@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, type ReactNode } from 'react';
-import { sessionChanges } from '@/lib/auth/browserSession';
+import { getUser, sessionChanges } from '@/lib/auth/browserSession';
 import { useDispatch, useSelector } from 'react-redux';
 import type { User } from '@supabase/supabase-js';
 import { authSlice, type AuthProfile } from '@/lib/store/slices/authSlice';
@@ -44,14 +44,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const checkUserAuth = useCallback(async () => {
     const request = ++generation.current;
     try {
-      const { data, error } = await requireSupabase().auth.getSession();
+      const { data: { user: sessionUser }, error } = await getUser(requireSupabase());
       if (error) throw error;
       if (request !== generation.current) return;
-      if (data.session) {
+      if (sessionUser) {
         // Start marketplace queries while resolving profile fields and role.
-        dispatch(authSlice.actions.sessionRestored(buildProfile(data.session.user)));
+        dispatch(authSlice.actions.sessionRestored(buildProfile(sessionUser)));
       }
-      const profile = data.session ? await profileUser(data.session.user).catch(() => buildProfile(data.session.user)) : null;
+      const profile = sessionUser ? await profileUser(sessionUser).catch(() => buildProfile(sessionUser)) : null;
       if (request === generation.current) update({ user: profile, isAuthenticated: !!profile, authError: null });
     } catch (error) {
       if (request === generation.current) update({

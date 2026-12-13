@@ -3,6 +3,7 @@ import { useDraft } from '@/lib/store/hooks/useDraft';
 import { useRouter, useParams } from 'next/navigation';
 import { marketplaceApi } from '@/lib/api/marketplaceApi';
 import { useToast } from '@/components/ui/use-toast';
+import { useAuth } from '@/lib/providers/AuthContext';
 import { useCart } from '@/lib/providers/CartContext';
 
 export function useProductDetailModel({ initialProduct = null, initialBusiness = null } = {}) {
@@ -22,11 +23,13 @@ export function useProductDetailModel({ initialProduct = null, initialBusiness =
   const loading = details.isFetching && !product;
   const error = details.error && ('message' in details.error ? details.error.message : 'Mahsulot yuklanmadi.');
   const { addItem } = useCart();
-  const [{ adding }, updateView] = useDraft(
+  const { user, authChecked, navigateToLogin } = useAuth();
+  const [{ adding, checkout }, updateView] = useDraft(
     {
       adding: false,
+      checkout: false,
     },
-    'ProductDetail',
+    'ProductDetail:' + productId + ':' + selectedBranchId,
   );
   const [{ conflictOpen }, { conflictOpen: setConflictOpen }] = useScreenFields('ProductDetail', {
     conflictOpen: false,
@@ -46,32 +49,39 @@ export function useProductDetailModel({ initialProduct = null, initialBusiness =
     router.replace(`/branch/${v}/products/${productId}`);
   };
 
-  const canAdd = item?.available && selectedBranchId && !catalogError;
+  const canAdd = Boolean(authChecked && item?.available && selectedBranchId && !catalogError);
 
-  const doAdd = async (forceNew) => {
+  const doAdd = async (forceNew: boolean, order: boolean) => {
     if (!canAdd || adding) return;
-    updateView({ adding: true });
+    if (!user) return navigateToLogin();
+    updateView({ adding: true, checkout: order });
     try {
       const res = await addItem(productId, selectedBranchId, 1, { forceNew });
       if (res && res.conflict) {
         setConflictOpen(true);
         return;
       }
+      if (order) {
+        router.push('/checkout');
+        return;
+      }
       toast({ title: "Savatga qo'shildi", description: item.name });
     } catch (e) {
-      toast({ title: e?.response?.data?.error || "Qo'shib bo'lmadi", variant: 'destructive' });
+      toast({ title: e?.response?.data?.error || e?.message || "Qo'shib bo'lmadi", variant: 'destructive' });
     } finally {
       updateView({ adding: false });
     }
   };
-  const onAdd = () => doAdd(false);
+  const onAdd = () => doAdd(false, false);
+  const onOrder = () => doAdd(false, true);
   const onConfirmConflict = () => {
     setConflictOpen(false);
-    return doAdd(true);
+    return doAdd(true, checkout);
   };
 
   let availabilityText = 'Filialni tanlang';
-  if (selectedBranchId) {
+  if (!authChecked) availabilityText = 'Hisob tekshirilmoqda…';
+  else if (selectedBranchId) {
     if (catalogLoading && !catalog) availabilityText = 'Mavjudlik tekshirilmoqda…';
     else if (catalogError) availabilityText = 'Mavjudlikni tekshirib bo‘lmadi';
     else availabilityText = 'Mavjud emas';
@@ -95,6 +105,8 @@ export function useProductDetailModel({ initialProduct = null, initialBusiness =
     onBranchChange,
     canAdd,
     onAdd,
+    onOrder,
+    checkout,
     onConfirmConflict,
     availabilityText,
     onClickStore: () => router.push(`/store/${business.store_id}`),

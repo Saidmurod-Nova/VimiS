@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import { Cookie } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useAppDispatch, useAppSelector } from '@/lib/store/hooks/typed';
-import { preferences, type Consent } from '@/lib/store/slices/preferences';
+import { preferences } from '@/lib/store/slices/preferences';
 import { Button } from '@/components/ui/button';
 
 export default function CookieConsent() {
@@ -12,22 +12,17 @@ export default function CookieConsent() {
   const dispatch = useAppDispatch();
   const consent = useAppSelector((state) => state.preferences.consent);
   useEffect(() => {
-    const value = document.cookie
-      .split('; ')
-      .find((item) => item.startsWith('vimis-consent='))
-      ?.split('=')[1];
+    const legacy = document.cookie.split('; ').find(item => item.startsWith('vimis-consent='))?.split('=')[1];
+    const value = localStorage.getItem('vimis-consent') ?? legacy;
+    if (legacy) {
+      if (value === 'all' || value === 'essential') localStorage.setItem('vimis-consent', value);
+      document.cookie = 'vimis-consent=; Path=/; Max-Age=0';
+    }
     dispatch(preferences.actions.setConsent(value === 'all' || value === 'essential' ? value : 'ask'));
   }, [dispatch]);
-  function choose(value: Consent) {
-    document.cookie =
-      'vimis-consent=' +
-      value +
-      '; Path=/; SameSite=Lax; Max-Age=15552000' +
-      (location.protocol === 'https:' ? '; Secure' : '');
-    if (value === 'essential') {
-      localStorage.removeItem('vimi:theme');
-      localStorage.removeItem('vimi:selectedLocation');
-    }
+  function choose(value: 'all' | 'essential') {
+    localStorage.setItem('vimis-consent', value);
+    if (value === 'essential') localStorage.removeItem('vimi:selectedLocation');
     dispatch(preferences.actions.setConsent(value));
   }
   const hideBanner = pathname === '/login' || pathname === '/register' || pathname.startsWith('/register/');
@@ -59,8 +54,8 @@ export default function CookieConsent() {
           Cookie fayllaridan foydalanishga ruxsat berasizmi?
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Kirish va tanlovingizni eslab qolish uchun zarur cookie fayllari ishlaydi. Ruxsat bersangiz, mavzu va
-          mehmon sifatida tanlagan manzilingizni ham shu qurilmada saqlaymiz.
+          Hisobga kirish uchun zarur cookie ishlatiladi. Sessiya ma’lumotlari, mavzu va tanlovingiz shu qurilmada
+          saqlanadi. Ruxsat bersangiz, mehmon sifatida tanlagan manzilingizni ham eslab qolamiz.
         </p>
       </div>
       <div className="flex w-full flex-wrap gap-2 sm:w-auto">

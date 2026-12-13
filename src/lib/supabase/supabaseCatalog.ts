@@ -1,7 +1,8 @@
+import { getUser } from '@/lib/auth/browserSession';
 import { requireSupabase } from '@/lib/supabase/supabase';
 
 async function currentUserId(client) {
-  const { data, error } = await client.auth.getUser();
+  const { data, error } = await getUser(client);
   if (error || !data?.user) throw new Error('Bu amal uchun Supabase hisobiga kiring.');
   return data.user.id;
 }
@@ -73,7 +74,7 @@ export async function createBusiness(input) {
 
 export async function createBusinessWithBranch({ business, branch, login, password }) {
   const client = requireSupabase();
-  const { data: { user }, error: userError } = await client.auth.getUser();
+  const { data: { user }, error: userError } = await getUser(client);
   if (userError || !user) throw new Error('Biznes yaratish uchun Supabase hisobiga kiring.');
   if (!business?.name || !business?.category_id || !business?.store_id) {
     throw new Error('Biznes nomi, kategoriya va Store ID majburiy.');

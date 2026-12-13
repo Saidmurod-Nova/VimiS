@@ -20,17 +20,15 @@ export function useTheme() {
 }
 
 function ThemeSync() {
-  const consent = useSelector((state:State)=>state.preferences.consent);
   const theme = useSelector((state: State) => state.preferences.theme);
   const dispatch = useDispatch();
 
   // Load the saved preference before applying any theme to the document.
   useEffect(() => {
-    if(!consent || consent==='ask') return;
-    const saved = consent==='all' ? localStorage.getItem(key) : null;
+    const saved = localStorage.getItem(key);
     const initialTheme = saved === 'dark' || saved === 'light' ? saved : 'dark';
     dispatch(preferences.actions.selectTheme(initialTheme));
-  }, [dispatch,consent]);
+  }, [dispatch]);
 
   // Do not overwrite the saved preference while Redux is still uninitialized.
   useEffect(() => {
@@ -38,21 +36,21 @@ function ThemeSync() {
     document.documentElement.classList.toggle('dark', theme === 'dark');
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
-    if(consent==='all') localStorage.setItem(key, theme);
+    localStorage.setItem(key, theme);
     document.querySelector('meta[name="theme-color"]')?.setAttribute(
       'content',
       theme === 'dark' ? '#071c17' : '#f5faf7'
     );
-  }, [theme,consent]);
+  }, [theme]);
 
   useEffect(() => {
     const syncFromAnotherTab = (event: StorageEvent) => {
-      if (consent!=='all' || event.key !== key || (event.newValue !== 'dark' && event.newValue !== 'light')) return;
+      if (event.key !== key || (event.newValue !== 'dark' && event.newValue !== 'light')) return;
       dispatch(preferences.actions.selectTheme(event.newValue));
     };
     window.addEventListener('storage', syncFromAnotherTab);
     return () => window.removeEventListener('storage', syncFromAnotherTab);
-  }, [dispatch,consent]);
+  }, [dispatch]);
 
   return null;
 }

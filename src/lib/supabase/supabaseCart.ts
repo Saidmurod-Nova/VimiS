@@ -1,3 +1,4 @@
+import { getUser } from '@/lib/auth/browserSession';
 import { requireSupabase } from '@/lib/supabase/supabase';
 
 function normalizeQuantity(value, label = 'Miqdor') {
@@ -9,7 +10,7 @@ function normalizeQuantity(value, label = 'Miqdor') {
 }
 
 async function currentUserId(client = requireSupabase()) {
-  const { data: { user }, error } = await client.auth.getUser();
+  const { data: { user }, error } = await getUser(client);
   if (error || !user) {
     throw new Error('Savatni boshqarish uchun Supabase hisobiga kiring.');
   }

@@ -46,7 +46,7 @@ export const metadata = {
   },
   icons: {
     icon: [
-      { url: '/vimi-logo.svg', type: 'image/svg+xml' },
+      { url: '/vimis-logo.svg', type: 'image/svg+xml' },
       { url: '/vimi-icon-192.png', sizes: '192x192', type: 'image/png' },
     ],
     apple: '/vimi-icon-192.png',

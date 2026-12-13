@@ -1,8 +1,9 @@
+import { getUser } from '@/lib/auth/browserSession';
 import { requireSupabase } from "@/lib/supabase/supabase";
 
 async function authenticatedClient() {
   const client = requireSupabase();
-  const { data, error } = await client.auth.getUser();
+  const { data, error } = await getUser(client);
   if (error || !data?.user) throw new Error("Kuryerlik rejimi uchun hisobga kiring.");
   return client;
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import AccountLoader from '@/components/AccountLoader';
 import { usePathname, useSelectedLayoutSegment } from 'next/navigation';
 import { useAccountChannel } from '@/lib/hooks/useAccountChannel';
 import { AuthProvider, useAuth } from '@/lib/providers/AuthContext';
@@ -29,11 +30,7 @@ function Platform({ children }: { children: React.ReactNode }) {
   const isMarketplaceRoute =
     segment === '(marketplace)' || isPublicSeoRoute(pathname);
   if ((isLoadingAuth || isLoadingPublicSettings) && !isMarketplaceRoute) {
-    return (
-      <div className="fixed inset-0 flex items-center justify-center" role="status" aria-label="Yuklanmoqda">
-        <div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" />
-      </div>
-    );
+    return <AccountLoader />;
   }
   if (authError?.type === 'user_not_registered') return <UserNotRegisteredError />;
   return (

@@ -758,3 +758,24 @@ html, body {
     to { transform: scaleX(1); }
   }
 }
+
+header > svg.header-progress {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2;
+}
+
+@supports (animation-timeline: scroll(root block)) {
+  .header-progress {
+    animation: header-outline linear both;
+    animation-timeline: scroll(root block);
+  }
+  @keyframes header-outline {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+}

@@ -1,3 +1,4 @@
+import HeaderProgress from './HeaderProgress';
 import {
   useNavigationLinkModel,
   useMarketplaceShellModel,
@@ -89,6 +90,7 @@ export default function MarketplaceShell(inputProps: Parameters<typeof useMarket
   return (
     <div className="marketplace-shell min-h-screen bg-background text-foreground">
       <header className="glass-nav sticky top-3 z-30 mx-auto mt-3 w-[calc(100%-1.5rem)] max-w-[1440px] rounded-full shadow-lg shadow-black/10">
+        <HeaderProgress />
         <div className="mx-auto flex min-h-16 w-full max-w-[1440px] items-center gap-1.5 px-2 sm:gap-3 sm:px-6 lg:gap-6">
           <button
             type="button"

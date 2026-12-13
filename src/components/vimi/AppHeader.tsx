@@ -1,3 +1,4 @@
+import HeaderProgress from './HeaderProgress';
 import { useAppHeaderModel } from '@/features/components/vimi/AppHeader.model';
 import Link from 'next/link';
 import {
@@ -62,6 +63,7 @@ export default function AppHeader(inputProps: Parameters<typeof useAppHeaderMode
     <header
       className={`sticky top-2 z-30 mx-2 mt-2 border shadow-lg shadow-black/5 sm:top-3 sm:mx-3 sm:mt-3 ${isSeller ? 'rounded-[1.25rem] business-glass-nav sm:rounded-[1.75rem] lg:rounded-full' : 'rounded-full border-border/70 bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/80'}`}
     >
+      <HeaderProgress />
       <div className="mx-auto flex min-h-[64px] w-full max-w-[1600px] flex-wrap items-center gap-2 px-3 py-2 sm:min-h-[72px] sm:flex-nowrap sm:gap-3 sm:px-5 sm:py-0 lg:px-8">
         <button
           type="button"

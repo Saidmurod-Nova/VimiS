@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { Cookie } from 'lucide-react';
 import { useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '@/lib/store/hooks/typed';
@@ -7,6 +8,7 @@ import { preferences, type Consent } from '@/lib/store/slices/preferences';
 import { Button } from '@/components/ui/button';
 
 export default function CookieConsent() {
+  const pathname = usePathname();
   const dispatch = useAppDispatch();
   const consent = useAppSelector((state) => state.preferences.consent);
   useEffect(() => {
@@ -28,11 +30,11 @@ export default function CookieConsent() {
     }
     dispatch(preferences.actions.setConsent(value));
   }
-  if (consent !== 'ask') return null;
+  if (pathname === '/login' || consent !== 'ask') return null;
   return (
     <aside
       aria-labelledby="cookie-title"
-      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[100] mx-auto flex max-w-4xl flex-wrap items-center gap-4 rounded-3xl border border-border bg-card p-5 text-card-foreground shadow-2xl sm:p-6"
+      className="fixed inset-x-0 bottom-0 z-[100] flex w-full flex-wrap items-center gap-4 rounded-none border-t border-border bg-[hsl(var(--card))] px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-card-foreground sm:px-8"
     >
       <Cookie className="hidden size-12 shrink-0 rounded-2xl bg-primary/10 p-3 text-primary sm:block" />
       <div className="min-w-[min(100%,18rem)] flex-1">

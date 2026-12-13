@@ -5,7 +5,7 @@ import Spinner from '@/components/Spinner';
 import { useRegisterModel } from '@/features/screens/Register.model';
 import Link from 'next/link';
 import { Label } from '@/components/ui/label';
-import { User, Phone, Mail, Lock, Loader2 } from 'lucide-react';
+import { User, Phone, Mail, Lock, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import AuthLayout from '@/components/AuthLayout';
 import GoogleIcon from '@/components/GoogleIcon';
 import { safeReturnTo } from '@/lib/auth/authReturnTo';
@@ -111,17 +111,33 @@ export default function Register(inputProps: Parameters<typeof useRegisterModel>
         </div>
         <div className="space-y-2">
           <Label htmlFor="phone">Telefon raqam</Label>
-          <TextInput
-            id="phone"
-            type="tel"
-            autoComplete="tel"
-            placeholder="+998 90 123 45 67"
-            value={phone}
-            onChange={model.onChangePhone}
-            icon={Phone}
-            maxLength={17}
-            required
-          />
+          <div className="relative">
+            <TextInput
+              id="phone"
+              type="tel"
+              autoComplete="tel"
+              placeholder="+998 90 123 45 67"
+              value={phone}
+              onChange={model.onChangePhone}
+              icon={Phone}
+              inputClassName="pr-11"
+              aria-describedby="phone-status"
+              aria-invalid={model.phoneStatus === 'invalid'}
+              required
+            />
+            <span aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">
+              {model.phoneStatus === 'checking' && <Spinner className="size-5 text-primary" />}
+              {model.phoneStatus === 'valid' && <CheckCircle2 className="size-5 text-primary" />}
+              {model.phoneStatus === 'invalid' && <AlertCircle className="size-5 text-destructive" />}
+            </span>
+          </div>
+          <p id="phone-status" role="status" className="text-xs text-muted-foreground">
+            {model.phoneStatus === 'checking' && 'Raqam tekshirilmoqda…'}
+            {model.phoneStatus === 'valid' && 'Telefon raqami formati to‘g‘ri.'}
+            {model.phoneStatus === 'local' && 'Raqam ro‘yxatdan o‘tishda mahalliy qoidalar bilan tekshiriladi.'}
+            {model.phoneStatus === 'invalid' && <span className="text-destructive">Raqam noto‘g‘ri. +998 kodini va raqamni tekshiring.</span>}
+            {model.phoneStatus === 'idle' && 'Raqam formati Veriphone orqali tekshiriladi. SMS yuborilmaydi.'}
+          </p>
         </div>
         <div className="space-y-2">
           <Label htmlFor="email">Elektron pochta</Label>
@@ -163,7 +179,7 @@ export default function Register(inputProps: Parameters<typeof useRegisterModel>
           />
         </div>
         <AuthCaptcha captcha={model.captcha} />
-        <PrimaryButton type="submit" className="h-12 w-full" disabled={loading || !model.captcha.ready}>
+        <PrimaryButton type="submit" className="h-12 w-full" disabled={loading || !model.captcha.ready || !model.phoneReady}>
           {loading ? (
             <>
               <Loader2 className="mr-2 w-4 h-4 animate-spin" />

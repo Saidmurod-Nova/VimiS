@@ -1,3 +1,4 @@
+import { checkPhone } from '@/lib/auth/veriphone';
 import { registrationError } from '@/lib/auth/registrationValidation';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -30,6 +31,10 @@ export async function POST(request: NextRequest) {
   const input = await request.json().catch(() => null);
   const action = input?.action;
   const body = input?.body;
+  const client = request.headers.get('x-vercel-forwarded-for')?.split(',')[0] || 'local';
+  if (action === 'check_phone') {
+    return NextResponse.json({ status: await checkPhone(body?.phone, client) }, { headers });
+  }
   const cookie = request.cookies.get(name)?.value;
   // Upgrade old sessionId:refreshToken cookies on the next successful refresh.
   const refresh = cookie?.includes(':') ? cookie.slice(cookie.indexOf(':') + 1) : cookie;
@@ -54,7 +59,7 @@ export async function POST(request: NextRequest) {
         status: 422, headers: { ...headers, 'X-Supabase-Api-Version': '2024-01-01' },
       });
     }
-    const code = await registrationError(body.email, body.data?.phone);
+    const code = await registrationError(body.email, body.data?.phone, client);
     if (code) return NextResponse.json({ code, message: code }, {
       status: 422, headers: { ...headers, 'X-Supabase-Api-Version': '2024-01-01' },
     });

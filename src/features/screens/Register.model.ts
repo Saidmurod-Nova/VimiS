@@ -1,3 +1,4 @@
+import { useRegistrationPhone } from '@/lib/hooks/useRegistrationPhone';
 import { useCaptcha } from '@/lib/hooks/useCaptcha';
 import { useAppSelector, useAppDispatch } from '@/lib/store/hooks/typed';
 import { useScreenFields } from '@/lib/store/hooks/useScreenFields';
@@ -38,6 +39,8 @@ export function useRegisterModel({ step }: { step?: string }) {
     resendAt: 0,
     secondsLeft: 0,
   });
+  const phoneStatus = useRegistrationPhone(step ? '' : phone);
+  const phoneReady = phoneStatus === 'valid' || phoneStatus === 'local';
   const email = rawEmail.trim().toLowerCase();
   const [password, setPassword] = usePrivateField('');
   const [confirmPassword, setConfirmPassword] = usePrivateField('');
@@ -98,7 +101,7 @@ export function useRegisterModel({ step }: { step?: string }) {
       setError('Parollar mos kelmadi');
       return;
     }
-    if (!isValidUzbekPhone(phone)) {
+    if (!phoneReady || !isValidUzbekPhone(phone)) {
       setError('Telefon raqamini +998 formatida to‘liq kiriting.');
       return;
     }
@@ -170,6 +173,8 @@ export function useRegisterModel({ step }: { step?: string }) {
 
   return {
     variant: 2 as const,
+    phoneReady,
+    phoneStatus,
     captcha,
     loading,
     fullName,
@@ -181,7 +186,12 @@ export function useRegisterModel({ step }: { step?: string }) {
     handleSubmit,
     handleGoogle,
     onChangeFullName: (e) => setFullName(e.target.value),
-    onChangePhone: (e) => setPhone(formatUzbekPhone(e.target.value)),
+    onChangePhone: (e) => {
+      const value = e.target.value;
+      const digits = value.replace(/\D/g, '');
+      const foreign = value.startsWith('+') && !digits.startsWith('998') && digits.length > 3;
+      setPhone(foreign || digits.length > 12 ? value : formatUzbekPhone(value));
+    },
     onChangeEmail: (e) => setEmail(e.target.value),
     onChangePassword: (e) => setPassword(e.target.value),
     onChangeConfirm: (e) => setConfirmPassword(e.target.value),

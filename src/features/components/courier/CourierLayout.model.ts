@@ -1,6 +1,5 @@
 import { useScreenFields } from '@/lib/store/hooks/useScreenFields';
 import { usePathname } from 'next/navigation';
-import { useReducedMotion } from 'framer-motion';
 import { useCourierDemo } from '@/lib/providers/CourierDemoContext';
 
 export function useNavigationLinkModel({ item, compact = false }) {
@@ -13,7 +12,6 @@ export function useCourierLayoutModel({ children }) {
   const [{ sidebarOpen }, { sidebarOpen: setSidebarOpen }] = useScreenFields('CourierLayout', {
     sidebarOpen: true,
   });
-  const shouldReduceMotion = useReducedMotion();
   const isCompleted = pathname.startsWith('/courier/completed');
   const isHome = !isCompleted;
   const title = isCompleted ? 'Arxiv buyurtmalar' : isHome ? 'Bosh menyu' : 'Buyurtma tafsilotlari';
@@ -22,9 +20,6 @@ export function useCourierLayoutModel({ children }) {
     children,
     isSupabaseBacked,
     sidebarOpen,
-    shouldReduceMotion,
-    isCompleted,
-    isHome,
     title,
     onClickSetSidebarOpen: () => setSidebarOpen((open) => !open),
   };

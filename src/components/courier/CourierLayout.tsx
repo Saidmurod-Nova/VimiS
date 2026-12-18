@@ -3,9 +3,9 @@ import SidebarHighlight from '@/components/vimi/SidebarHighlight';
 import Link from 'next/link';
 import NavLink from '@/components/NavLink';
 import { ArrowLeft, CheckCheck, Home, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { DemoNotice } from '@/components/courier/CourierUI';
+import TabBar from '@/components/vimi/TabBar';
 
 const navigation = [
   { to: '/courier', label: 'Bosh menyu', icon: Home, end: true },
@@ -30,7 +30,7 @@ function NavigationLink(inputProps: Parameters<typeof useNavigationLinkModel>[0]
 
 export default function CourierLayout(inputProps: Parameters<typeof useCourierLayoutModel>[0]) {
   const model = useCourierLayoutModel(inputProps);
-  const { children, isSupabaseBacked, sidebarOpen, shouldReduceMotion, isCompleted, isHome, title } = model;
+  const { children, isSupabaseBacked, sidebarOpen, title } = model;
   return (
     <div className="courier-mode min-h-screen bg-background text-foreground">
       <aside
@@ -126,34 +126,7 @@ export default function CourierLayout(inputProps: Parameters<typeof useCourierLa
         className="fixed inset-x-0 bottom-[var(--cookie-height,0px)] z-40 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-2 lg:hidden"
       >
         <div className="liquid-bottom-nav mx-auto flex max-w-xl items-stretch justify-around rounded-full px-2 py-1.5 text-sidebar-foreground">
-          {navigation.map((item) => {
-            const Icon = item.icon;
-            const selected = item.end ? isHome : isCompleted;
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={`relative isolate flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-full px-2 text-[10px] font-medium transition ${selected ? 'text-primary-foreground' : 'text-muted-foreground'}`}
-              >
-                {selected && (
-                  <motion.span
-                    layoutId="courier-mobile-active-tab"
-                    className="absolute inset-0 z-0 rounded-full bg-primary"
-                    transition={{
-                      type: 'spring',
-                      stiffness: 420,
-                      damping: 34,
-                      duration: shouldReduceMotion ? 0 : undefined,
-                    }}
-                    aria-hidden="true"
-                  />
-                )}
-                <Icon className="relative z-10 h-[19px] w-[19px]" aria-hidden="true" />
-                <span className="relative z-10 max-w-full truncate">{item.label}</span>
-              </NavLink>
-            );
-          })}
+          <TabBar items={navigation} ariaLabel="Kuryerning mobil bo‘limlari" />
         </div>
       </nav>
     </div>

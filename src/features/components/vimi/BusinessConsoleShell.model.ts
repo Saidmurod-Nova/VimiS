@@ -1,7 +1,6 @@
 import { useScreenFields } from '@/lib/store/hooks/useScreenFields';
 import { usePathname } from 'next/navigation';
 import { BarChart3, LayoutDashboard, Package, Users, Settings, ShoppingBag, Store } from 'lucide-react';
-import { useReducedMotion } from 'framer-motion';
 import { useBusiness } from '@/lib/providers/BusinessContext';
 
 export function currentSection(pathname, businessId) {
@@ -16,11 +15,6 @@ export function currentSection(pathname, businessId) {
   return 'Umumiy ko‘rinish';
 }
 
-export function useBusinessBottomTabNavModel({ items }) {
-  const shouldReduceMotion = useReducedMotion();
-
-  return { items, shouldReduceMotion };
-}
 export function useBusinessConsoleShellModel({ children }) {
   const pathname = usePathname();
   const { selectedBusiness, refresh } = useBusiness();

@@ -23,6 +23,7 @@ import {
   Dumbbell,
   Shirt,
   PackageCheck,
+  Palette,
 } from 'lucide-react';
 import PlatformAccountMenu from '@/components/vimi/PlatformAccountMenu';
 import SiteFooter from '@/components/vimi/SiteFooter';
@@ -42,7 +43,7 @@ const cardClass =
 
 export default function Home() {
   const model = useHomeModel();
-  const { theme, toggleTheme } = model;
+  const { theme, toggleTheme, design, toggleDesign } = model;
   return (
     <div ref={model.landingRef} className="landing-home min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-50 border-b border-border/80 bg-background">
@@ -77,6 +78,15 @@ export default function Home() {
               aria-label="Mavzuni almashtirish"
             >
               {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+            </button>
+            <button
+              type="button"
+              onClick={toggleDesign}
+              className="grid h-10 w-10 place-items-center rounded-full border border-border bg-card"
+              aria-label={design === 'design' ? 'Joriy ko‘rinishga o‘tish' : 'DESIGN.md ko‘rinishiga o‘tish'}
+              title={design === 'design' ? 'Joriy ko‘rinish' : 'DESIGN.md ko‘rinishi'}
+            >
+              <Palette className="h-5 w-5" aria-hidden="true" />
             </button>
             {model.dashboard ? (
               <>

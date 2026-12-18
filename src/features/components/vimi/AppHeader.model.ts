@@ -22,7 +22,7 @@ export function useAppHeaderModel({
   const searchParams = useSearchParams();
   const { user, logout } = useAuth();
   const { totalItems } = useCart();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, design, toggleDesign } = useTheme();
   const { businesses, selectedBusiness, selectedBranchId, selectBranch } = useBusiness();
   const [
     { query, branches, branchesRetry },
@@ -116,6 +116,8 @@ export function useAppHeaderModel({
     totalItems,
     theme,
     toggleTheme,
+    design,
+    toggleDesign,
     businesses,
     selectedBusiness,
     selectedBranchId,

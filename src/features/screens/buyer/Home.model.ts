@@ -13,7 +13,7 @@ function subscribe(onChange: () => void) {
 const noHint = () => null;
 
 export function useHomeModel() {
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, design, toggleDesign } = useTheme();
   const { user, authChecked } = useAuth();
   const hint = useSyncExternalStore(subscribe, authChecked ? noHint : dashboardHint, noHint);
   const landingRef = useLandingNavigation();
@@ -26,6 +26,8 @@ export function useHomeModel() {
     failed: catalog.isError,
     theme,
     toggleTheme,
+    design,
+    toggleDesign,
     dashboard: user ? '/' + user.id : hint,
     signedIn: !!user,
   };

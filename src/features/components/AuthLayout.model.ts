@@ -10,7 +10,7 @@ export type AuthLayoutProps = {
 };
 
 export function useAuthLayoutModel({ title, subtitle, footer, backHref, children }: AuthLayoutProps) {
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, design, toggleDesign } = useTheme();
 
-  return { title, subtitle, footer, backHref, children, theme, toggleTheme };
+  return { title, subtitle, footer, backHref, children, theme, toggleTheme, design, toggleDesign };
 }

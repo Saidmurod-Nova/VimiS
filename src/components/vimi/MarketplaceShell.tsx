@@ -13,6 +13,7 @@ import SiteFooter from '@/components/vimi/SiteFooter';
 import VimiLogo from '@/components/vimi/VimiLogo';
 import NotificationBell from '@/components/vimi/NotificationBell';
 import PlatformAccountMenu from '@/components/vimi/PlatformAccountMenu';
+import TabBar from '@/components/vimi/TabBar';
 import { cn } from '@/lib/utils';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 
@@ -196,9 +197,11 @@ export default function MarketplaceShell(inputProps: Parameters<typeof useMarket
         className="marketplace-tabs fixed inset-x-0 bottom-[var(--cookie-height,0px)] z-40 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-2"
       >
         <div className="liquid-bottom-nav mx-auto flex max-w-xl items-stretch justify-around rounded-full px-2 py-1.5 text-sidebar-foreground">
-          {bottomNavigation.map((item) => (
-            <NavigationLink key={item.to} item={item} mobile />
-          ))}
+          <TabBar
+            items={bottomNavigation}
+            ariaLabel="Savdo maydonining mobil bo‘limlari"
+            value={isHome ? '/' : undefined}
+          />
         </div>
       </nav>
     </div>

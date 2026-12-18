@@ -1,16 +1,13 @@
-import {
-  useBusinessBottomTabNavModel,
-  useBusinessConsoleShellModel,
-} from '@/features/components/vimi/BusinessConsoleShell.model';
+import { useBusinessConsoleShellModel } from '@/features/components/vimi/BusinessConsoleShell.model';
 import SidebarHighlight from '@/components/vimi/SidebarHighlight';
 import Link from 'next/link';
 import NavLink from '@/components/NavLink';
 import BusinessStatus from './business/BusinessStatus';
 import { BriefcaseBusiness, Store, X } from 'lucide-react';
-import { motion } from 'framer-motion';
 import AppHeader from '@/components/vimi/AppHeader';
 import VimiLogo from '@/components/vimi/VimiLogo';
 import { cn } from '@/lib/utils';
+import TabBar from '@/components/vimi/TabBar';
 
 function ConsoleLink({ to, label, icon: Icon, end = false, onClick, compact = false }) {
   return (
@@ -24,53 +21,6 @@ function ConsoleLink({ to, label, icon: Icon, end = false, onClick, compact = fa
       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
       <span className={compact ? 'lg:hidden' : undefined}>{label}</span>
     </NavLink>
-  );
-}
-
-function BusinessBottomTabNav(inputProps: Parameters<typeof useBusinessBottomTabNavModel>[0]) {
-  const model = useBusinessBottomTabNavModel(inputProps);
-  const { items, shouldReduceMotion } = model;
-  return (
-    <nav
-      aria-label="Biznes mobil navigatsiyasi"
-      className="fixed inset-x-0 bottom-[var(--cookie-height,0px)] z-40 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-2 lg:hidden"
-    >
-      <div className="liquid-bottom-nav mx-auto flex max-w-xl items-stretch justify-around rounded-full px-2 py-1.5 text-sidebar-foreground">
-        {items.map(({ to, label, icon: Icon, end }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={end}
-            className={({ isActive }) =>
-              cn(
-                'relative isolate flex min-h-12 flex-1 flex-col items-center justify-center gap-1 rounded-full px-1 text-[10px] font-medium transition-colors',
-                isActive ? 'text-primary-foreground' : 'text-muted-foreground',
-              )
-            }
-          >
-            {({ isActive }) => (
-              <>
-                {isActive && (
-                  <motion.span
-                    layoutId="business-mobile-active-tab"
-                    className="absolute inset-0 z-0 rounded-full bg-primary"
-                    transition={{
-                      type: 'spring',
-                      stiffness: 420,
-                      damping: 34,
-                      duration: shouldReduceMotion ? 0 : undefined,
-                    }}
-                    aria-hidden="true"
-                  />
-                )}
-                <Icon className="relative z-10 h-5 w-5" aria-hidden="true" />
-                <span className="relative z-10">{label}</span>
-              </>
-            )}
-          </NavLink>
-        ))}
-      </div>
-    </nav>
   );
 }
 
@@ -231,7 +181,16 @@ export default function BusinessConsoleShell(inputProps: Parameters<typeof useBu
           <div key={selectedBusiness.id}>{children}</div>
         </main>
       </div>
-      {!sidebarOpen && <BusinessBottomTabNav items={mobileTabs} />}
+      {!sidebarOpen && (
+        <nav
+          aria-label="Biznes mobil navigatsiyasi"
+          className="fixed inset-x-0 bottom-[var(--cookie-height,0px)] z-40 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-2 lg:hidden"
+        >
+          <div className="liquid-bottom-nav mx-auto flex max-w-xl items-stretch justify-around rounded-full px-2 py-1.5 text-sidebar-foreground">
+            <TabBar items={mobileTabs} ariaLabel="Biznes mobil bo‘limlari" />
+          </div>
+        </nav>
+      )}
     </div>
   );
 }

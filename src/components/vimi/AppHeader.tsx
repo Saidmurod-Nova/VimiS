@@ -6,6 +6,7 @@ import {
   LogOut,
   Menu,
   Moon,
+  Palette,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
@@ -44,6 +45,8 @@ export default function AppHeader(inputProps: Parameters<typeof useAppHeaderMode
     totalItems,
     theme,
     toggleTheme,
+    design,
+    toggleDesign,
     businesses,
     selectedBusiness,
     selectedBranchId,
@@ -250,6 +253,10 @@ export default function AppHeader(inputProps: Parameters<typeof useAppHeaderMode
               <DropdownMenuItem onSelect={toggleTheme}>
                 {theme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
                 {theme === 'dark' ? 'Yorug‘ mavzuga o‘tish' : 'Qorong‘i mavzuga o‘tish'}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={toggleDesign}>
+                <Palette aria-hidden="true" />
+                {design === 'design' ? 'Joriy ko‘rinishga o‘tish' : 'DESIGN.md ko‘rinishiga o‘tish'}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={handleLogout}>
                 <LogOut aria-hidden="true" />

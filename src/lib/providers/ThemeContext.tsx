@@ -11,16 +11,25 @@ import { Provider, useDispatch, useSelector } from 'react-redux';
 import { useEffect, useRef, type ReactNode } from 'react';
 
 const key = 'vimi:theme';
+const designKey = 'vimi:design';
 
 export function useTheme() {
   const dispatch = useDispatch();
   const storedTheme = useSelector((state: State) => state.preferences.theme);
+  const storedDesign = useSelector((state: State) => state.preferences.design);
   const theme = storedTheme ?? 'dark';
-  return { theme, toggleTheme: () => dispatch(preferences.actions.toggleTheme()) };
+  const design = storedDesign ?? 'current';
+  return {
+    theme,
+    design,
+    toggleTheme: () => dispatch(preferences.actions.toggleTheme()),
+    toggleDesign: () => dispatch(preferences.actions.toggleDesign()),
+  };
 }
 
 function ThemeSync() {
   const theme = useSelector((state: State) => state.preferences.theme);
+  const design = useSelector((state: State) => state.preferences.design);
   const dispatch = useDispatch();
 
   // Load the saved preference before applying any theme to the document.
@@ -28,25 +37,36 @@ function ThemeSync() {
     const saved = localStorage.getItem(key);
     const initialTheme = saved === 'dark' || saved === 'light' ? saved : 'dark';
     dispatch(preferences.actions.selectTheme(initialTheme));
+    const savedDesign = localStorage.getItem(designKey);
+    dispatch(preferences.actions.selectDesign(savedDesign === 'design' ? 'design' : 'current'));
   }, [dispatch]);
 
-  // Do not overwrite the saved preference while Redux is still uninitialized.
+  // Do not overwrite saved preferences while Redux is still uninitialized.
   useEffect(() => {
     if (theme !== 'dark' && theme !== 'light') return;
+    if (design !== 'current' && design !== 'design') return;
     document.documentElement.classList.toggle('dark', theme === 'dark');
     document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.design = design;
     document.documentElement.style.colorScheme = theme;
     localStorage.setItem(key, theme);
+    localStorage.setItem(designKey, design);
     document.querySelector('meta[name="theme-color"]')?.setAttribute(
       'content',
-      theme === 'dark' ? '#071c17' : '#f5faf7'
+      design === 'design'
+        ? theme === 'dark' ? '#010614' : '#F5F7FA'
+        : theme === 'dark' ? '#071c17' : '#f5faf7'
     );
-  }, [theme]);
+  }, [theme, design]);
 
   useEffect(() => {
     const syncFromAnotherTab = (event: StorageEvent) => {
-      if (event.key !== key || (event.newValue !== 'dark' && event.newValue !== 'light')) return;
-      dispatch(preferences.actions.selectTheme(event.newValue));
+      if (event.key === key && (event.newValue === 'dark' || event.newValue === 'light')) {
+        dispatch(preferences.actions.selectTheme(event.newValue));
+      }
+      if (event.key === designKey && (event.newValue === 'current' || event.newValue === 'design')) {
+        dispatch(preferences.actions.selectDesign(event.newValue));
+      }
     };
     window.addEventListener('storage', syncFromAnotherTab);
     return () => window.removeEventListener('storage', syncFromAnotherTab);

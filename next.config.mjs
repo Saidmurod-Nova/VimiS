@@ -1,5 +1,6 @@
 export default {
   poweredByHeader: false,
+  compress: true,
   async redirects() {
     return [
       { source: '/forgot', destination: '/forgot-password' },

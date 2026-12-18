@@ -9,6 +9,7 @@ import {
   LogIn,
   LogOut,
   Moon,
+  Palette,
   PackageCheck,
   Plus,
   Settings,
@@ -28,7 +29,7 @@ import {
 
 export default function PlatformAccountMenu(inputProps: Parameters<typeof usePlatformAccountMenuModel>[0]) {
   const model = usePlatformAccountMenuModel(inputProps);
-  const { user, businesses, theme, toggleTheme, isBusiness, displayName, handleLogout } = model;
+  const { user, businesses, theme, toggleTheme, design, toggleDesign, isBusiness, displayName, handleLogout } = model;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -200,6 +201,10 @@ export default function PlatformAccountMenu(inputProps: Parameters<typeof usePla
             <DropdownMenuItem onSelect={toggleTheme}>
               {theme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
               {theme === 'dark' ? 'Yorug‘ mavzu' : 'Qorong‘i mavzu'}
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={toggleDesign}>
+              <Palette aria-hidden="true" />
+              {design === 'design' ? 'Joriy ko‘rinishga o‘tish' : 'DESIGN.md ko‘rinishiga o‘tish'}
             </DropdownMenuItem>
           </>
         )}

@@ -1,11 +1,11 @@
 import { useAuthLayoutModel } from '@/features/components/AuthLayout.model';
 import Link from 'next/link';
-import { ArrowLeft, Moon, Sun } from 'lucide-react';
+import { ArrowLeft, Moon, Palette, Sun } from 'lucide-react';
 import VimiLogo from '@/components/vimi/VimiLogo';
 
 export default function AuthLayout(inputProps: Parameters<typeof useAuthLayoutModel>[0]) {
   const model = useAuthLayoutModel(inputProps);
-  const { title, subtitle, footer, backHref, children, theme, toggleTheme } = model;
+  const { title, subtitle, footer, backHref, children, theme, toggleTheme, design, toggleDesign } = model;
   return (
     <main className="auth-shell min-h-screen bg-background text-foreground">
       <div className="grid min-h-screen grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(500px,0.92fr)]">
@@ -52,19 +52,30 @@ export default function AuthLayout(inputProps: Parameters<typeof useAuthLayoutMo
                   <VimiLogo showTagline />
                 </Link>
               </div>
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label={theme === 'dark' ? 'Yorug‘ mavzuga o‘tish' : 'Qorong‘i mavzuga o‘tish'}
-                title={theme === 'dark' ? 'Yorug‘ mavzu' : 'Qorong‘i mavzu'}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-sm transition hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                {theme === 'dark' ? (
-                  <Sun className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <Moon className="h-4 w-4" aria-hidden="true" />
-                )}
-              </button>
+              <div className="flex shrink-0 gap-2">
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label={theme === 'dark' ? 'Yorug‘ mavzuga o‘tish' : 'Qorong‘i mavzuga o‘tish'}
+                  title={theme === 'dark' ? 'Yorug‘ mavzu' : 'Qorong‘i mavzu'}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-sm transition hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  {theme === 'dark' ? (
+                    <Sun className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Moon className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleDesign}
+                  aria-label={design === 'design' ? 'Joriy ko‘rinishga o‘tish' : 'DESIGN.md ko‘rinishiga o‘tish'}
+                  title={design === 'design' ? 'Joriy ko‘rinish' : 'DESIGN.md ko‘rinishi'}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-sm transition hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  <Palette className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
             </div>
             <div className="surface-card w-full p-5 sm:p-7">
               <header className="mb-7">

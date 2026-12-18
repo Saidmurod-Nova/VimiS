@@ -17,6 +17,8 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable-key>
 
 `npm run lint` va `npm run typecheck` kodni tekshiradi. Production uchun ochiq muhit qiymatlarini build oldidan sozlang, so‘ng `npm run build` va `npm start` buyruqlarini bajaring.
 
+`next start` orqali ishlaydigan production server HTML va statik CSS/JS javoblarini gzip bilan avtomatik siqadi (`next.config.mjs` dagi `compress: true`). Agar reverse proxy yoki CDN ham siqishni bajarsa, siqishni shu qatlamda sozlang va javobda takroriy compression bo‘lmasligini tekshiring. Brauzer Network panelida javobning `Content-Encoding` sarlavhasini ko‘rish mumkin.
+
 ## Email, jonli yangilanishlar va biznesga kirish
 
 Node.js 22+ bilan VS Code terminalida `npm ci`, `npm run typecheck`, `npm run lint` va `npm run build` buyruqlarini bajaring. Lokal server uchun `npm run dev` ishlatiladi.
@@ -40,4 +42,4 @@ Checkout ochilganda joriy GPS manzili bir martalik yetkazib berish manzili sifat
 - Next.js serveri va brauzer bir domenda ishlashi kerak. `/api/session` uchun POST so‘rovlari, Origin, Host va Set-Cookie sarlavhalari proksi orqali saqlanishi kerak. Production saytda HTTPS ishlating.
 - Server sessiyani faqat refresh token orqali tiklaydi. Hisobga oid ma’lumotlardan faqat access token `localStorage` ichidagi `accesToken` kalitiga yoziladi. Profil alohida saqlanmaydi. Brauzerdagi nusxa hisobga kirish uchun ishlatilmaydi. HttpOnly cookie 30 kunga yoziladi va yangilanganda muddati uzayadi. Supabase sessiyasi undan avval ham tugashi mumkin. Eski localStorage sessiyalari ko‘chirilmaydi. Yangilanishdan so‘ng bir marta qayta kiring.
 - Supabase Auth uchun tasdiqlash va parol tiklash xatlarida `supabase/templates/confirmation.html` va `supabase/templates/recovery.html` fayllaridagi havolalarni ishlating. Google OAuth callback manzili `/auth/callback`.
-- Mavzu va rozilik tanlovi `localStorage` ichida `vimi:theme` va `vimis-consent` kalitlarida saqlanadi. Rad etilganda mehmon manzili saqlanmaydi. Tanlovni qayta ochish uchun `vimis-consent` kalitini o‘chirib, sahifani yangilang.
+- Mavzu, dizayn va rozilik tanlovi `localStorage` ichida `vimi:theme`, `vimi:design` va `vimis-consent` kalitlarida saqlanadi. Standart dizayn saqlanadi; `DESIGN.md` ko‘rinishini istalgan vaqtda yoqish mumkin, u kosmik fon va komiks halftone aksentlarini birlashtirib, mavjud yorug‘/qorong‘i mavzuni almashtirmaydi. Mobil pastki navigatsiyada savdo, biznes va kuryer bo‘limlari Glisse TabBar’dan foydalanadi. Rad etilganda mehmon manzili saqlanmaydi. Tanlovni qayta ochish uchun `vimis-consent` kalitini o‘chirib, sahifani yangilang.

@@ -7,6 +7,7 @@ import {
   SITE_URL,
   createSiteSchema,
 } from '@/lib/seo/seo';
+import 'glisse/styles.css';
 import '@/index.css';
 
 export const metadata = {

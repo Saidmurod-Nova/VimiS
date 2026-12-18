@@ -1,5 +1,4 @@
 import {
-  useMobileNavItemModel,
   useModeSwitcherModel,
   useAppShellModel,
   isActive,
@@ -7,10 +6,10 @@ import {
 import SidebarHighlight from '@/components/vimi/SidebarHighlight';
 import Link from 'next/link';
 import { RefreshCw } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import AppHeader from './AppHeader';
 import VimiLogo from './VimiLogo';
+import TabBar from '@/components/vimi/TabBar';
 
 function NavItem({ to, label, icon: Icon, active, onNavigate, compact = false }) {
   return (
@@ -23,36 +22,6 @@ function NavItem({ to, label, icon: Icon, active, onNavigate, compact = false })
     >
       <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
       <span className={compact ? 'lg:hidden' : undefined}>{label}</span>
-    </Link>
-  );
-}
-
-function MobileNavItem(inputProps: Parameters<typeof useMobileNavItemModel>[0]) {
-  const model = useMobileNavItemModel(inputProps);
-  const { to, label, Icon, active, shouldReduceMotion } = model;
-  return (
-    <Link
-      href={to}
-      className={cn(
-        'relative isolate flex flex-1 flex-col items-center gap-1 rounded-full px-1 py-1.5 text-[11px] font-medium transition-colors',
-        active ? 'text-primary-foreground' : 'text-muted-foreground',
-      )}
-    >
-      {active && (
-        <motion.span
-          layoutId="workspace-mobile-active-tab"
-          className="absolute inset-0 z-0 rounded-full bg-primary"
-          transition={{
-            type: 'spring',
-            stiffness: 420,
-            damping: 34,
-            duration: shouldReduceMotion ? 0 : undefined,
-          }}
-          aria-hidden="true"
-        />
-      )}
-      <Icon className="relative z-10 w-5 h-5" aria-hidden="true" />
-      <span className="relative z-10">{label}</span>
     </Link>
   );
 }
@@ -178,9 +147,7 @@ export default function AppShell(inputProps: Parameters<typeof useAppShellModel>
 
       <nav className="fixed inset-x-0 bottom-[var(--cookie-height,0px)] z-40 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-2 lg:hidden">
         <div className="liquid-bottom-nav mx-auto flex max-w-md items-center justify-around rounded-full px-2 py-1.5 text-sidebar-foreground">
-          {mobileNav.map((item) => (
-            <MobileNavItem key={item.to} {...item} active={isActive(pathname, item.to)} />
-          ))}
+          <TabBar items={mobileNav} ariaLabel="Mobil navigatsiya" />
         </div>
       </nav>
 

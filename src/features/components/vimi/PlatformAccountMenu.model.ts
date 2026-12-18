@@ -6,7 +6,7 @@ import { useTheme } from '@/lib/providers/ThemeContext';
 export function usePlatformAccountMenuModel({ experience }: { experience: 'landing' | 'marketplace' | 'business' }) {
   const { user, logout } = useAuth();
   const { businesses } = useBusiness();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, design, toggleDesign } = useTheme();
   const isBusiness = experience === 'business';
   const displayName = user?.full_name || user?.email || 'Profil';
   const handleLogout = async () => {
@@ -17,5 +17,16 @@ export function usePlatformAccountMenuModel({ experience }: { experience: 'landi
     }
   };
 
-  return { compact: experience === 'landing', user, businesses, theme, toggleTheme, isBusiness, displayName, handleLogout };
+  return {
+    compact: experience === 'landing',
+    user,
+    businesses,
+    theme,
+    toggleTheme,
+    design,
+    toggleDesign,
+    isBusiness,
+    displayName,
+    handleLogout,
+  };
 }

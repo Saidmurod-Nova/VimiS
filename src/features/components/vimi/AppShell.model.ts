@@ -14,7 +14,6 @@ import {
   User,
   Wrench,
 } from 'lucide-react';
-import { useReducedMotion } from 'framer-motion';
 import { useBusiness } from '@/lib/providers/BusinessContext';
 
 export const marketplaceNav = [
@@ -32,11 +31,6 @@ export function isActive(pathname, to) {
   return pathname === to || (to !== '/' && to !== '/seller' && pathname.startsWith(to + '/'));
 }
 
-export function useMobileNavItemModel({ to, label, icon: Icon, active }) {
-  const shouldReduceMotion = useReducedMotion();
-
-  return { to, label, Icon, active, shouldReduceMotion };
-}
 export function useModeSwitcherModel({ isSeller, hasBusiness, onNavigate, compact = false }) {
   const router = useRouter();
   const destination = isSeller ? '/' : hasBusiness ? '/seller' : '/seller/businesses/new';

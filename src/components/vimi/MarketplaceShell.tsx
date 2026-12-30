@@ -184,7 +184,7 @@ export default function MarketplaceShell(inputProps: Parameters<typeof useMarket
       </Sheet>
       <main
         className={cn(
-          'min-h-[calc(100vh-4rem)] w-full pb-[calc(5.5rem+max(env(safe-area-inset-bottom),12px))]',
+          'min-h-[calc(100vh-4rem)] w-full pb-[calc(5.5rem+max(env(safe-area-inset-bottom),12px))] lg:pb-0',
           !isHome && 'mx-auto max-w-[1440px] px-4 pt-6 sm:px-6 lg:px-8 lg:pt-8',
         )}
       >
@@ -194,7 +194,7 @@ export default function MarketplaceShell(inputProps: Parameters<typeof useMarket
       <nav
         ref={model.tabsRef}
         aria-label="Savdo maydonining pastki menyusi"
-        className="marketplace-tabs fixed inset-x-0 bottom-[var(--cookie-height,0px)] z-40 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-2"
+        className="marketplace-tabs fixed inset-x-0 bottom-[var(--cookie-height,0px)] z-40 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-2 lg:hidden"
       >
         <div className="liquid-bottom-nav mx-auto flex max-w-xl items-stretch justify-around rounded-full px-2 py-1.5 text-sidebar-foreground">
           <TabBar

@@ -12,13 +12,15 @@ import { useEffect, useRef, type ReactNode } from 'react';
 
 const key = 'vimi:theme';
 const designKey = 'vimi:design';
+const designDefaultVersionKey = 'vimi:design-default-version';
+const designDefaultVersion = '1';
 
 export function useTheme() {
   const dispatch = useDispatch();
   const storedTheme = useSelector((state: State) => state.preferences.theme);
   const storedDesign = useSelector((state: State) => state.preferences.design);
   const theme = storedTheme ?? 'dark';
-  const design = storedDesign ?? 'current';
+  const design = storedDesign ?? 'design';
   return {
     theme,
     design,
@@ -38,7 +40,10 @@ function ThemeSync() {
     const initialTheme = saved === 'dark' || saved === 'light' ? saved : 'dark';
     dispatch(preferences.actions.selectTheme(initialTheme));
     const savedDesign = localStorage.getItem(designKey);
-    dispatch(preferences.actions.selectDesign(savedDesign === 'design' ? 'design' : 'current'));
+    const hasUpdatedDesignDefault = localStorage.getItem(designDefaultVersionKey) === designDefaultVersion;
+    const initialDesign = hasUpdatedDesignDefault && savedDesign === 'current' ? 'current' : 'design';
+    localStorage.setItem(designDefaultVersionKey, designDefaultVersion);
+    dispatch(preferences.actions.selectDesign(initialDesign));
   }, [dispatch]);
 
   // Do not overwrite saved preferences while Redux is still uninitialized.

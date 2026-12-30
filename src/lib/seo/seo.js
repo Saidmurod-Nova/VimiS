@@ -1,4 +1,4 @@
-export const SITE_URL = 'https://vimis.netlify.app';
+export const SITE_URL = 'https://vimis-delta.vercel.app';
 export const SITE_NAME = 'VireonSpes';
 export const ALTERNATE_SITE_NAME = 'VimiS';
 export const DEFAULT_DESCRIPTION =

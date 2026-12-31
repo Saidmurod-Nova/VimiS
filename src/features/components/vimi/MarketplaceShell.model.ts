@@ -2,7 +2,7 @@ import { useFooterTabs } from '@/lib/hooks/useFooterTabs';
 import { isSupabaseMode } from '@/lib/supabase/supabase';
 import { useScreenFields } from '@/lib/store/hooks/useScreenFields';
 import { usePathname, useRouter } from 'next/navigation';
-import { Home, LayoutGrid, Search, ShoppingBag, ShoppingCart } from 'lucide-react';
+import { Home, LayoutGrid, ShoppingBag, ShoppingCart } from 'lucide-react';
 import { useReducedMotion } from 'framer-motion';
 import { useCart } from '@/lib/providers/CartContext';
 import { useAuth } from '@/lib/providers/AuthContext';
@@ -33,7 +33,6 @@ export function useMarketplaceShellModel({ children }) {
   const bottomNavigation = [
     { to: '/', label: 'Bosh sahifa', icon: Home, end: true },
     { to: '/catalog', label: 'Katalog', icon: LayoutGrid },
-    { to: '/search', label: 'Qidiruv', icon: Search },
     { to: '/cart', label: 'Savat', icon: ShoppingCart, badge: totalItems },
     { to: '/orders', label: 'Buyurtmalar', icon: ShoppingBag },
   ];

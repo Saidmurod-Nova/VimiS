@@ -17,7 +17,7 @@ export function cleanSeoText(value, maxLength = 160) {
     .trim()
     .slice(0, maxLength);
 }
-
+  
 export function isIndexableDescription(value) {
   return cleanSeoText(value, 10000).length >= 40;
 }

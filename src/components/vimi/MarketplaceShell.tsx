@@ -196,13 +196,11 @@ export default function MarketplaceShell(inputProps: Parameters<typeof useMarket
         aria-label="Savdo maydonining pastki menyusi"
         className="marketplace-tabs fixed inset-x-0 bottom-[var(--cookie-height,0px)] z-40 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-2 lg:hidden"
       >
-        <div className="liquid-bottom-nav mx-auto flex max-w-xl items-stretch justify-around rounded-full px-2 py-1.5 text-sidebar-foreground">
-          <TabBar
-            items={bottomNavigation}
-            ariaLabel="Savdo maydonining mobil bo‘limlari"
-            value={isHome ? '/' : undefined}
-          />
-        </div>
+        <TabBar
+          items={bottomNavigation}
+          ariaLabel="Savdo maydonining mobil bo‘limlari"
+          value={isHome ? '/' : undefined}
+        />
       </nav>
     </div>
   );

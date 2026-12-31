@@ -972,6 +972,10 @@ header > svg.header-progress {
   --lg-lens-grow-x: 12px;
   --lg-lens-grow-y: 10px;
   width: 100%;
+  overflow: hidden;
+  --lg-tab-width: calc(100% / var(--lg-tabs));
+}
+.vimi-tab-bar[data-icons] {
   --lg-tab-width: calc(100% / var(--lg-tabs));
 }
 .vimi-tab-bar[data-tab-count="5"] {
@@ -980,10 +984,25 @@ header > svg.header-progress {
 .vimi-tab-bar > .lg-tab-labels:not(.lg-tab-lensed) {
   width: 100%;
 }
-.vimi-tab-bar :is(.lg-tab, .lg-tab-copy) {
+.vimi-tab-bar > .lg-tab-lensed {
+  width: 100%;
+}
+.vimi-tab-bar .lg-tab-row {
+  width: calc(100% * var(--lg-tabs));
+}
+.vimi-tab-bar[data-icons] :is(.lg-tab, .lg-tab-copy) {
   flex: 1 1 0;
   width: var(--lg-tab-width);
   max-width: none;
+  min-width: 0;
+}
+.vimi-tab-bar .lg-tab-label {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.2;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -973,19 +973,19 @@ header > svg.header-progress {
   --lg-lens-grow-y: 10px;
   width: 100%;
   overflow: hidden;
-  --lg-tab-width: calc(100% / var(--lg-tabs));
+  --lg-tab-width: calc((100% - 2 * var(--lg-tab-inset)) / var(--lg-tabs));
 }
 .vimi-tab-bar[data-icons] {
-  --lg-tab-width: calc(100% / var(--lg-tabs));
+  --lg-tab-width: calc((100% - 2 * var(--lg-tab-inset)) / var(--lg-tabs));
 }
 .vimi-tab-bar[data-tab-count="5"] {
   --lg-lens-grow-x: 0px;
 }
 .vimi-tab-bar > .lg-tab-labels:not(.lg-tab-lensed) {
-  width: 100%;
+  width: calc(100% + 2 * var(--lg-room-x));
 }
 .vimi-tab-bar > .lg-tab-lensed {
-  width: 100%;
+  width: calc(100% - 2 * var(--lg-tab-inset) + 2 * var(--lg-room-x));
 }
 .vimi-tab-bar .lg-tab-row {
   width: calc(100% * var(--lg-tabs));

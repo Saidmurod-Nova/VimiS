@@ -18,7 +18,7 @@ export default function FeaturedCarousel(inputProps: Parameters<typeof useFeatur
       onMouseLeave={model.onMouseLeaveHovered}
       onFocus={model.onFocusFocused}
       onBlur={model.onBlurFocused}
-      className="marketplace-hero relative w-full"
+      className="marketplace-hero relative mx-auto mt-24 w-[calc(100%-2rem)] max-w-[1440px]"
     >
       {items.length > 1 && (
         <button
@@ -30,13 +30,13 @@ export default function FeaturedCarousel(inputProps: Parameters<typeof useFeatur
           <ChevronLeft className="size-5" aria-hidden="true" />
         </button>
       )}
-      <div className="relative w-full overflow-hidden bg-card">
+      <div className="relative w-full overflow-hidden rounded-2xl bg-card">
         <div ref={ref} className="overflow-hidden">
           <div className="flex touch-pan-y">
             {items.map((item) => (
               <article
                 key={item.id}
-                className="relative isolate flex min-h-[100dvh] min-w-0 flex-[0_0_100%] items-end overflow-hidden bg-secondary bg-center bg-no-repeat"
+                className="relative isolate flex min-h-[calc(30dvh+5px)] min-w-0 flex-[0_0_100%] items-end overflow-hidden bg-secondary bg-center bg-no-repeat"
                 style={
                   item.image_url
                     ? {
@@ -56,7 +56,7 @@ export default function FeaturedCarousel(inputProps: Parameters<typeof useFeatur
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-card via-card/90 to-transparent sm:bg-gradient-to-r sm:from-card sm:via-card/80 sm:to-transparent"
                 />
-                <div className="w-full space-y-3 px-12 pb-44 pt-28 sm:w-[62%] sm:px-20 lg:px-24">
+                <div className="w-full space-y-3 px-12 pb-12 pt-4 sm:w-[72%] sm:px-20 lg:w-[62%] lg:px-24">
                   <p className="text-xs font-bold uppercase tracking-widest text-primary">{item.category_name}</p>
                   <h2 className="break-words font-display text-3xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
                     {item.name}
@@ -76,7 +76,7 @@ export default function FeaturedCarousel(inputProps: Parameters<typeof useFeatur
           </div>
         </div>
         {items.length > 1 && (
-          <div className="absolute bottom-24 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-card/90 px-2 shadow-sm">
+          <div className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-card/90 px-2 shadow-sm">
             {items.map((item, i) => (
               <button
                 key={item.id}
